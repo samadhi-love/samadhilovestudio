@@ -1310,7 +1310,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   assert.equal(before.slugs.length, 275);
   const now = categories.flatMap((c) => c.items.map((i) => i.slug));
   // Pages added after the reorganization (on purpose) may join; none of the 275 may ever be lost.
-  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "psilocybin-sacred-mushrooms", "dmt-and-5-meo-dmt", "mescaline-peyote-and-san-pedro", "lsd-hofmanns-discovery", "psychedelics-and-the-brain", "set-setting-and-integration", "plant-medicine-safety"];
+  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "psilocybin-sacred-mushrooms", "dmt-and-5-meo-dmt", "mescaline-peyote-and-san-pedro", "lsd-hofmanns-discovery", "psychedelics-and-the-brain", "set-setting-and-integration", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return"];
   assert.equal(now.length, 275 + ADDED_SINCE.length, "the 275 teachings plus the pages added since");
   assert.deepEqual([...now].filter((s) => !ADDED_SINCE.includes(s)).sort(), before.slugs, "the very same 275 teachings, none lost");
   // Every teaching shows up in a tab of the Library, and every page still opens at its old address.
@@ -1332,7 +1332,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   }
   // Families: Start Here first, no "More", the new family between the first two.
   assert.deepEqual(libraryFamilies.map((f) => f.id), ["start", "spiritual", "practice", "messengers", "philosophy", "sciences", "history"]);
-  assert.deepEqual(libraryFamilies.find((f) => f.id === "practice").tabs, ["practices", "yoga-kriya", "prayers", "blessing", "daily-life", "knowledge"]);
+  assert.deepEqual(libraryFamilies.find((f) => f.id === "practice").tabs, ["practices", "yoga-kriya", "prayers", "blessing", "daily-life", "knowledge", "addiction"]);
   const grouped = categories.filter((c) => libraryFamilies.some((f) => f.tabs.includes(c.id)));
   assert.equal(grouped.length, categories.length, "every tab belongs to a family, so More is gone");
   const home = await call("/");
@@ -1442,4 +1442,27 @@ test("Psychedelics and Plant Medicine: nine pages in Sacred Sciences, safety box
   assert.match(gl.body, /href="\/teachings\/ayahuasca"/);
   const search = await call("/search?q=ayahuasca");
   assert.match(search.body, /href="\/teachings\/ayahuasca"/, "found by search");
+});
+
+test("Addiction and the Way Home: its own tab in Practice and Daily Life, nine pages, love not judgement, help at the foot", async () => {
+  const { libraryFamilies } = await import("../lib/content.js");
+  const tab = categories.find((c) => c.id === "addiction");
+  assert.ok(tab, "the tab exists");
+  assert.equal(tab.items.length, 9);
+  assert.equal(tab.items[0].slug, "addiction-the-empty-place-and-the-way-home", "the first page moved here, same address");
+  assert.ok(!categories.find((c) => c.id === "knowledge").items.some((i) => i.slug === tab.items[0].slug), "not listed twice");
+  assert.ok(libraryFamilies.find((f) => f.id === "practice").tabs.includes("addiction"));
+  assert.doesNotMatch(tab.items[0].body, /dietitian|habit-forming in that use/);
+  for (const it of tab.items) {
+    const r = await call(`/teachings/${it.slug}`);
+    assert.equal(r.status, 200, it.slug);
+    assert.match(it.body, /988/, `help lines on ${it.slug}`);
+    assert.ok(it.body.indexOf("988") > it.body.length / 2, `help lines sit at the foot of ${it.slug}, not in a box at the top`);
+    assert.doesNotMatch(r.body, /class="pm-safety"/);
+    for (const [, href] of it.body.matchAll(/\]\((\/teachings\/[a-z0-9-]+)\)/g)) assert.equal((await call(href)).status, 200, `${it.slug} links to ${href}`);
+  }
+  const gamble = tab.items.find((i) => i.slug === "gambling-the-gamblers-lament").body;
+  assert.match(gamble, /1-800-MY-RESET/, "current national gambling helpline");
+  assert.match(gamble, /Play not with dice: no, cultivate thy corn-land\./);
+  assert.equal((await call("/library?tab=addiction")).status, 200);
 });
