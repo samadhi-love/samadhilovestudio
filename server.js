@@ -6,7 +6,9 @@ import { timingSafeEqual, createHash } from "node:crypto";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { pages, sitemapXml, robotsTxt, setRequest } from "./lib/pages.js";
+import { pages, sitemapXml, robotsTxt, setRequest, sharePage } from "./lib/pages.js";
+import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js";
+import { readBody, parseForm, one } from "./lib/forms.js";
 import { replacementFile } from "./lib/replacements.js";
 import { safeCandidatePath } from "./lib/pictures.js";
 import { handleOwner } from "./lib/owner.js";
@@ -278,8 +280,9 @@ export async function handle(req, res) {
   setRequest(origin, pathname === "/" ? "/" : pathname);
   if (pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) return send(res, 200, robotsTxt(isPublic), "text/plain; charset=utf-8", { "Cache-Control": "public, max-age=3600" });
   const isOwner = pathname === "/owner" || pathname.startsWith("/owner/");
-  const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && isOwner);
-  if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner ? "GET, HEAD, POST" : "GET, HEAD" });
+  const isShare = pathname === "/community/share";
+  const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && (isOwner || isShare));
+  if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner || isShare ? "GET, HEAD, POST" : "GET, HEAD" });
 
   const gate = allowed(req);
   if (gate === "no-password") return send(res, 503, pages.locked(), undefined, { "Cache-Control": "no-store" });
@@ -308,6 +311,26 @@ export async function handle(req, res) {
   if (pathname === "/choose") return send(res, 302, "", "text/plain; charset=utf-8", { Location: "/owner/choose", "Cache-Control": "no-store" });
   if (isOwner) return handleOwner(req, res, pathname, url.searchParams, send);
 
+  // A visitor's share for the Community page: it waits for Samadhi's approval on the owner page.
+  if (isShare && req.method === "POST") {
+    const noStore = { "Cache-Control": "no-store" };
+    const source = req.headers.origin || req.headers.referer || "";
+    let sameSite = false;
+    try { sameSite = Boolean(source) && new URL(source).host === String(req.headers.host || ""); } catch { sameSite = false; }
+    if (!sameSite) return send(res, 403, sharePage("Shares can only be sent from this site."), undefined, noStore);
+    let form;
+    try { form = parseForm(req.headers["content-type"], await readBody(req, MAX_SHARE_UPLOAD)); }
+    catch { return send(res, 413, sharePage("That was too large to send. A recording can be up to 20 MB and a picture up to 8 MB."), undefined, noStore); }
+    const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
+    try { await addShare(form.fields, form.files, ip); }
+    catch (err) {
+      const values = Object.fromEntries(Object.entries(form.fields).map(([k, v]) => [k, one(v)]));
+      const message = /App Storage/.test(err.message) ? "Sharing is resting right now. Please try again in a little while." : err.message;
+      return send(res, 400, sharePage(message, values), undefined, noStore);
+    }
+    return send(res, 303, "", "text/plain; charset=utf-8", { Location: "/community/share?sent=1", ...noStore });
+  }
+
   if (pathname.startsWith("/media/")) {
     const file = await readMedia(pathname.slice(1)).catch(() => null);
     if (!file) return send(res, 404, pages.notFound());
@@ -333,9 +356,10 @@ export async function handle(req, res) {
   }
 
   await refresh();
+  if (pathname === "/community") await refreshCommunity();
   const page = pages.route(pathname, url.searchParams);
   if (!page) return send(res, 404, pages.notFound());
-  return send(res, 200, page, undefined, { "Cache-Control": isPublic ? "public, max-age=300" : "no-store" });
+  return send(res, 200, page, undefined, { "Cache-Control": isPublic && !isShare ? "public, max-age=300" : "no-store" });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

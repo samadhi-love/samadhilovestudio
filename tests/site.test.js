@@ -932,13 +932,13 @@ test("Start Here and Practices: where to begin, glossary, principles, breath gui
   assert.equal(js.status, 200);
 });
 
-test("Navigation: six top items, Library panel in seven families, every tab reachable, grouped Library page", async () => {
+test("Navigation: seven top items (Community added Nov 29, 2026), Library panel in seven families, every tab reachable, grouped Library page", async () => {
   const { libraryFamilies } = await import("../lib/content.js");
   const home = await call("/");
   const desk = home.body.match(/<div class="nav-links">[\s\S]*?<\/div>\n<details class="nav-menu">/)[0];
   const top = desk.replace(/<div class="nav-panel[\s\S]*?<\/details>/g, "</details>");
   assert.deepEqual([...top.matchAll(/<summary[^>]*>([^<]+)</g)].map((m) => m[1].trim()), ["Library", "Music"]);
-  assert.deepEqual([...top.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]), ["Masters &amp; Angels", "Versual Studio", "About", "Contact"]);
+  assert.deepEqual([...top.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]), ["Masters &amp; Angels", "Versual Studio", "Community", "About", "Contact"]);
   assert.match(desk, /<a class="pill" href="\/contact">Contact<\/a>/);
   const panel = desk.match(/<div class="nav-panel nav-panel-library">[\s\S]*?<\/details>/)[0];
   for (const c of categories) assert.ok(panel.includes(`href="/library?tab=${c.id}"`), `${c.id} reachable from the desktop menu`);
@@ -960,7 +960,7 @@ test("Navigation: six top items, Library panel in seven families, every tab reac
   const order = libraryFamilies[0].tabs.filter((id) => categories.some((c) => c.id === id)).map((id) => lib.body.indexOf(`class="tab" href="/library?tab=${id}"`));
   assert.deepEqual([...order].sort((a, b) => a - b), order, "tabs in family order");
   const foot = home.body.match(/<nav aria-label="Footer">([\s\S]*?)<\/nav>/)[1];
-  assert.deepEqual([...foot.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ["Library of Light", "Masters &amp; Angels", "Music", "Versual Studio", "About", "My Vision", "Contact", "Picture credits", "Privacy", "Terms"]);
+  assert.deepEqual([...foot.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ["Library of Light", "Masters &amp; Angels", "Music", "Versual Studio", "Community", "About", "My Vision", "Contact", "Picture credits", "Privacy", "Terms"]);
   // "New teachings" on the home page shows the newest series (updated Nov 2026).
   for (const slug of ["death-is-a-doorway", "the-mystery-schools", "love-and-marriage"]) assert.ok(home.body.includes(`href="/teachings/${slug}"`), slug);
   assert.ok(home.body.includes('href="/teachings/the-path-of-study"'), "Path of Study on the home page");

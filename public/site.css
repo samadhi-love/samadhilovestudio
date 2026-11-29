@@ -1376,3 +1376,25 @@ section.quote.home-sec { padding: 14px 0 18px; }
 /* Tighter space after the tableau (Samadhi, Nov 28). */
 section.quote.home-sec { padding-bottom: 6px; }
 section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 30px; }
+
+/* Community (Nov 29, 2026): the circle where visitors share, after Samadhi approves. */
+.cm-intro { max-width: 760px; margin: 0 auto 24px; text-align: center; }
+.cm-intro .actions { justify-content: center; margin-top: 18px; }
+.cm-tabs { justify-content: center; margin-bottom: 24px; }
+.cm-tabs .tab { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.cm-card .cm-by { font-size: 14px; color: #d8ccb0; }
+.cm-card .cm-by a { color: #f2c46d; }
+.cm-card p { white-space: normal; }
+.cm-photo { width: 100%; height: auto; border-radius: 6px; display: block; margin: 6px 0; }
+.cm-rules { margin: 0 0 28px; padding-left: 20px; display: grid; gap: 6px; }
+.cm-form .choices { display: grid; gap: 10px; }
+.cm-kind { align-items: flex-start !important; }
+.cm-kind span { display: grid; gap: 2px; }
+.cm-kind small { color: #d8ccb0; font-weight: 400; }
+.cm-kind input { margin-top: 3px; flex: none; }
+.cm-form input:not([type=radio]):not([type=checkbox]), .cm-form textarea { width: 100%; min-height: 46px; padding: 10px 12px; font-size: 16px; }
+.cm-form textarea { min-height: 200px; }
+.cm-hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.cm-review-body { margin-top: 8px; padding: 10px 12px; background: #1a1710; border-radius: 10px; }
+.cm-review-body p { margin: 0 0 8px; }
+.cm-review-body img { max-width: 100%; height: auto; }
