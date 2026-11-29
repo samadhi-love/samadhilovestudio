@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useId } from "react";
 import "./divine-spark-banner.css";
-const affirmations = ["I AM THE SOUL.", "I AM THE LIGHT DIVINE.", "I AM LOVE", "I AM WILL", "I AM FIXED DESIGN", "I AM THE MONAD", "I AM THE LIGHT DIVINE", "I AM LOVE", "I AM WILL", "I AM FIXED DESIGN"];
+/* Samadhi (Nov 29 2026): the Studio frame speaks only of music. */
+const affirmations = ["MUSIC IS FOR THE SOUL", "SING YOUR TRUTH", "FEEL THE RHYTHM", "MUSIC HEALS", "ONE BEAT, ONE HEART", "YOUR VOICE MATTERS", "PLAY FROM THE HEART", "CREATE · LISTEN · SHARE"];
 
 function Geometry({ variant = 0 }: { variant?: number }) {
   return <svg className="sacred-symbol" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
@@ -14,7 +15,7 @@ function Mantra() {
   return <>{affirmations.map((words, i) => <span className="mantra-piece" key={i}><span className="glitter-words">{words}</span><Geometry variant={i}/></span>)}</>;
 }
 
-const wayHome = "The way back home is by awakening the Divine spark in us—I AM THE WAY -,THE LOVE,THE SPARK ,THE LIGHT";
+const wayHome = "Music is the language of the soul ♫ make it, feel it, share it ✧ Your song. Your world. Your video.";
 /** Independent rails keep every lyric upright and geometry on the sides. */
 type Star = readonly [number, number, number];
 /* Fixed, rounded coordinates (viewBox 0 0 100 100); the corner sits at 0,0. */
