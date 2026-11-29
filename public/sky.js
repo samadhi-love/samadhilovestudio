@@ -285,3 +285,18 @@ for (const box of document.querySelectorAll("[data-wisdom-tablet]")) {
   const io = new IntersectionObserver((list) => list.forEach((en) => en.target.classList.toggle("geo-on", en.isIntersecting)), { rootMargin: "100px 0px" });
   boxes.forEach((b) => io.observe(b));
 })();
+
+// Story scrolls: when a scroll is rolled up from its bottom roller, bring the whole scroll back into view,
+// so the reader never has to scroll up to find it again (Nov 29, 2026).
+(() => {
+  document.querySelectorAll(".story-scroll .st-toggle").forEach((t) => {
+    t.addEventListener("change", () => {
+      if (t.checked) return;
+      const fig = t.closest(".story-scroll");
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const bring = () => { if (fig.getBoundingClientRect().top < 0) fig.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" }); };
+      setTimeout(bring, 350);
+      setTimeout(bring, 2300);
+    });
+  });
+})();
