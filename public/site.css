@@ -1377,8 +1377,8 @@ section.quote.home-sec { padding: 14px 0 18px; }
 section.quote.home-sec { padding-bottom: 6px; }
 section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 30px; }
 
-/* Samadhi (Nov 28, evening): his promise clearer and slightly larger: upright letters, brighter, more room. */
-.promise { font-style: normal; font-size: 19px; line-height: 1.75; color: #f4ecd8; max-width: 760px; padding: 22px 30px 18px; letter-spacing: .005em; }
+/* Samadhi (Nov 28, evening): his promise larger and brighter, keeping the handwritten (italic) style he likes. */
+.promise { font-style: italic; font-size: 21px; line-height: 1.7; color: #f4ecd8; max-width: 800px; padding: 24px 32px 18px; letter-spacing: .005em; }
 .promise a { color: #f6d58f; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .promise-sign { font-size: 30px; }
-@media (max-width: 699px) { .promise { font-size: 17px; line-height: 1.65; padding: 16px 16px 12px; } .promise-sign { font-size: 25px; } }
+@media (max-width: 699px) { .promise { font-size: 18.5px; line-height: 1.6; padding: 16px 16px 12px; } .promise-sign { font-size: 26px; } }
