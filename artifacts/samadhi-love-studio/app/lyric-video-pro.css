@@ -1433,3 +1433,8 @@
 .qv-lyric-box .caption-template-grid { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
 .qv-lyric-box .lyric-style-categories { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .qv-lyric-box .lyric-style-categories button { font-size: .78rem; padding: 4px 8px; }
+
+/* Pictures for each song part (Nov 2026): a calm highlighted box at the top of the visual creator. */
+.visual-generation-controls .part-scenes{margin:0 0 16px;padding:14px 16px;border:1px solid rgba(255,221,161,.35);border-radius:14px;background:linear-gradient(160deg,rgba(113,74,145,.28),rgba(16,13,33,.55))}
+.visual-generation-controls .part-scenes h4{margin:0 0 6px;font-size:1rem;color:#ffdda1;letter-spacing:.02em}
+.visual-generation-controls .ad-follow-parts,.advertising-video-controls .ad-follow-parts{display:flex;gap:8px;align-items:center;margin:8px 0}

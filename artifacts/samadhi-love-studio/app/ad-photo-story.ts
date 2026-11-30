@@ -9,11 +9,23 @@ export type PhotoScene={start:number;end:number;photo:number};
 /** One picture scene per song part inside [start,end]. Parts with the same name (every "Chorus") share one picture,
  * so the chorus always comes back to its own scene. Before the first part, the first part's picture shows.
  * Returns null when the song has fewer than two timed parts (then pictures share the time equally, as before). */
-export function photoScenesForParts(parts:readonly SongPart[]|undefined,start:number,end:number,count:number):PhotoScene[]|null{
+/** "Verse 1" and "Verse 2" are one kind of part; every "Chorus" is the same part. */
+export const partKey=(name:string)=>name.trim().toLowerCase().replace(/\s*\d+$/,"")||"part";
+/** Move a scene change to the nearest beat when one is close (within 0.6 s and half a beat), so pictures change on the music. */
+export function snapToBeat(time:number,beats:readonly number[]|undefined){
+ if(!beats?.length)return time;
+ let lo=0,hi=beats.length-1;
+ while(lo<hi){const mid=(lo+hi)>>1;if(beats[mid]<time)lo=mid+1;else hi=mid;}
+ const candidates=[beats[lo-1],beats[lo]].filter((b):b is number=>Number.isFinite(b));
+ const best=candidates.reduce((a,b)=>Math.abs(b-time)<Math.abs(a-time)?b:a,candidates[0]);
+ const gap=beats.length>1?(beats[Math.min(beats.length-1,lo)]-beats[Math.max(0,lo-1)])||.5:.5;
+ return Math.abs(best-time)<=Math.min(.6,Math.max(.12,gap/2))?best:time;
+}
+export function photoScenesForParts(parts:readonly SongPart[]|undefined,start:number,end:number,count:number,beats?:readonly number[]):PhotoScene[]|null{
  if(!parts||count<1||!(end>start))return null;
  const timed=parts.filter(p=>Number.isFinite(p.time)&&Number.isFinite(p.end)&&p.end>p.time&&p.end>start&&p.time<end).slice().sort((a,b)=>a.time-b.time);
  if(timed.length<2)return null;
- const key=(name:string)=>name.trim().toLowerCase().replace(/\s*\d+$/,"")||"part";
+ const key=partKey;
  const order=new Map<string,number>();
  const scenes:PhotoScene[]=[];
  for(const part of timed){
@@ -26,7 +38,11 @@ export function photoScenesForParts(parts:readonly SongPart[]|undefined,start:nu
  }
  if(scenes.length<2)return null;
  scenes[0].start=start;
- for(let i=1;i<scenes.length;i++)scenes[i-1].end=scenes[i].start; // no gaps: each scene holds until the next part begins
+ for(let i=1;i<scenes.length;i++){
+  const snapped=snapToBeat(scenes[i].start,beats);
+  if(snapped>scenes[i-1].start+.25&&snapped<scenes[i].end-.25)scenes[i].start=snapped;
+  scenes[i-1].end=scenes[i].start; // no gaps: each scene holds until the next part begins
+ }
  scenes[scenes.length-1].end=end;
  return scenes;
 }

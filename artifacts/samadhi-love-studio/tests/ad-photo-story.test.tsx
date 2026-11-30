@@ -62,3 +62,40 @@ test('picture scenes follow the song parts: each part gets its own picture and t
  assert(isAdPhotoStory({...story,followSections:false}));
  assert(!isAdPhotoStory({...story,followSections:'yes'} as never),'the switch must be a real yes/no');
 });
+
+test('scene changes land on the nearest beat, but never jump far or swallow a part',async()=>{
+ const {photoScenesForParts,snapToBeat}=await import('../app/ad-photo-story');
+ const beats=Array.from({length:200},(_,i)=>i*0.5);
+ assert.equal(snapToBeat(30.2,beats),30,'a change just after the beat moves onto it');
+ assert.equal(snapToBeat(30.2,undefined),30.2,'no beat grid, no change');
+ assert.equal(snapToBeat(30.2,[10,50]),30.2,'beats far away are ignored');
+ const parts=[{name:'Verse',time:10.1,end:30.2},{name:'Chorus',time:30.2,end:45.3},{name:'Verse 2',time:45.3,end:60}];
+ const scenes=photoScenesForParts(parts,0,60,2,beats)!;
+ assert.deepEqual(scenes.map(s=>s.start),[0,30,45.5],'the chorus picture arrives on the beat');
+ for(let i=1;i<scenes.length;i++)assert.equal(scenes[i].start,scenes[i-1].end);
+});
+
+test('one picture per kind of song part, written from that part\'s own words, found again after reload',async()=>{
+ const {songPartsForScenes,partScenePrompt,readyPartJobs,partPromptTag}=await import('../app/part-scenes');
+ const {applyPartScenes}=await import('../app/visual-generation-data');
+ const song=freshSong('parts','Parts',0);
+ const project={theme:'cosmic',format:'vertical',motion:'still',cues:[
+  {time:11,end:14,text:'Woke up from the dream'},{time:31,end:34,text:'I am the light'},{time:46,end:49,text:'Walking the shore'},{time:66,end:69,text:'I am the light again'},{time:81,end:84,text:'Stars in my hands'}],
+  pro:newProSettings(song,100)} as unknown as import('../app/lyric-video-data').LyricProject;
+ const p=project.pro!;p.range={start:0,end:100};
+ p.sections=[{id:'a',name:'Verse 1',time:10,end:30},{id:'b',name:'Chorus',time:30,end:45},{id:'c',name:'Verse 2',time:45,end:65},{id:'d',name:'Chorus',time:65,end:80},{id:'e',name:'Bridge',time:80,end:95}];
+ const parts=songPartsForScenes(project);
+ assert.deepEqual(parts.map(x=>x.name),['Verse','Chorus','Bridge'],'verse, chorus and bridge, each once');
+ assert.match(parts[1].lyrics,/I am the light/);
+ const prompt=partScenePrompt(parts[1]);
+ assert.ok(prompt.startsWith(partPromptTag('Chorus')));assert.match(prompt,/I am the light/);assert.match(prompt,/No lettering/);assert.ok(prompt.length<=1500);
+ const job=(name:string,asset:string,status='ready',createdAt='2026-11-29T10:00:00Z')=>({id:asset,song:p.sourceSongId,source:p.sourceAudioId,mode:'image' as const,prompt:partPromptTag(name)+' x',format:'vertical' as const,createdAt,status:status as 'ready',asset});
+ const jobs=[job('Verse','v1'),job('Chorus','c-old','ready','2026-11-29T09:00:00Z'),job('Chorus','c-new'),job('Bridge','b1','generating')];
+ const ready=readyPartJobs(parts,jobs,p.sourceAudioId);
+ assert.equal(ready[1]!.asset,'c-new','the newest finished chorus picture is used');
+ assert.equal(ready[2],undefined,'a picture still being made is not used yet');
+ const done=applyPartScenes(project,[jobs[0],jobs[2],{...jobs[3],status:'ready'}]);
+ assert.deepEqual(done.pro!.adPhotoStory!.photos.map(x=>x.asset),['v1','c-new','b1'],'scenes follow the part order');
+ assert.equal(done.pro!.adPhotoStory!.followSections,true);
+ assert.throws(()=>applyPartScenes(project,[{...jobs[0],source:'other'}]),/Reopen/);
+});

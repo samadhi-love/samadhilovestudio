@@ -60,3 +60,13 @@ export function applyVisualJob(project:LyricProject,job:VisualJob,scene=false,du
   if(!duration||!Number.isFinite(duration)||duration<=0||duration>60)throw new Error("The generated clip could not be decoded as a supported short video.");
   return {...project,pro:{...p,useTemplateBackground:false,backgroundVideo:{asset:job.asset,duration,trimStart:0,trimEnd:duration,loop:true,fit:"contain"}}};
 }
+
+/** Use one finished picture per song part, in part order, as the picture scenes (replacing earlier scenes), following the parts. */
+export function applyPartScenes(project:LyricProject,jobs:VisualJob[]):LyricProject {
+  const p=project.pro;
+  if(!p||!jobs.length||jobs.length>8)throw new Error("Make a picture for each song part first.");
+  for(const job of jobs)if(job.mode!=="image"||job.status!=="ready"||!job.asset||job.song!==p.sourceSongId||job.source!==p.sourceAudioId)
+    throw new Error("Reopen the recording these pictures belong to before using them.");
+  const story=p.adPhotoStory??{photos:[],motion:"zoom" as const,fit:"cover" as const,transition:"dissolve" as const,prompt:""};
+  return {...project,pro:{...p,useTemplateBackground:false,backgroundVideo:undefined,adPhotoStory:{...story,followSections:true,photos:jobs.map(job=>({asset:job.asset!,name:job.prompt.replace(/^Song part: /,"").slice(0,100)}))}}};
+}

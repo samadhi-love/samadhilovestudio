@@ -4,11 +4,12 @@ import { assetUrl } from "./lyric-pro-data";
 import { uploadLyricAsset } from "./lyric-pro-media";
 import { visualActive, visualModes, type VisualJob, type VisualMode } from "./visual-generation-data";
 import type { LyricProject } from "./lyric-video-data";
+import { partPromptTag, partScenePrompt, readyPartJobs, songPartsForScenes } from "./part-scenes";
 
 const endpoint="/api/studio/visual-generation";
 type Library={configured:boolean;jobs:VisualJob[];images:{id:string;label:string}[]};
 type ApiResult={job:VisualJob;tier?:string|null;eligible?:boolean|null;error?:string};
-export function VisualGenerationControls({project,apply,disabled}:{project:LyricProject;apply:(job:VisualJob,scene:boolean)=>Promise<void>;disabled:boolean}) {
+export function VisualGenerationControls({project,apply,applyParts,disabled}:{project:LyricProject;apply:(job:VisualJob,scene:boolean)=>Promise<void>;applyParts?:(jobs:VisualJob[])=>Promise<void>;disabled:boolean}) {
   const p=project.pro!;
   const [library,setLibrary]=useState<Library>({configured:false,jobs:[],images:[]});
   const [loaded,setLoaded]=useState(false),[mode,setMode]=useState<VisualMode>("image"),[prompt,setPrompt]=useState("");
@@ -16,6 +17,7 @@ export function VisualGenerationControls({project,apply,disabled}:{project:Lyric
   const [working,setWorking]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const [poll,setPoll]=useState(true),[recovery,setRecovery]=useState<Record<string,string>>({});
   const [showAll,setShowAll]=useState(false);
+  const [partBilling,setPartBilling]=useState(false);
   const activeSong=useRef(p.sourceSongId),request=useRef<{id:string;signature:string}|null>(null);
   activeSong.current=p.sourceSongId;
   const alive=useRef(true);
@@ -45,11 +47,39 @@ export function VisualGenerationControls({project,apply,disabled}:{project:Lyric
     catch(e){fail(e);try{await load();}catch{/* Keep the receipt for a safe manual retry. */}}
     finally{if(alive.current)setWorking(false);}
   }
+  // Pictures for each song part: one per kind of part (every chorus shares one), written from that part's own words.
+  const parts=songPartsForScenes(project),partJobs=readyPartJobs(parts,library.jobs,p.sourceAudioId);
+  const partWaiting=(name:string)=>library.jobs.some(j=>visualActive(j)&&j.source===p.sourceAudioId&&j.prompt.startsWith(partPromptTag(name)));
+  const missingParts=parts.filter((part,i)=>!partJobs[i]&&!partWaiting(part.name)),waitingParts=parts.filter((part,i)=>!partJobs[i]&&partWaiting(part.name));
+  const allPartsReady=parts.length>=2&&partJobs.every(Boolean);
+  async function generateParts(){
+    setWorking(true);setError("");setNotice("");const song=p.sourceSongId;let started=0;
+    try{
+      for(const part of missingParts){
+        const result=await api({action:"create",song,id:crypto.randomUUID(),source:p.sourceAudioId,mode:"image",prompt:partScenePrompt(part),format:project.format,reference:"",billingConsent:true,rightsConsent:rights});
+        if(activeSong.current!==song)return;
+        updateJob(result.job);started++;
+      }
+      setPartBilling(false);setPoll(true);
+      setNotice(`${started} part picture${started===1?"":"s"} requested. They appear below as they finish; then choose “Use these pictures in my video”.`);
+    }catch(e){fail(e);if(started)setNotice(`${started} part picture${started===1?"":"s"} requested before the problem. Press the button again later to finish the rest; finished ones are never made twice.`);try{await load();}catch{/* keep what we have */}}
+    finally{if(alive.current)setWorking(false);}
+  }
   async function act(action:()=>Promise<void>){setWorking(true);setError("");try{await action();}catch(e){fail(e);}finally{if(alive.current)setWorking(false);}}
   async function upload(file:File){const song=p.sourceSongId;await act(async()=>{if(!["image/png","image/jpeg","image/webp"].includes(file.type)||!file.size||file.size>15*1024*1024)throw new Error("Choose a PNG, JPG or WebP up to 15 MB.");const bitmap=await createImageBitmap(file);bitmap.close();const id=await uploadLyricAsset(song,"background",file,undefined,p.sourceAudioId);if(activeSong.current===song){setReference(id);setLibrary(old=>({...old,images:[...old.images,{id,label:file.name.slice(0,70)}]}));setNotice("Reference saved privately. It will be sent to ElevenLabs only when you approve and generate.");}});}
   const locked=disabled||working;
   return <section className="visual-generation-controls" aria-label="AI image and video creator">
     <h3>Create AI visuals</h3><p className="lvp-note">Describe a background, bring your image to life, or create a four-second motion scene. Keep your song and synchronized lyrics in the same project.</p>
+    {loaded&&library.configured&&applyParts&&parts.length>=2&&<div className="part-scenes" aria-label="Pictures for each song part">
+      <h4>Pictures for each song part</h4>
+      <p className="lvp-note">One picture for each part of your song ({parts.map(part=>part.name).join(", ")}), written from that part’s own words in your cosmic style. Every chorus returns to its own picture, and the pictures change on the beat.</p>
+      <p role="status" className="lvp-note">{partJobs.filter(Boolean).length} of {parts.length} ready{waitingParts.length?` · ${waitingParts.length} being made`:""}</p>
+      {allPartsReady?<div className="actions"><button type="button" className="primary" disabled={locked} onClick={()=>void act(async()=>{await applyParts(partJobs as VisualJob[]);setNotice("Each song part now has its own picture. Preview it, then export.");})}>Use these {parts.length} pictures in my video</button></div>:<>
+        <label className="lvp-check"><input type="checkbox" checked={rights} disabled={locked} onChange={e=>setRights(e.target.checked)}/> I have permission to send my lyrics for these parts to ElevenLabs to make the pictures.</label>
+        <label className="lvp-check"><input type="checkbox" checked={partBilling} disabled={locked||!missingParts.length} onChange={e=>setPartBilling(e.target.checked)}/> I accept the provider’s current charge for {missingParts.length} picture{missingParts.length===1?"":"s"} (one per part); Studio cannot quote the exact cost.</label>
+        <div className="actions"><button type="button" className="primary" disabled={locked||!rights||!partBilling||!missingParts.length} onClick={()=>void generateParts()}>{working?"Working…":`Create ${missingParts.length} part picture${missingParts.length===1?"":"s"} · paid generation`}</button></div>
+      </>}
+    </div>}
     <div className="actions" role="group" aria-label="Visual creation type">{Object.entries(visualModes).map(([id,label])=><button key={id} type="button" aria-pressed={mode===id} disabled={locked} onClick={()=>{setMode(id as VisualMode);setBilling(false);}}>{label}</button>)}</div>
     {!loaded?<p role="status">{error?"Visual library unavailable.":"Opening your private visuals…"} <button type="button" disabled={locked} onClick={()=>void act(()=>load())}>Retry</button></p>:!library.configured?<p className="notice">Connect your own ElevenLabs API key in Studio Settings. Image & Video needs an ElevenLabs Pro-or-higher plan and Image & Video (Flows) permission. Your existing music connection stays in place.</p>:<p className="lvp-note">Uses your saved ElevenLabs connection. <button type="button" disabled={locked} onClick={()=>void act(async()=>{const result=await api({action:"check",song:p.sourceSongId});setNotice(result.eligible===false?`Your ElevenLabs plan (${result.tier}) needs an upgrade to Pro or higher for visuals.`:result.tier?`ElevenLabs reports plan: ${result.tier}. Model access, permissions and credits are checked when you generate.`:"Plan could not be read. Enable User read permission to check it here; visual access is checked when you generate.");})}>Check provider plan</button></p>}
     <label>Describe your {mode==="image"?"image":"motion scene"}<textarea rows={3} maxLength={1500} disabled={locked} value={prompt} placeholder={mode==="animate"?"Slow camera drift through the scene, flowing water and softly moving stars. Keep the main subject consistent.":"A celestial lake under a violet nebula, warm gold starlight, cinematic detail, clear space for readable lyrics. No lettering."} onChange={e=>{setPrompt(e.target.value);setBilling(false);}}/></label>
