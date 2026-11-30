@@ -39,3 +39,26 @@ test('phone videos keep lyrics out of the area TikTok, Reels and Shorts cover (b
  assert.equal(captionWidthShare(true),0.74,"right-hand buttons stay clear");
  assert.equal(captionWidthShare(false),0.8);
 });
+
+test('picture scenes follow the song parts: each part gets its own picture and the chorus returns to its picture',async()=>{
+ const {photoScenesForParts}=await import('../app/ad-photo-story');
+ const parts=[{name:'Verse 1',time:10,end:30},{name:'Chorus',time:30,end:45},{name:'Verse 2',time:45,end:65},{name:'Chorus',time:65,end:80},{name:'Bridge',time:80,end:95}];
+ const scenes=photoScenesForParts(parts,0,100,3)!;
+ assert.deepEqual(scenes.map(s=>s.photo),[0,1,0,1,2],'verse, chorus, verse, chorus, bridge');
+ assert.equal(scenes[0].start,0,'the first picture covers the intro');
+ assert.equal(scenes.at(-1)!.end,100,'the last picture holds to the end');
+ for(let i=1;i<scenes.length;i++)assert.equal(scenes[i].start,scenes[i-1].end,'no gaps between scenes');
+ assert.equal(photoStoryFrame(35,0,100,3,true,scenes).index,1,'the chorus shows the chorus picture');
+ assert.equal(photoStoryFrame(50,0,100,3,true,scenes).index,0,'verse 2 returns to the verse picture');
+ assert.equal(photoStoryFrame(70,0,100,3,true,scenes).index,1,'the second chorus returns to its picture');
+ assert.equal(photoStoryFrame(85,0,100,3,true,scenes).index,2,'the bridge gets the third picture');
+ const nearChange=photoStoryFrame(29.9,0,100,3,true,scenes);
+ assert.ok(nearChange.blend>0&&nearChange.next===1,'it dissolves into the chorus picture just before the chorus');
+ assert.equal(photoStoryFrame(29.9,0,100,3,false,scenes).blend,0,'a clean cut never blends');
+ assert.equal(photoScenesForParts([{name:'Verse',time:0,end:50}],0,100,2),null,'with fewer than two parts, pictures share the time equally as before');
+ assert.equal(photoScenesForParts(undefined,0,100,2),null);
+ const clip=photoScenesForParts(parts,40,70,2)!;
+ assert.equal(clip[0].start,40);assert.equal(clip.at(-1)!.end,70,'an excerpt keeps scenes inside the selected range');
+ assert(isAdPhotoStory({...story,followSections:false}));
+ assert(!isAdPhotoStory({...story,followSections:'yes'} as never),'the switch must be a real yes/no');
+});

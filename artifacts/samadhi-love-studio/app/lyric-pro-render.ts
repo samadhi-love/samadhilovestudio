@@ -1,5 +1,5 @@
 import {stemVisualSignal} from "./stem-reactive";
-import {photoStoryFrame} from "./ad-photo-story";
+import {photoStoryFrame,photoScenesForParts} from "./ad-photo-story";
 import { drawLyricVideo } from "./lyric-video-render";
 import { captionRows, drawTemplateCaptions } from "./lyric-caption-render";
 import type { VisualSignal } from "./av-signals";
@@ -46,7 +46,8 @@ export function drawProFrame(
   let photoFrame:VideoFrameImage|undefined;
   const story=p.adPhotoStory;
   if(story?.photos.length&&!p.useTemplateBackground&&!activeFootage){
-    const scene=photoStoryFrame(sourceTime,p.range.start,p.range.end,story.photos.length,story.transition==="dissolve");
+    const parts=story.followSections===false?null:photoScenesForParts(p.sections,p.range.start,p.range.end,story.photos.length);
+    const scene=photoStoryFrame(sourceTime,p.range.start,p.range.end,story.photos.length,story.transition==="dissolve",parts);
     const photo=images.get(assetUrl(p.sourceSongId,story.photos[scene.index].asset)),next=images.get(assetUrl(p.sourceSongId,story.photos[scene.next].asset));
     if(photo)photoFrame={frame:photo,width:photo.naturalWidth,height:photo.naturalHeight,fit:story.fit,zoom:story.motion==="zoom"?1+scene.progress*.1:story.motion==="drift"?1.08:1,shiftX:story.motion==="drift"?(scene.progress-.5)*.04:0,...(next?{nextFrame:next,nextWidth:next.naturalWidth,nextHeight:next.naturalHeight,blend:scene.blend}:{})};
   }
