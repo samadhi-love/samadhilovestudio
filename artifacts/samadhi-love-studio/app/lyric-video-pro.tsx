@@ -123,7 +123,7 @@ import { analyzeBeatBuffer } from "./beat-analysis-client";
 import { VisualLayerControls } from "./lyric-signature-picker";
 import {AdvertisingVideoControls} from "./advertising-video-controls";
 import {VisualGenerationControls} from "./visual-generation-controls";
-import {applyVisualJob,type VisualJob} from "./visual-generation-data";
+import {applyVisualJob,applyPartScenes,type VisualJob} from "./visual-generation-data";
 import {openFootage,footageTime,type FootageDecoder} from "./advertising-footage";
 import type {OverlayStyle} from "./lyric-overlay-designs";
 import { signatureLayouts } from "./lyric-signature";
@@ -1545,6 +1545,24 @@ function LyricVideoProContent(props: Props) {
       setStatus("Generated visual applied. Your audio, captions and timing are preserved; review the framing before export.");
     } finally {decoder?.dispose();controller.current=null;setOperation("");}
   }
+  async function applyGeneratedParts(jobs:VisualJob[]){
+    const before=current.current;
+    if(!before?.pro||jobs.some(job=>before.pro!.sourceSongId!==job.song||before.pro!.sourceAudioId!==job.source))throw new Error("Reopen the original recording for these pictures.");
+    setOperation("Placing a picture on each song part");setError("");
+    const task=new AbortController();controller.current=task;
+    try {
+      for(const job of jobs){
+        const response=await fetch(assetUrl(job.song,job.asset!),{signal:task.signal,credentials:"same-origin"});
+        if(!response.ok)throw new Error("A saved part picture could not open. Refresh its status.");
+        await validateDesign(await response.blob());
+      }
+      task.signal.throwIfAborted();
+      const latest=current.current;
+      if(!latest)throw new Error("Reopen the lyric-video project before applying these pictures.");
+      edit(applyPartScenes(latest,jobs));
+      setStatus("Each song part now has its own picture, changing with the music. Your audio, captions and timing are preserved.");
+    } finally {controller.current=null;setOperation("");}
+  }
   async function visual(file: File, kind: "background" | "logo") {
     if (kind === "background") {
       await uploadOwnBackground(file);
@@ -2965,7 +2983,7 @@ function LyricVideoProContent(props: Props) {
                             />
                           </details>
                           <details className="lvp-more-looks" data-testid="details-more-looks"><summary>More visual tools · AI visuals, ads, beat motion, social clips, typography</summary>
-                          <VisualGenerationControls key={p.sourceSongId+"-"+p.sourceAudioId} project={project} apply={applyGeneratedVisual} disabled={busy}/>
+                          <VisualGenerationControls key={p.sourceSongId+"-"+p.sourceAudioId} project={project} apply={applyGeneratedVisual} applyParts={applyGeneratedParts} disabled={busy}/>
                           <AdvertisingVideoControls project={project} change={edit} uploadPhotos={files=>void uploadAdPhotos(files)} upload={file=>void uploadProductVideo(file)} disabled={busy}/>
                           <StemReactiveControls key={p.sourceSongId+"-"+p.sourceAudioId} project={project} change={edit} disabled={busy} working={value=>setOperation(value?"Analyzing stem motion":"")}/>
                           <SocialVideoTools project={project} change={next=>{edit(next);seek(next.pro!.range.start);}} time={time} disabled={busy} choosePlatform={setPlatform}/>
