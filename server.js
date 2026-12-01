@@ -11,6 +11,7 @@ import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js
 import { readBody, parseForm, one } from "./lib/forms.js";
 import { replacementFile } from "./lib/replacements.js";
 import { safeCandidatePath } from "./lib/pictures.js";
+import { retiredPlantPages } from "./lib/plantmedicine.js";
 import { handleOwner } from "./lib/owner.js";
 import { refresh, readMedia } from "./lib/posts.js";
 
@@ -308,6 +309,8 @@ export async function handle(req, res) {
     } catch { return send(res, 404, pages.notFound(), undefined); }
   }
 
+  // Retired Plant Medicine pages (30 Nov 2026): their old addresses lead to the overview.
+  if (pathname.startsWith("/teachings/") && retiredPlantPages.includes(pathname.slice(11))) return send(res, 301, "", "text/plain; charset=utf-8", { Location: "/teachings/plant-medicine-overview" });
   if (pathname === "/choose") return send(res, 302, "", "text/plain; charset=utf-8", { Location: "/owner/choose", "Cache-Control": "no-store" });
   if (isOwner) return handleOwner(req, res, pathname, url.searchParams, send);
 
