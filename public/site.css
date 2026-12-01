@@ -1399,3 +1399,9 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
 .cm-review-body { margin-top: 8px; padding: 10px 12px; background: #1a1710; border-radius: 10px; }
 .cm-review-body p { margin: 0 0 8px; }
 .cm-review-body img { max-width: 100%; height: auto; }
+
+/* The two chakra figures side by side: Samadhi's picture and the original drawing (stacked on narrow screens). */
+.lx-pair { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1.25rem; align-items: start; margin: 1.5rem 0; }
+.lx-pair > .lx { margin: 0; min-width: 0; }
+.lx-pair > .lx > svg { width: 100%; max-width: none; }
+@media (max-width: 900px) { .lx-pair { grid-template-columns: 1fr; } .lx-pair > .lx-drawn > svg { max-width: 520px; } }

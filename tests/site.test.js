@@ -807,7 +807,9 @@ test("Tree of Life explorer and chakra lotuses: animated drawings driven by CSS 
   }
   const all = await call("/teachings/the-seven-chakras");
   assert.match(all.body, /id="lx-all-r" class="lx-rise"/);
-  assert.equal((all.body.match(/class="lx-node"/g) || []).length, 7);
+  assert.equal((all.body.match(/class="lx-node"/g) || []).length, 14, "seven lights on the picture and seven lotuses on the drawing, side by side");
+  assert.match(all.body, /class="lx-pair"/);
+  assert.match(all.body, /lx-alld-s/);
   const css = (await call("/site.css")).body;
   assert.match(css, /#tx-flash:checked ~ svg \.tx-l-flash/);
   assert.match(css, /\.lx-rise:checked ~ svg \.lx-dot/);
