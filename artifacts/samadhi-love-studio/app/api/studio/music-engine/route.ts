@@ -12,13 +12,13 @@ async function GETHandler(){
 }
 async function PUTHandler(request:Request){
   const access=await privateWorkspace();
-  if(!access||access.role!=="owner")return Response.json({error:"This engine setting is owner-only."},{status:403,headers:privateHeaders});
+  if(!access||access.role!=="owner"&&!(await musicEngineStatus(access)).member)return Response.json({error:"This voice setting needs Studio credits."},{status:403,headers:privateHeaders});
   if(request.headers.get("origin")!==new URL(request.url).origin)return Response.json({error:"Open Settings directly."},{status:403,headers:privateHeaders});
   try{
     const input=JSON.parse(await readBoundedText(request,1024));
     if(input.engine!=="ace-step"&&input.engine!=="elevenlabs")return Response.json({error:"Choose a supported engine."},{status:400,headers:privateHeaders});
     await saveMusicEngine(access.id,input.engine);
-    ownerAction("music-engine.change",access.id,{engine:input.engine});
+    if(access.role==="owner")ownerAction("music-engine.change",access.id,{engine:input.engine});
     return Response.json(await musicEngineStatus(access),{headers:privateHeaders});
   }catch{return Response.json({error:"The engine choice was not saved. Try again."},{status:503,headers:privateHeaders});}
 }

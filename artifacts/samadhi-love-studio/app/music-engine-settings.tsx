@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {disconnectedEngine,type MusicEngine,type MusicEngineStatus} from "./music-engine-data";
+import {creditPrice} from "./credits/data";
 export function useMusicEngine(scope=""){
   const [status,setStatus]=useState(disconnectedEngine),[error,setError]=useState(""),[busy,setBusy]=useState(false);
   const sequence=useRef(0);
@@ -21,6 +22,14 @@ export function useMusicEngine(scope=""){
   return {status,error,busy,update};
 }
 export function MusicEngineSettings({access,advanced}:{access:ReturnType<typeof useMusicEngine>;advanced:boolean}){
+  if(access.status.member)return <section className="provider-settings" aria-label="Song voice" data-testid="member-voice-choice">
+    <h3>Voice for your songs</h3>
+    <label className="field">Which voice sings your songs?<select value={access.status.preferred} disabled={access.busy} onChange={event=>void access.update(event.target.value as MusicEngine)}>
+      <option value="ace-step">Studio voice · {creditPrice("song",180)} credits a song, two takes</option><option value="elevenlabs">Premium voice · {creditPrice("music",60)} credits a minute, one take</option>
+    </select></label>
+    <p className="muted">Both use your Studio credits. You see the exact credits before any song is made, and failed attempts are refunded.</p>
+    {access.error&&<p role="alert">{access.error}</p>}
+  </section>;
   if(!advanced||!access.status.owner)return null;
   return <section className="provider-settings" aria-label="Music engine">
     <h3>Music engine · Advanced</h3>

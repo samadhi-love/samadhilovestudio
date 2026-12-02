@@ -1,44 +1,35 @@
-/**
- * Plans approved by the owner on 2 Dec 2026. One credit is worth about one cent.
- * The internal keys (creator/pro/studio) stay the same so existing Stripe secret names
- * (STRIPE_PRICE_CREATOR/PRO/STUDIO) and saved accounts keep working; only names, prices and credits changed.
- * priceCents is the exact Stripe amount, so checkout never compares floating-point dollars.
- */
+/** Plans approved by Samadhi on 2 Dec 2026: cheap for creators, and each still pays for itself if every credit is used.
+ *  The keys stay as they were (stored accounts and Stripe prices use them); the names and numbers are new.
+ *  `makes` says in plain words what a month of credits makes. 1 credit is worth about 5 US cents on the Starter plan. */
 export const plans = {
-  free: { name: "Explorer", price: 0, priceCents: 0, credits: 0, concurrent: 1, daily: 3, musicSeconds: 360 },
-  creator: { name: "Starter", price: 4.99, priceCents: 499, credits: 400, concurrent: 1, daily: 20, musicSeconds: 360 },
-  pro: { name: "Creator", price: 9.99, priceCents: 999, credits: 900, concurrent: 2, daily: 60, musicSeconds: 360 },
-  studio: { name: "Pro", price: 19.99, priceCents: 1999, credits: 2000, concurrent: 3, daily: 100, musicSeconds: 360 },
+  free: { name: "Free", price: 0, credits: 10, concurrent: 1, daily: 3, musicSeconds: 360, makes: "1 song and its lyric video, once" },
+  creator: { name: "Starter", price: 4.99, credits: 100, concurrent: 1, daily: 20, musicSeconds: 360, makes: "About 10 songs, or 6 songs and 1 music video, every month" },
+  pro: { name: "Creator", price: 9.99, credits: 220, concurrent: 2, daily: 40, musicSeconds: 360, makes: "About 22 songs, or 14 songs and 2 music videos, every month" },
+  studio: { name: "Pro", price: 19.99, credits: 480, concurrent: 3, daily: 80, musicSeconds: 360, makes: "About 48 songs, or 30 songs and 5 music videos, every month" },
 } as const;
-/** One-time credit top-ups for members who run out. Top-up credits never expire; monthly credits renew each billing month. */
-export const topUps = {
-  small: { credits: 500, price: 5.99, priceCents: 599 },
-  large: { credits: 1200, price: 11.99, priceCents: 1199 },
-} as const;
-export type TopUp = keyof typeof topUps;
-export const isTopUp = (value: unknown): value is TopUp => typeof value === "string" && Object.hasOwn(topUps, value);
+/** Price in whole cents, for Stripe (4.99 * 100 is not exactly 499 in floating point). */
+export const planCents = (plan: keyof typeof plans) => Math.round(plans[plan].price * 100);
 export type Plan = keyof typeof plans;
 export type Funding = "own" | "studio";
-/** picture, clip and singing are music video items (Dec 2026); they finish minutes later, so they settle when the result arrives. */
-export type Operation = "music" | "lyrics" | "captions" | "stems" | "voice" | "picture" | "clip" | "singing";
+/** picture, clip and singing are music video items (Dec 2026); they finish minutes later, so they settle when the result arrives.
+ *  "song" is a song made with the Studio voice (ACE-Step, two takes); "music" is the premium ElevenLabs voice. */
+export type Operation = "song" | "music" | "lyrics" | "captions" | "stems" | "voice" | "picture" | "clip" | "singing";
 export const visualOperations: readonly Operation[] = ["picture", "clip", "singing"];
-/** 1-cent credits, approved by the owner on 2 Dec 2026: 10 a scene picture, 100 a 4-second moving clip, 20 a second of singing shot. */
-export const visualPrices = { picture: 10, clip: 100, singingPerSecond: 20 } as const;
-/** A song (two takes on the Studio's ACE-Step engine) is 50 credits per three minutes; one take is half. */
-export const songPrice = { twoTakesPerThreeMinutes: 50, minimum: 5 } as const;
-export const operationNames: Record<Operation, string> = { music: "Song generation", lyrics: "Lyric planning", captions: "Caption processing", stems: "Stem separation", voice: "Voice design", picture: "Scene picture", clip: "Moving clip", singing: "Singing shot" };
-export function creditPrice(operation: Operation, seconds: number, takes: 1 | 2 = 2) {
-  const s = Math.max(0, seconds);
-  if (operation === "lyrics") return 2;
+/** Approved by the owner on 2 Dec 2026: 3 credits a scene picture, 20 a 4-second moving clip, 6 a second of singing shot. */
+export const visualPrices = { picture: 3, clip: 20, singingPerSecond: 6 } as const;
+export const operationNames: Record<Operation, string> = { song: "Song (Studio voice)", music: "Song (premium voice)", lyrics: "Lyric planning", captions: "Caption processing", stems: "Stem separation", voice: "Voice design", picture: "Scene picture", clip: "Moving clip", singing: "Singing shot" };
+export function creditPrice(operation: Operation, seconds: number) {
+  // Approved 2 Dec 2026. Writing lyrics and word-by-word timing are free; lyric videos are made on the creator's device.
+  if (operation === "song") return seconds > 180 ? 15 : 10;
+  if (operation === "music") return Math.max(1, Math.ceil(Math.max(0, seconds) / 60)) * 15;
+  if (operation === "lyrics" || operation === "captions") return 0;
   if (operation === "voice") return 0; // Personal connection only; never use the business key.
   if (operation === "picture") return visualPrices.picture;
   if (operation === "clip") return visualPrices.clip;
-  if (operation === "singing") return Math.ceil(s * visualPrices.singingPerSecond);
-  if (operation === "music") return Math.max(songPrice.minimum, Math.ceil(s * songPrice.twoTakesPerThreeMinutes / 180 * (takes === 1 ? 0.5 : 1)));
-  if (operation === "captions") return Math.max(1, Math.ceil(s * 5 / 180)); // word-by-word timing, about 5 for a 3-minute song
-  return Math.max(1, Math.ceil(s * 60 / 60)); // stems: 60 credits a minute
+  if (operation === "singing") return Math.ceil(Math.max(0, seconds) * visualPrices.singingPerSecond);
+  return Math.ceil(seconds * 12 / 60); // stems
 }
-export type CreditAccount = { owner: string; plan: Plan; funding: Funding; status: "free" | "beta" | "active" | "paused"; balance: number; topup?: number; period_start: number; period_end: number; last_change: string };
+export type CreditAccount = { owner: string; plan: Plan; funding: Funding; status: "free" | "beta" | "active" | "paused"; balance: number; period_start: number; period_end: number; last_change: string };
 export type UsageJob = { id: string; operation: Operation; funding: Funding; credits: number; seconds: number; status: "held" | "complete" | "refunded"; created_at: number; updated_at: number };
 export type CreditsData = { account: Omit<CreditAccount, "last_change">; plans: typeof plans; managedAvailable: boolean;
   billingActive: boolean; limits: { concurrent: number; daily: number; musicSeconds: number; uploadMB: number };

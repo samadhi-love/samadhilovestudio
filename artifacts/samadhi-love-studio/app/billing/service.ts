@@ -1,7 +1,7 @@
 import { serverStorage as env } from "../server/storage";
 import { creditQuery, CreditError, ensureCreditAccount } from "../credits/account-ledger";
-import { plans, topUps, type Plan, type TopUp } from "../credits/data";
-import { billingReady, membershipNoticeVersion, paidPlan, paymentMode, planFromPrice, priceId, stripeVersion, topUpPriceId, topUpsReady } from "./config";
+import { plans, planCents, type Plan } from "../credits/data";
+import { billingReady, membershipNoticeVersion, paidPlan, paymentMode, planFromPrice, priceId, stripeVersion } from "./config";
 export type BillingAccount = { owner: string; customer: string | null; subscription: string | null; status: string; selected_plan: Plan; cancel_at_end: number; period_end: number; blocked: number;
   checkout: string | null; checkout_lock: string | null; lock_at: number; notice_version: string | null; notice_at: number };
 type StripeSubscription = { id: string; customer: string; status: string; metadata?: { owner?: string; plan?: string }; current_period_end: number; cancel_at_period_end: boolean; latest_invoice?: string; created: number };
@@ -64,7 +64,7 @@ export async function startCheckout(owner: string, plan: Plan, origin: string, e
       }
     }
     const price = await stripe<{ id: string; active: boolean; currency: string; unit_amount: number; recurring?: { interval: string; interval_count: number } }>("prices/" + priceId(plan));
-    if (!price.active || price.currency !== "usd" || price.unit_amount !== plans[plan].priceCents || price.recurring?.interval !== "month" || price.recurring.interval_count !== 1)
+    if (!price.active || price.currency !== "usd" || price.unit_amount !== planCents(plan) || price.recurring?.interval !== "month" || price.recurring.interval_count !== 1)
       throw new CreditError("This plan’s payment price does not match its advertised monthly USD price. Checkout is paused until the owner fixes the configuration.", 503);
     const session = await stripe<{ id: string; url: string }>("checkout/sessions", { mode: "subscription", customer, client_reference_id: owner,
       "consent_collection[terms_of_service]": "required", "line_items[0][price]": price.id, "line_items[0][quantity]": "1", "subscription_data[metadata][owner]": owner, "subscription_data[metadata][plan]": plan, "metadata[plan]": plan,
@@ -135,11 +135,11 @@ export async function applyPaidInvoice(id: string) {
     }
     const amount = plans[plan].credits, now = Date.now();
     const [updated] = await env.DB!.batch([
-      creditQuery(`update credit_accounts set plan=?,status='active',funding='studio',balance=?+topup,period_start=?,period_end=?,last_change=?
+      creditQuery(`update credit_accounts set plan=?,status='active',funding='studio',balance=?,period_start=?,period_end=?,last_change=?
         where owner=? and last_change=? and not exists(select 1 from billing_invoices where invoice=?)
         and not exists(select 1 from billing_accounts where owner=? and blocked=1)`, plan, amount, start, end, id, profile.owner, account.last_change, id, profile.owner),
       creditQuery(`insert into credit_ledger(id,owner,amount,kind,note,created_at) select ?,owner,?,'subscription',?,? from credit_accounts where owner=? and last_change=? on conflict do nothing`,
-        "invoice:" + id, amount + (account.topup ?? 0) - account.balance, "Verified paid monthly allowance · " + plan, now, profile.owner, id),
+        "invoice:" + id, amount - account.balance, "Verified paid monthly allowance · " + plan, now, profile.owner, id),
       creditQuery(`insert into billing_invoices select ?,owner,?,?,?,?,?,?,? from credit_accounts where owner=? and last_change=? on conflict do nothing`,
         id, plan, start, end, invoice.amount_paid, invoice.currency, amount, now, profile.owner, id),
     ]);
@@ -147,55 +147,11 @@ export async function applyPaidInvoice(id: string) {
   }
   throw new CreditError("The payment is verified but the allowance save conflicted. The webhook must retry.", 503);
 }
-/** One-time credit top-up for a paying member. Top-up credits never expire. */
-export async function startTopUpCheckout(owner: string, pack: TopUp, origin: string, email?: string) {
-  if (!topUpsReady()) throw new CreditError("Credit top-ups are not open yet.", 503);
-  const profile = await billingAccount(owner), account = await ensureCreditAccount(owner);
-  if (profile.blocked) throw new CreditError("This billing account needs owner review before another purchase.", 403);
-  if (account.status !== "active" || account.period_end <= Date.now()) throw new CreditError("Top-ups are for members with an active monthly plan. Choose a plan first.", 403);
-  const price = await stripe<{ id: string; active: boolean; currency: string; unit_amount: number; recurring?: unknown }>("prices/" + topUpPriceId(pack));
-  if (!price.active || price.currency !== "usd" || price.unit_amount !== topUps[pack].priceCents || price.recurring)
-    throw new CreditError("This top-up’s payment price does not match its advertised price. Top-ups are paused until the owner fixes the configuration.", 503);
-  const customer = await customerFor(owner, email), now = Date.now();
-  const session = await stripe<{ id: string; url: string }>("checkout/sessions", { mode: "payment", customer, client_reference_id: owner,
-    "line_items[0][price]": price.id, "line_items[0][quantity]": "1", "metadata[kind]": "topup", "metadata[pack]": pack, "metadata[owner]": owner,
-    "payment_intent_data[metadata][owner]": owner, "payment_intent_data[metadata][pack]": pack,
-    success_url: origin + "/members?topup=returned", cancel_url: origin + "/members?topup=cancelled", expires_at: String(Math.floor(now / 1000) + 1800),
-    "automatic_tax[enabled]": env.STRIPE_AUTOMATIC_TAX === "1" ? "true" : "false", "customer_update[address]": "auto", billing_address_collection: "required",
-  }, "samadhi-topup-" + owner.slice(0, 40) + "-" + pack + "-" + Math.floor(now / 60000));
-  if (!providerId(session.id, "cs")) throw new CreditError("The checkout reference was invalid.", 502);
-  return safeProviderUrl(session.url, "checkout.stripe.com");
-}
-type StripeCheckout = { id: string; mode: string; status: string; payment_status: string; customer: string; client_reference_id?: string; amount_total: number; currency: string;
-  metadata?: { kind?: string; pack?: string; owner?: string }; line_items?: { has_more?: boolean; data: { quantity: number; price: { id: string } }[] } };
-/** Adds a paid top-up once, after re-reading the checkout at Stripe. Safe to repeat: a second delivery changes nothing. */
-export async function applyTopUp(id: string) {
-  if (!providerId(id, "cs")) throw new CreditError("Invalid checkout reference.", 400);
-  const session = await stripe<StripeCheckout>("checkout/sessions/" + id + "?expand[]=line_items");
-  if (session.mode !== "payment" || session.metadata?.kind !== "topup") return;
-  if (session.status !== "complete" || session.payment_status !== "paid") return;
-  const pack = session.metadata.pack, owner = session.metadata.owner;
-  if (!pack || !Object.hasOwn(topUps, pack) || !owner || session.client_reference_id !== owner) throw new CreditError("This top-up needs manual billing review.", 400);
-  const profile = await creditQuery("select * from billing_accounts where customer=?", session.customer).first<BillingAccount>();
-  if (!profile || profile.owner !== owner) throw new CreditError("This top-up is not linked to a verified Studio account.", 400);
-  const items = session.line_items?.data ?? [], chosen = topUps[pack as TopUp];
-  if (session.line_items?.has_more || items.length !== 1 || items[0].quantity !== 1 || items[0].price.id !== topUpPriceId(pack as TopUp) || session.currency !== "usd" || session.amount_total < chosen.priceCents)
-    throw new CreditError("This top-up needs manual billing review.", 400);
-  await ensureCreditAccount(owner);
-  const ledgerId = "topup:" + id, now = Date.now();
-  await env.DB!.batch([
-    creditQuery(`update credit_accounts set balance=balance+?,topup=topup+?,last_change=? where owner=? and not exists(select 1 from credit_ledger where id=?)
-      and not exists(select 1 from billing_accounts where owner=? and blocked=1)`, chosen.credits, chosen.credits, ledgerId, owner, ledgerId, owner),
-    creditQuery(`insert into credit_ledger(id,owner,amount,kind,note,created_at) select ?,?,?,'topup',?,? where exists(select 1 from credit_accounts where owner=? and last_change=?)
-      on conflict do nothing`, ledgerId, owner, chosen.credits, "Verified credit top-up · " + chosen.credits + " credits", now, owner, ledgerId),
-  ]);
-}
 export async function handleStripeEvent(event: { type?: string; livemode?: boolean; data?: { object?: { id?: string; customer?: string; amount?: number; amount_refunded?: number } } }) {
   if (event.livemode !== (paymentMode() === "live")) throw new CreditError("Payment environment mismatch.", 400);
   const object = event.data?.object;
   if (!object?.id) throw new CreditError("Invalid payment event.", 400);
   if (event.type === "invoice.paid") return applyPaidInvoice(object.id);
-  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") return applyTopUp(object.id);
   if (event.type === "invoice.payment_failed") {
     if (!providerId(object.id, "in")) throw new CreditError("Invalid invoice reference.", 400);
     const invoice = await stripe<StripeInvoice>("invoices/" + object.id);
