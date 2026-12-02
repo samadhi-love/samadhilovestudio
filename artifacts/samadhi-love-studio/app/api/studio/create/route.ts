@@ -151,14 +151,20 @@ async function createMusic(request: Request) {
     } catch (error) { return problem((error as Error).message, 400); }
   }
   const selectedEngine=input?.action==="song"||input?.action==="lyric-plan"?await musicEngineStatus(access):null;
-  let useFal=selectedEngine?.engine==="ace-step";
+  // Members spending Studio credits always use the Studio's ACE-Step engine (fal.ai). Their credits are priced
+  // for it, so there is never an ElevenLabs fallback on Studio credits. The funding header is set by the
+  // credits wrapper after it reserved the credits; incoming copies are always overwritten.
+  const studioFunded=request.headers.get("X-Samadhi-Production-Funding")==="studio"&&(input?.action==="song"||input?.action==="lyric-plan");
+  if(studioFunded&&!falKey())return problem("Song making on Studio credits is paused for a moment. Your credits were not used.",503);
+  let useFal=studioFunded||selectedEngine?.engine==="ace-step";
   if(input?.action==="song"&&input.spark!==undefined&&!useFal)return problem("Spark is available with ACE-Step. Your words have not been sent.",400);
   let engineNotice=selectedEngine?.notice??"";
   if(input?.versions!==undefined&&input.versions!==1&&input.versions!==2)return problem("Choose one or two takes.",400);
   // A creator cannot opt into the owner's fal key through request fields.
-  if(access.role!=="owner"&&(input?.engine==="ace-step"||input?.versions===2))return problem("ACE-Step is currently owner-only.",403);
+  if(access.role!=="owner"&&!studioFunded&&(input?.engine==="ace-step"||input?.versions===2))return problem("ACE-Step is currently owner-only.",403);
   let key: string | null;
-  try { key = managedProviderKey(request) ?? await resolveElevenLabsKey(id); }
+  if(studioFunded)key=null; // no paid ElevenLabs backup on Studio credits
+  else try { key = managedProviderKey(request) ?? await resolveElevenLabsKey(id); }
   catch {
     if(!useFal)return problem("Could not read the saved ElevenLabs key. Update it in Settings → AI Music Providers.",503);
     key=null;engineNotice="Your ElevenLabs connection could not be read. ACE-Step can still sing supplied lyrics.";
@@ -333,6 +339,7 @@ async function createMusic(request: Request) {
     })()) {
       // Lyrics written by the fal.ai writer; plan is set when the ElevenLabs backup can use it.
     } else if (!instrumental) {
+      if(!key&&studioFunded)return problem((falWriterProblem||"The lyric writer could not finish.")+" Try again or add your own lyrics. Your credits were returned.",falWriterProblem?502:400);
       if(!key)return problem(falWriterProblem?falWriterProblem+" Add your own lyrics, or connect ElevenLabs as a backup writer.":"ACE-Step can sing your supplied lyrics. Connect ElevenLabs for automatic lyric writing, or add your own lyrics first.",falWriterProblem?502:400);
       const arrangementGuide = arrangement
         ? "\nFollow this section order and keep the indicated performers and delivery. Directions in braces are production cues. Keep spoken and whispered passages distinct from sung lyrics.\n" + (readLyricStyles?arrangement:applyChunkStyleCues([{text:arrangement}],false)[0].text)
@@ -385,7 +392,7 @@ async function createMusic(request: Request) {
       try{falInput=falSongInput({prompt,lyrics:draft.notes.lyrics,voice,genres,instruments,arrangement,duration,language:languageProfile?.resolved??"en",dialect:languageProfile?.dialect?musicDialects[languageProfile.dialect]:undefined,instrumental,versions:input.versions===1?1:2,negativeStyle,spark:input.spark});}
       catch(error){
         engineNotice=error instanceof Error?error.message:"ACE-Step cannot use these inputs. Using ElevenLabs.";
-        if(!key)return problem(engineNotice+" Connect ElevenLabs for this song.",400);
+        if(!key)return problem(engineNotice+(studioFunded?" Your credits were returned.":" Connect ElevenLabs for this song."),400);
         useFal=false;
       }
     }

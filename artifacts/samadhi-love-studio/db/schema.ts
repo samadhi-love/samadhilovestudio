@@ -144,6 +144,7 @@ export const creditAccounts = sqliteTable("credit_accounts", {
   funding: text("funding").notNull().default("own"),
   status: text("status").notNull().default("free"),
   balance: integer("balance").notNull().default(0),
+  topup: integer("topup").notNull().default(0),
   periodStart: integer("period_start").notNull().default(0),
   periodEnd: integer("period_end").notNull().default(0),
   lastChange: text("last_change").notNull().default(""),
@@ -152,7 +153,7 @@ export const productionJobs = sqliteTable("production_jobs", {
   id: text("id").primaryKey(), owner: text("owner").notNull(), operation: text("operation").notNull(),
   funding: text("funding").notNull(), credits: integer("credits").notNull(), seconds: integer("seconds").notNull(),
   status: text("status").notNull(), createdAt: integer("created_at").notNull(), updatedAt: integer("updated_at").notNull(),
-  periodEnd: integer("period_end").notNull(),
+  periodEnd: integer("period_end").notNull(), topupUsed: integer("topup_used").notNull().default(0),
 }, table => [index("production_owner_status").on(table.owner, table.status), index("production_owner_time").on(table.owner, table.createdAt)]);
 export const creditLedger = sqliteTable("credit_ledger", {
   id: text("id").primaryKey(), owner: text("owner").notNull(), amount: integer("amount").notNull(),
