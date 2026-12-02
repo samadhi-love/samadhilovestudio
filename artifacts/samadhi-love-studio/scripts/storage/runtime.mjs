@@ -1,4 +1,5 @@
 import { resourceConfig } from "./resources.mjs";
+import { creditAndBillingSettings } from "./credit-settings.mjs";
 import { D1Http } from "./d1.mjs";
 import {recoverStaleJobs} from "./jobs.mjs";
 import { R2PrivateBucket } from "./r2.mjs";
@@ -47,6 +48,14 @@ export async function verifyStorage(DB, BUCKET) {
   if (missing.length) throw new Error(`Existing D1 schema is missing: ${missing.join(", ")}. Startup will not create or migrate tables.`);
   await BUCKET.checkAccess();
 }
+/**
+ * Credits and billing settings reach the app only when the owner has set each one as a Secret.
+ * Nothing is switched on by default: if a name is missing, the app keeps Studio credits and payments off.
+ */
+export { creditAndBillingSettings };
+export function ownerSetSettings(source = process.env) {
+  return Object.fromEntries(creditAndBillingSettings.map(name => [name, source[name]?.trim()]).filter(([, value]) => value));
+}
 export async function initializeRuntime(source = process.env, adapters) {
   const config = runtimeConfig(source);
   const DB = adapters?.DB ?? new D1Http(config);
@@ -55,8 +64,8 @@ export async function initializeRuntime(source = process.env, adapters) {
   await recoverStaleJobs(DB);
   // Owner explicitly restored legacy saving. Per-song data is preserved but
   // never copied or made active by startup.
-  // Production cannot silently activate project-funded generation or billing.
-  const env = { DB, BUCKET, STUDIO_ROW_STORAGE: "legacy", STUDIO_OWNER_EMAIL: source.STUDIO_OWNER_EMAIL,
+  // Project-funded generation and billing are never switched on by default; only Secrets the owner set are passed in.
+  const env = { ...ownerSetSettings(source), DB, BUCKET, STUDIO_ROW_STORAGE: "legacy", STUDIO_OWNER_EMAIL: source.STUDIO_OWNER_EMAIL,
     STUDIO_ELEVENLABS_VAULT_KEY: config.vault, STUDIO_PUBLIC_ORIGIN: config.publicOrigin,
     STUDIO_CREATOR_BETA: "1", FAL_KEY: findFalKey(source) };
   globalThis[Symbol.for("samadhi.node.bindings")] = env;
