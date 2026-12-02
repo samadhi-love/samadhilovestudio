@@ -1,6 +1,7 @@
 "use client";
 import { nextTrackAfterFailure } from "./radio-skip";
 import { useSavedVolume } from "./saved-volume";
+import { useLockScreenControls } from "./media-session";
 
 import { SharedRadio } from "./shared-radio";
 import { RadioAtmosphere, RadioSceneControls, useRadioScene } from "./radio-scenes";
@@ -154,6 +155,13 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
     if (queue.length === 1 && player.current && Number.isFinite(player.current.duration)) player.current.currentTime = 0;
     play(queue[index < 0 ? 0 : (index + direction + queue.length) % queue.length]);
   }
+
+  useLockScreenControls(now ? { title: now.name, artist: "Samadhi Love Radio" } : null, playing, {
+    play: () => play(current || queue[0]),
+    pause: () => player.current?.pause(),
+    next: () => step(1),
+    previous: () => step(-1),
+  });
 
   function move(index: number, direction: number) {
     const next = [...queue];

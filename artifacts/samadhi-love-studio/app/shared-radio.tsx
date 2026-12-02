@@ -5,6 +5,7 @@ import{RadioAtmosphere,RadioSceneControls,useRadioScene}from"./radio-scenes";
 import{songAudioUrl}from"./studio-data";
 import{readReply,withTimeLimit}from"./read-reply";
 import{useSavedVolume}from"./saved-volume";
+import{useLockScreenControls}from"./media-session";
 const spiral=Array.from({length:42},(_,i)=>{const arm=i%2,t=Math.floor(i/2)*.32,r=6+t*12,a=t+arm*Math.PI;return{x:Math.round((60+Math.cos(a)*r)*100)/100,y:Math.round((60+Math.sin(a)*r*.62)*100)/100,s:Math.round((2.4-t*.25)*100)/100};});
 /** Only this line ticks every second, so the rest of the station does not redraw each second. */
 function LiveElapsed({start,duration,offset}:{start:number;duration:number;offset:{current:number}}){
@@ -35,6 +36,9 @@ export function SharedRadio({active=true}:{active?:boolean}){
  // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
  useEffect(()=>{if(listening)sync();},[data?.serverNow]);
  useEffect(()=>{if(player.current)player.current.volume=volume;},[volume]);
+ useLockScreenControls(listening&&current?{title:current.title??"Live station",artist:current.artist??"Samadhi Love Radio"}:null,listening,{
+  play:()=>{intent.current=true;sync();void player.current?.play().catch(()=>setError("This browser needs another tap to play audio."));},
+  pause:()=>{intent.current=false;player.current?.pause();}});
  async function action(payload:Record<string,unknown>){if(busy)return false;setBusy(true);setError("");try{const response=await fetch("/api/radio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,revision:dataRef.current?.revision})});const result=await readReply<RadioView>(response,"The station could not update.");if((dataRef.current?.revision??-1)<=result.revision){offset.current=result.serverNow-Date.now();setData(result);}setNotice("Station updated.");return true;}catch(e){setError(e instanceof Error?e.message:"The station could not update.");return false;}finally{setBusy(false);}}
  async function submit(){if(!data||!songId||!grant)return;setBusy(true);setError("");let audio:HTMLAudioElement|undefined;try{const song=data.songs.find(s=>s.id===songId);if(!song)throw new Error("Choose your saved recording.");audio=new Audio();audio.preload="metadata";audio.src=songAudioUrl(song.id,song.audioId);const duration=await new Promise<number>((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Recording metadata timed out. Check the file and retry.")),15000);audio!.onloadedmetadata=()=>{clearTimeout(timer);resolve(audio!.duration);};audio!.onerror=()=>{clearTimeout(timer);reject(new Error("This browser could not read the selected recording."));};audio!.load();});
  const response=await fetch("/api/radio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"submit",songId,audioId:song.audioId??song.id,duration,artist,permissionNotes,grant})});const result=await readReply<RadioView>(response,"Submission could not save.");if((dataRef.current?.revision??-1)<=result.revision)setData(result);setGrant(false);setPermissionNotes("");setNotice("Submitted for rights review. It will enter the approved FIFO queue after owner approval. Your next submission is available after 24 hours.");
