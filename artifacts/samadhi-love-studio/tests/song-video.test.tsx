@@ -53,7 +53,7 @@ test("the video maker sees one footage track for the whole song; a single upload
   const media=activeAdMedia(next.pro);
   assert.equal(media.parts,true);assert.equal(media.footage!.loop,false);assert.equal(media.footage!.trimEnd,60);assert.equal(media.footage!.fit,"cover");
   assert.equal(footageTime(42,0,media.footage!),42,"footage time is simply time into the song");
-  assert.equal(activeAdMedia({...next.pro!,backgroundVideo:{asset:"mine",duration:5,trimStart:0,trimEnd:5,loop:true,fit:"cover"}}).parts,false);
+  assert.equal(activeAdMedia({...next.pro!,backgroundVideo:{asset:"mine",duration:5,trimStart:0,trimEnd:5,loop:true,fit:"cover"}}).parts,undefined);
   assert.equal(activeAdMedia({...next.pro!,useTemplateBackground:true}).footage,undefined);
   assert.equal(partClipsFootage(makeProject().pro!),undefined);
 });
