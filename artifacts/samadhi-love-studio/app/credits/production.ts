@@ -39,7 +39,9 @@ export async function productionDescription(owner: string, route: string, input:
       seconds = song.creationSeconds;
     } else seconds = 0; // Do not invent measured duration for personal-account uploads.
   }
-  return { operation, seconds: Math.ceil(seconds) };
+  // Studio-funded songs run two ACE-Step takes unless one is chosen; the price follows the takes.
+  const takes: 1 | 2 = operation === "music" && input.versions === 1 ? 1 : 2;
+  return { operation, seconds: Math.ceil(seconds), takes };
 }
 export async function quoteProduction(owner: string, route: string, input: Record<string, unknown>): Promise<CreditQuote> {
   const account = await ensureCreditAccount(owner);
@@ -48,11 +50,12 @@ export async function quoteProduction(owner: string, route: string, input: Recor
   if(access?.id===owner&&access.role==="owner"&&description.operation==="music"&&(await musicEngineStatus(access)).engine==="ace-step")
     return {...description,funding:"own",credits:0,available:account.balance,enabled:true,message:"Uses the owner's fal.ai account. No Studio credits are deducted."};
   const funding = description.operation === "voice" ? "own" : account.funding;
-  const credits = funding === "studio" ? creditPrice(description.operation, description.seconds) : 0;
+  const credits = funding === "studio" ? creditPrice(description.operation, description.seconds, description.takes) : 0;
   const enabled = funding === "own" || managedAvailable() && ["beta", "active"].includes(account.status) && account.period_end > Date.now() && account.balance >= credits;
-  return { ...description, funding, credits, available: account.balance, enabled,
+  const { takes: _takes, ...quoted } = description;
+  return { ...quoted, funding, credits, available: account.balance, enabled,
     message: funding === "own" ? "Your personal provider account pays its processing charges. No SAMADHI credits are deducted." :
-      enabled ? `${credits} SAMADHI credits will be reserved. Unsuccessful jobs are refunded.` : "Studio-funded production is not available or your credit allowance is insufficient." };
+      enabled ? `${credits} credits will be reserved. Unsuccessful jobs are refunded.` : "Studio-funded production is not available or your credit allowance is insufficient." };
 }
 
 /** Vinext's request wrapper is not a native Workers Request in development. */
@@ -93,7 +96,7 @@ export function withProductionUsage(handler: (request: Request) => Promise<Respo
       const requestId = request.headers.get("X-Production-Id") ?? crypto.randomUUID();
       if (!productionIdValid(requestId)) throw new CreditError("Invalid production reference.", 400);
       const rawAccepted = request.headers.get("X-Studio-Credits-Accepted");
-      held = await reserveJob(owner, description.operation, description.seconds, requestId, rawAccepted === null ? null : Number(rawAccepted));
+      held = await reserveJob(owner, description.operation, description.seconds, requestId, rawAccepted === null ? null : Number(rawAccepted), description.takes);
       headers.set("X-Samadhi-Production-Funding", held.funding);
       const response = await handler(await processingRequest(request, headers));
       await settleJob(owner, held.id, !response.ok);

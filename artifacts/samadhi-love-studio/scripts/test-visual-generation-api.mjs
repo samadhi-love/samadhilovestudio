@@ -27,12 +27,12 @@ await build({entryPoints:["app/api/studio/visual-generation/route.ts"],bundle:tr
 const route=await import(pathToFileURL(process.cwd()+"/work/visual-generation-tests/api.mjs"));
 const image=new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=","base64"));
 let providerPosts=0,providerStatus="pending",postFailure=0,networkFailure=false,downloadFailure=false,tier="pro",mime="image/png",output=image,downloadUrl="https://storage.googleapis.com/generations/provider-id?signature=private";
-const requests=[];
+const requests=[];let lastKey="";
 globalThis.fetch=async(input,options={})=>{
   const url=String(input);requests.push({url,...options});
   if(url.includes("user/subscription"))return Response.json({tier});
   if(url.includes("/v1/flows/")){
-    assert.equal(new Headers(options.headers).get("xi-api-key"),"fixture-private-key");assert.equal(options.redirect,"manual");
+    lastKey=new Headers(options.headers).get("xi-api-key");assert.ok(["fixture-private-key","fixture-studio-key"].includes(lastKey),"only a known key is ever sent");assert.equal(options.redirect,"manual");
     if(options.method==="POST"){providerPosts++;if(networkFailure)throw new Error("connection lost");if(postFailure)return Response.json({detail:"Never expose this provider payload"},{status:postFailure});return Response.json({id:"provider-id",status:"pending"});}
     const id=new URL(url).pathname.split("/").pop();
     return Response.json(providerStatus==="completed"?{id,status:providerStatus,content_url:downloadUrl,content_mime_type:mime}:providerStatus==="failed"?{id,status:"failed",failure_reason:"moderated",error_message:"private provider detail"}:{id,status:providerStatus});
@@ -90,7 +90,7 @@ await bucket.put("lyric-assets/other/song/stranger",image,{httpMetadata:{content
 
 // Singing shots (Dec 2026): a photo plus a prepared WAV piece of the song, sent to the lip-sync model only.
 reset();await bucket.put("lyric-assets/owner/song/singer",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});
-const wav=new Uint8Array(64);wav.set(new TextEncoder().encode("RIFF"),0);wav.set(new TextEncoder().encode("WAVE"),8);
+const wav=new Uint8Array(44+22050*2*2);wav.set(new TextEncoder().encode("RIFF"),0);wav.set(new TextEncoder().encode("WAVE"),8);{const v=new DataView(wav.buffer);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint16(34,16,true);v.setUint32(40,22050*2*2,true);}
 await bucket.put("lyric-assets/owner/song/chorus-voice",wav,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"lipsync"}});
 await bucket.put("lyric-assets/owner/song/wrong-kind",wav,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"reference"}});
 const singPrompt="Music video singing (live-stage): Chorus. The singer sings the chorus of this song.";
@@ -101,5 +101,42 @@ checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer
  const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);const url=requests.filter(x=>x.method==="POST").at(-1).url;
  checked(sent.model_id==="creatify-aurora-2"&&sent.image?.type==="inline_base64"&&sent.audio?.mime_type==="audio/wav"&&!("prompt" in sent)&&/flows\/video/.test(url),"lip-sync model gets only the photo and the sung audio, on the video endpoint");
  await result(singing);checked(providerPosts===1,"a repeated singing request is not charged twice");checked((await post({...singing,audio:"wrong-kind"})).status===409,"same request ID cannot change its audio");}
+
+// Studio credits (Dec 2026): members paying with credits use the Studio's key; credits are held, then kept on success or refunded on failure.
+{
+  const {DatabaseSync}=await import("node:sqlite");const {readdirSync}=await import("node:fs");
+  const sql=new DatabaseSync(":memory:");for(const file of readdirSync("drizzle").filter(f=>f.endsWith(".sql")).sort())sql.exec(readFileSync("drizzle/"+file,"utf8"));
+  const statement=(query,parameters=[])=>({bind:(...values)=>statement(query,values),async all(){return{results:sql.prepare(query).all(...parameters)};},async first(column){const row=sql.prepare(query).get(...parameters);return row?(column?row[column]:row):null;},async run(){return{meta:{changes:sql.prepare(query).run(...parameters).changes}};},async execute(){return{meta:{changes:sql.prepare(query).run(...parameters).changes}};}});
+  const db={prepare:statement,async batch(queries){sql.exec("begin");try{const result=[];for(const q of queries)result.push(await q.execute());sql.exec("commit");return result;}catch(e){sql.exec("rollback");throw e;}}};
+  Object.assign(state.env,{DB:db,STUDIO_CREDITS_ENABLED:"1",STUDIO_MANAGED_PRODUCTION_APPROVED:"1",STUDIO_MANAGED_ELEVENLABS_KEY:"fixture-studio-key"});
+  const wallet=()=>sql.prepare("select balance from credit_accounts where owner='owner'").get()?.balance;
+  reset();state.key=null;
+  let lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
+  checked(lib.configured===false&&lib.credits.funding==="own","without Studio credits and without a key, nothing is offered");
+  sql.prepare("update credit_accounts set plan='creator',funding='studio',status='active',balance=100,period_end=? where owner='owner'").run(Date.now()+86400000);
+  lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
+  checked(lib.configured===true&&lib.credits.funding==="studio"&&lib.credits.balance===100&&lib.credits.prices.picture===10&&lib.credits.prices.clip===100&&lib.credits.prices.singingPerSecond===20,"members on credits see their balance and the approved prices");
+  checked((await post(create(id(),{creditsAccepted:9}))).status===402&&providerPosts===0,"a picture needs the exact 10-credit approval");
+  const pic=create(id(),{creditsAccepted:10});let r=await result(pic);
+  checked(r.job.status==="pending"&&lastKey==="fixture-studio-key"&&wallet()===90,"credit-paid picture uses the Studio's key and holds 10 credits");
+  await result(pic);checked(providerPosts===1&&wallet()===90,"retrying the same request neither posts nor charges again");
+  providerStatus="completed";r=await refresh(pic.id);checked(r.job.status==="ready"&&wallet()===90&&sql.prepare("select status from production_jobs where id=?").get(pic.id).status==="complete","a finished picture keeps its credits");
+  providerStatus="pending";const bad=create(id(),{creditsAccepted:10});await result(bad);checked(wallet()===80,"second picture held");
+  providerStatus="failed";r=await refresh(bad.id);checked(r.job.status==="failed"&&wallet()===90,"a failed picture is refunded");
+  postFailure=422;const refused=create(id(),{creditsAccepted:10});r=await result(refused);checked(r.job.status==="failed"&&wallet()===90,"a request ElevenLabs refuses is refunded at once");postFailure=0;
+  networkFailure=true;const lost=create(id(),{creditsAccepted:10});r=await result(lost);checked(r.job.status==="unknown"&&wallet()===80,"an uncertain request keeps its credits held until it is resolved");networkFailure=false;
+  await bucket.put("lyric-assets/owner/song/me",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});
+  sql.prepare("update credit_accounts set balance=50 where owner='owner'").run();
+  checked((await post(create(id(),{mode:"animate",reference:"me",prompt:"Slow drift",creditsAccepted:100}))).status===402&&providerPosts===4,"not enough credits for a clip: nothing is sent");
+  sql.prepare("update credit_accounts set balance=500 where owner='owner'").run();
+  const clip=create(id(),{mode:"animate",reference:"me",prompt:"Slow drift",creditsAccepted:100});providerStatus="pending";await result(clip);checked(wallet()===400,"a moving clip holds 100 credits");
+  const half=new Uint8Array(44+22050*2*15);half.set(new TextEncoder().encode("RIFF"),0);half.set(new TextEncoder().encode("WAVE"),8);const v=new DataView(half.buffer);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint16(34,16,true);v.setUint32(40,22050*2*15,true);
+  await bucket.put("lyric-assets/owner/song/fifteen",half,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"lipsync"}});
+  const singReq=extra=>create(id(),{mode:"sing",prompt:"Music video singing (k): Chorus. sings",reference:"me",audio:"fifteen",...extra});
+  checked((await post(singReq({creditsAccepted:200}))).status===402,"singing is priced from the real audio length");
+  await result(singReq({creditsAccepted:300}));checked(wallet()===100,"a 15-second singing shot holds 300 credits");
+  lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();checked(!JSON.stringify(lib).includes("fixture-studio-key"),"the Studio's key is never shown");
+  Object.assign(state.env,{STUDIO_CREDITS_ENABLED:"0"});state.key="fixture-private-key";
+}
 
 console.log(`${checks} AI visual API checks passed. No live provider requests, user records or credits used.`);

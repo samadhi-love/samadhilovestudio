@@ -3,7 +3,7 @@ import { creatorAccount } from "../../creator-accounts";
 import { creditQuery, creditsData, CreditError } from "../../credits/account-ledger";
 import { plans, type Plan } from "../../credits/data";
 import { acceptMembership, billingAccount } from "../../billing/service";
-import { billingReady, membershipNoticeVersion, paymentMode } from "../../billing/config";
+import { billingReady, membershipNoticeVersion, paymentMode, topUpsReady } from "../../billing/config";
 import { privateHeaders } from "../studio/store";
 import { readBoundedText, recoverableRoute } from "../studio/request-errors";
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ async function get(request: Request) {
   }
   const [profile, usage, creator] = await Promise.all([billingAccount(access.id), creditsData(access.id, access.role === "owner"), access.role === "creator" ? creatorAccount(access.id) : null]);
   return Response.json({ workspace: access.id, name: creator?.displayName ?? "Studio owner", studio: access.role === "owner" ? "/owner" : "/creator", usage,
-    billing: { ready: billingReady() && (paymentMode() === "live" || access.role === "owner"), mode: paymentMode(), hasCustomer: !!profile.customer, status: profile.blocked ? "review" : profile.status, selectedPlan: profile.selected_plan, cancelAtEnd: !!profile.cancel_at_end, periodEnd: profile.period_end },
+    billing: { ready: billingReady() && (paymentMode() === "live" || access.role === "owner"), topUps: topUpsReady() && (paymentMode() === "live" || access.role === "owner"), mode: paymentMode(), hasCustomer: !!profile.customer, status: profile.blocked ? "review" : profile.status, selectedPlan: profile.selected_plan, cancelAtEnd: !!profile.cancel_at_end, periodEnd: profile.period_end },
     noticeAccepted: profile.notice_version === membershipNoticeVersion, noticeVersion: membershipNoticeVersion }, { headers: privateHeaders });
 }
 async function post(request: Request) {
