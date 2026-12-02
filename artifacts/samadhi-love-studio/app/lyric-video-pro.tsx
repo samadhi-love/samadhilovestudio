@@ -10,6 +10,8 @@ import {StemReactiveControls} from "./stem-reactive-controls";
 import {releaseKit} from "./lyric-release-kit";
 import {registerVideoExport} from "./video-export-history";
 import {activeAdMedia} from "./active-visual-source";
+import { activeSceneClip, sceneClipAssets } from "./scene-clips";
+import { MusicVideoPanel, applyMusicVideoChoice } from "./music-video-panel";
 import {SocialVideoTools} from "./creator-video-tools";
 import {applyPlayVisual} from "./creative-video-handoff";
 import {applySocialVideoPreset,applyVideoShape,creatorVideoLooks,shortClipRange,suggestedHookStart} from "./creator-video-presets";
@@ -154,7 +156,7 @@ type Props = {
   coverVideoRequest?:{id:string;songId:string;asset:string;overlay:OverlayStyle}|null;
   createSong?:()=>void;
   advanced?:boolean;
-  socialVideoRequest?: {songId:string;id:string;look?:string;purpose?:VideoPurposeId;photoAsset?:string;footage?:{asset:string;duration:number};audioId?:string;start?:number;seconds?:number}|null;
+  socialVideoRequest?: {songId:string;id:string;look?:string;purpose?:VideoPurposeId;photoAsset?:string;footage?:{asset:string;duration:number};audioId?:string;start?:number;seconds?:number;musicVideo?:{kind:"lyric"|"music";lookId:string;describe:string;story:string;images:string[]}}|null;
   autoCaptionRequest?: { songId: string; id: string } | null;
   songs: Song[];
   initialSongId: string;
@@ -294,6 +296,8 @@ function LyricVideoProContent(props: Props) {
     [imagesReady, setImagesReady] = useState(false),
     [imageRevision, setImageRevision] = useState(0);
   const footageDecoder=useRef<FootageDecoder|null>(null);
+  // Music videos: each scene can have its own short moving clip.
+  const sceneDecoders=useRef(new Map<string,FootageDecoder>());
   const [footageReady,setFootageReady]=useState(true);
   const audio = useRef<HTMLAudioElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
@@ -762,6 +766,13 @@ function LyricVideoProContent(props: Props) {
   }, [imageKeys]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
   useEffect(()=>{const asset=activeFootageAsset;let live=true;const task=new AbortController();footageDecoder.current?.dispose();footageDecoder.current=null;setFootageReady(!asset);if(asset&&project?.pro)void openFootage(assetUrl(project.pro.sourceSongId,asset),task.signal).then(decoder=>{if(live){footageDecoder.current=decoder;setFootageReady(true);setImageRevision(n=>n+1);}else decoder.dispose();}).catch(error=>{if(live){setFootageReady(false);message(error,"Product footage could not load. Remove it or try another MP4.");}});return()=>{live=false;task.abort();footageDecoder.current?.dispose();footageDecoder.current=null;};},[project?.pro?.sourceSongId,activeFootageAsset]);
+  const sceneClipKey=sceneClipAssets(project).join(",");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the scene clips change
+  useEffect(()=>{const song=project?.pro?.sourceSongId;const wanted=sceneClipKey?sceneClipKey.split(","):[];let live=true;const task=new AbortController();
+    for(const [asset,decoder] of sceneDecoders.current)if(!wanted.includes(asset)){decoder.dispose();sceneDecoders.current.delete(asset);}
+    if(song)for(const asset of wanted)if(!sceneDecoders.current.has(asset))void openFootage(assetUrl(song,asset),task.signal).then(decoder=>{if(live){sceneDecoders.current.set(asset,decoder);setImageRevision(n=>n+1);}else decoder.dispose();}).catch(()=>{/* that scene shows its picture instead */});
+    return()=>{live=false;task.abort();};},[project?.pro?.sourceSongId,sceneClipKey]);
+  useEffect(()=>()=>{for(const decoder of sceneDecoders.current.values())decoder.dispose();sceneDecoders.current.clear();},[]);
   useEffect(() => {
     const context = canvas.current?.getContext("2d");
     if (!context || !project) return;
@@ -770,6 +781,7 @@ function LyricVideoProContent(props: Props) {
       const sourceTime=audio.current?.currentTime??time;let footage;
       try{if(activeAdMedia(project.pro).footage&&footageDecoder.current){const decoded=await footageDecoder.current.frameAt(footageTime(sourceTime,project.pro!.range.start,activeAdMedia(project.pro).footage!));footage={...decoded,fit:activeAdMedia(project.pro).footage!.fit};}}
       catch(error){if(live){setFootageReady(false);message(error,"A product video frame could not load.");}return;}
+      if(!footage){const sceneClip=activeSceneClip(project,sourceTime),decoder=sceneClip&&sceneDecoders.current.get(sceneClip.asset);if(sceneClip&&decoder){try{footage={...await decoder.frameAt(sceneClip.time),fit:sceneClip.fit};}catch{/* this frame falls back to the scene's picture */}}}
       if(!live)return;
       drawProFrame(
         context,
@@ -856,7 +868,7 @@ function LyricVideoProContent(props: Props) {
     if(request.audioId&&request.audioId!==p.sourceAudioId){setError("This recording changed. Open its current version before preparing the video; your saved design is preserved.");return;}
     const start=request.start??(song.musicalAd?0:suggestedHookStart(current.current!)),seconds=request.seconds??song.musicalAd?.seconds??30;const purpose=videoPurposeById(request.purpose);
     // What the video is for sets its shape and length: YouTube full song (wide), Shorts highlight, Phone full song, Square box.
-    let next=purpose?applyVideoPurpose(current.current!,purpose,purpose.seconds>0?start:0,song.musicalAd?seconds:undefined):applySocialVideoPreset(current.current!,"reels",start,seconds);next=applyPlayVisual(next,request.look,request.photoAsset,request.footage);edit(next);if(song.musicalAd&&song.creationKind==="instrumental")setCleanExport(true);seek(next.pro!.range.start);setPlatform(purpose?.platform??"instagram");if(purpose){setPostCaption(readyPostCaption(purpose.platform,postSource()));setVideoTitle(postTextFor("youtube",postSource()).title);}setStatus(purpose?`Your ${purpose.name} video is prepared: ${purpose.shape}. Review the words and look, then export. You can save it or open the upload page when it's done.`:"Your vertical short is prepared. Review captions and choose a look before export.");
+    let next=purpose?applyVideoPurpose(current.current!,purpose,purpose.seconds>0?start:0,song.musicalAd?seconds:undefined):applySocialVideoPreset(current.current!,"reels",start,seconds);next=applyPlayVisual(next,request.look,request.photoAsset,request.footage);if(request.musicVideo)next=applyMusicVideoChoice(next,request.musicVideo);edit(next);if(request.musicVideo)window.setTimeout(()=>document.getElementById("music-video-panel")?.scrollIntoView({behavior:"smooth",block:"start"}),600);if(song.musicalAd&&song.creationKind==="instrumental")setCleanExport(true);seek(next.pro!.range.start);setPlatform(purpose?.platform??"instagram");if(purpose){setPostCaption(readyPostCaption(purpose.platform,postSource()));setVideoTitle(postTextFor("youtube",postSource()).title);}setStatus(purpose?`Your ${purpose.name} video is prepared: ${purpose.shape}. Review the words and look, then export. You can save it or open the upload page when it's done.`:"Your vertical short is prepared. Review captions and choose a look before export.");
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
   },[props.socialVideoRequest?.id,song?.id,p?.duration,busy,recoveryReady,recovery]);
   const handledCover=useRef("");
@@ -1634,11 +1646,13 @@ function LyricVideoProContent(props: Props) {
     const task = new AbortController();
     controller.current = task;
     let exportFootage:FootageDecoder|undefined;
+    const exportClips=new Map<string,FootageDecoder>();
     let jobId:string|undefined,timer:ReturnType<typeof setInterval>|undefined;
     const owner=workspace.current;
     try {
       const exportMedia=activeAdMedia(pro);
       if(exportMedia.footage)exportFootage=await openFootage(assetUrl(pro.sourceSongId,exportMedia.footage.asset),task.signal);
+      for(const asset of sceneClipAssets(current.current))exportClips.set(asset,await openFootage(assetUrl(pro.sourceSongId,asset),task.signal));
       await loadCaptionFonts();
       const decoded = await audioBuffer(soundtrackUrl);
       if (Math.abs(decoded.duration - pro.duration) > 0.2)
@@ -1683,10 +1697,11 @@ function LyricVideoProContent(props: Props) {
             signal: task.signal,
             preferRecorder: fallback,
             checkpoint:localRecovery&&!fallback?segments:undefined,
-            requiresFrameEncoding:!!exportMedia.footage,
+            requiresFrameEncoding:!!exportMedia.footage||exportClips.size>0,
             paint: async (context, t) => {
               const sourceTime=pro.range.start+Math.max(0,t-pro.intro);
-              const footage=exportMedia.footage&&exportFootage?{...await exportFootage.frameAt(footageTime(sourceTime,pro.range.start,exportMedia.footage),task.signal),fit:exportMedia.footage.fit}:undefined;
+              let footage=exportMedia.footage&&exportFootage?{...await exportFootage.frameAt(footageTime(sourceTime,pro.range.start,exportMedia.footage),task.signal),fit:exportMedia.footage.fit}:undefined;
+              if(!footage){const sceneClip=activeSceneClip({...next,format},sourceTime),decoder=sceneClip&&exportClips.get(sceneClip.asset);if(sceneClip&&decoder)footage={...await decoder.frameAt(sceneClip.time,task.signal),fit:sceneClip.fit};}
               drawProFrame(
                 context,
                 t,
@@ -1762,6 +1777,7 @@ function LyricVideoProContent(props: Props) {
     } finally {
       if(timer)clearInterval(timer);
       exportFootage?.dispose();
+      for(const decoder of exportClips.values())decoder.dispose();
       controller.current = null;
       setOperation("");
       setProgress(null);
@@ -2982,6 +2998,7 @@ function LyricVideoProContent(props: Props) {
                               exportTemplate={() => void exportOwnTemplate()}
                             />
                           </details>
+                          <MusicVideoPanel key={"mv-"+p.sourceSongId+"-"+p.sourceAudioId} project={project} title={song?.name??""} audioUrl={soundtrackUrl} change={edit} disabled={busy}/>
                           <details className="lvp-more-looks" data-testid="details-more-looks"><summary>More visual tools · AI visuals, ads, beat motion, social clips, typography</summary>
                           <VisualGenerationControls key={p.sourceSongId+"-"+p.sourceAudioId} project={project} apply={applyGeneratedVisual} applyParts={applyGeneratedParts} disabled={busy}/>
                           <AdvertisingVideoControls project={project} change={edit} uploadPhotos={files=>void uploadAdPhotos(files)} upload={file=>void uploadProductVideo(file)} disabled={busy}/>

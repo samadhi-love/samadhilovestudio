@@ -38,9 +38,12 @@ export async function visualPlan(key: string) {
   } catch { return {tier:null, eligible:null}; }
 }
 
-export function visualPayload(mode: VisualMode, prompt: string, format: VideoFormat, reference?: {content_base64:string;mime_type:string}) {
+export function visualPayload(mode: VisualMode, prompt: string, format: VideoFormat, reference?: {content_base64:string;mime_type:string}, images: {content_base64:string;mime_type:string}[] = [], audio?: {content_base64:string;mime_type:string}) {
+  // Singing shot: the lip-sync model takes only the photo and the sung audio (no description).
+  if (mode === "sing") return {model_id:visualModel(mode), image:{type:"inline_base64",...reference}, audio:{type:"inline_base64",...audio}, resolution:"720p"};
   const common = {model_id:visualModel(mode), prompt, aspect_ratio:visualRatio(format,mode)};
-  return mode === "image" ? common : {...common, duration_secs:4, resolution:"720p", generate_audio:false, enhance_prompt:false,
+  if (mode === "image") return images.length ? {...common, images:images.slice(0,5).map(image => ({type:"inline_base64", ...image}))} : common;
+  return {...common, duration_secs:4, resolution:"720p", generate_audio:false, enhance_prompt:false,
     ...(reference ? {start_frame:{type:"inline_base64",...reference}} : {})};
 }
 

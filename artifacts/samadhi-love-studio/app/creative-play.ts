@@ -7,4 +7,6 @@ export const defaultPlayChoices:PlayChoices={energy:'balanced',mood:'hopeful',lo
 export function validPlayChoices(value:unknown):value is PlayChoices{const v=value as PlayChoices;return !!v&&Object.hasOwn(playEnergies,v.energy)&&Object.hasOwn(playMoods,v.mood)&&Object.hasOwn(playLooks,v.look);}
 export function playDirection(value:PlayChoices){return `${playEnergies[value.energy]} ${playMoods[value.mood]} Preserve the supplied lyrics and use an original melody.`;}
 /** purpose: what the video is for (YouTube, Shorts, Phone, Square), from the Make your video box. */
-export type PlayVisualRequest={look?:string;photo?:File;video?:File;purpose?:import("./video-purpose").VideoPurposeId};
+/** Music video choices from Create (Dec 2026): what kind, the look (a realistic look id or your own description), the story and your pictures. */
+export type MusicVideoChoice={kind:"lyric"|"music";lookId:string;describe:string;story:string;images:File[]};
+export type PlayVisualRequest={look?:string;photo?:File;video?:File;purpose?:import("./video-purpose").VideoPurposeId;musicVideo?:MusicVideoChoice};

@@ -28,6 +28,8 @@ export function drawProFrame(
     drawLyricVideo(ctx, time, project, title, null);
     return;
   }
+  // A music video can turn the lyrics off; it then draws exactly like a clean export.
+  if (p.musicVideo?.lyrics === false && !options.clean) options = { ...options, clean: true };
   const elapsed = options.exportTime ? time : time - p.range.start + p.intro;
   const sourceTime = options.exportTime
     ? p.range.start + Math.max(0, elapsed - p.intro)

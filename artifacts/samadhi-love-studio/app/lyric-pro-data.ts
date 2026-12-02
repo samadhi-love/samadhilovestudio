@@ -79,6 +79,8 @@ export type ProSettings = {
   logo?: string;
   useTemplateBackground?:boolean;
   adPhotoStory?:import("./ad-photo-story").AdPhotoStory;
+  /** Music video choices (Dec 2026): the look, the story, lyrics on or off, and reference photos of the artist. */
+  musicVideo?:MusicVideoSettings;
   backgroundVideo?:import("./advertising-footage").AdFootage;
   advertisement?:{brand:string;cta:string};
   analysisAsset?: string;
@@ -233,6 +235,7 @@ function validateProSettings(value: unknown): value is ProSettings {
     finite(p.outro, 0, 10) &&
     (p.useTemplateBackground===undefined||typeof p.useTemplateBackground==="boolean") &&
     (p.adPhotoStory===undefined||isAdPhotoStory(p.adPhotoStory)) &&
+    (p.musicVideo===undefined||isMusicVideoSettings(p.musicVideo)) &&
     (p.backgroundVideo===undefined||isAdFootage(p.backgroundVideo)) &&
     (p.advertisement===undefined||!!p.advertisement&&smallString(p.advertisement.brand,70)&&smallString(p.advertisement.cta,100)) &&
     finite(p.analysisOffset, -2, 2) &&
@@ -496,4 +499,32 @@ export function sectionsFromLyrics(
     ...s,
     end: sections[i + 1]?.time ?? duration,
   }));
+}
+
+export type MusicVideoSettings = {
+  kind: "lyric" | "music";
+  lookId: string;
+  lookName: string;
+  style: string;
+  story: string;
+  /** Show the lyrics on screen. Music videos can turn them off. */
+  lyrics: boolean;
+  /** Bring each scene to life with a short moving clip. */
+  clips: boolean;
+  /** Up to five reference photos of the artist, so the same person appears in every scene. */
+  references: string[];
+  /** Your own pictures for a music video, in order (up to eight); they follow the song parts. */
+  images: string[];
+  /** Song parts (by name, e.g. "Chorus") that get a singing shot: the photo's lips move to that part. */
+  sing: string[];
+};
+export const defaultMusicVideo: MusicVideoSettings = { kind: "lyric", lookId: "", lookName: "", style: "", story: "", lyrics: true, clips: false, references: [], images: [], sing: [] };
+export function isMusicVideoSettings(value: unknown): value is MusicVideoSettings {
+  const v = value as MusicVideoSettings;
+  const text = (x: unknown, max: number) => typeof x === "string" && x.length <= max;
+  return !!v && typeof v === "object" && (v.kind === "lyric" || v.kind === "music") && text(v.lookId, 40) && text(v.lookName, 60) &&
+    text(v.style, 400) && text(v.story, 800) && typeof v.lyrics === "boolean" && typeof v.clips === "boolean" &&
+    Array.isArray(v.references) && v.references.length <= 5 && v.references.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
+    Array.isArray(v.images) && v.images.length <= 8 && v.images.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
+    (v.sing === undefined || Array.isArray(v.sing) && v.sing.length <= 8 && v.sing.every(name => typeof name === "string" && name.length > 0 && name.length <= 60));
 }

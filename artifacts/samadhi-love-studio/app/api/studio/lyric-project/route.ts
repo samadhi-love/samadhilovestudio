@@ -101,6 +101,8 @@ async function putProject(request: Request) {
     return problem("Check the project settings and timing before saving.", 400);
   const p = input.project.pro;
   for(const photo of p.adPhotoStory?.photos??[]){const info=await env.BUCKET?.head(`lyric-assets/${encodeURIComponent(access.id)}/${input.songId}/${photo.asset}`);if(!info||info.customMetadata?.kind!=="background"||!info.httpMetadata?.contentType?.startsWith("image/"))return problem("Choose uploaded photos from this song’s private project.",400);}
+  for(const photo of p.adPhotoStory?.photos??[]){if(!photo.clip)continue;const info=await env.BUCKET?.head(`lyric-assets/${encodeURIComponent(access.id)}/${input.songId}/${photo.clip.asset}`);if(!info||info.customMetadata?.kind!=="sourceVideo"||!info.httpMetadata?.contentType?.startsWith("video/"))return problem("A scene clip is missing from this song’s private project. Make it again.",400);}
+  for(const reference of [...(p.musicVideo?.references??[]),...(p.musicVideo?.images??[])]){const info=await env.BUCKET?.head(`lyric-assets/${encodeURIComponent(access.id)}/${input.songId}/${reference}`);if(!info||info.customMetadata?.kind!=="background"||!info.httpMetadata?.contentType?.startsWith("image/"))return problem("A reference photo is missing from this song’s private project. Add it again.",400);}
   if(p.backgroundVideo){const info=await env.BUCKET?.head(`lyric-assets/${encodeURIComponent(access.id)}/${input.songId}/${p.backgroundVideo.asset}`);if(!info||info.customMetadata?.kind!=="sourceVideo"||!info.httpMetadata?.contentType?.startsWith("video/"))return problem("Choose an uploaded video from this song’s private project.",400);}
 
   if (

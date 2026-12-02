@@ -21,6 +21,8 @@ const kinds: Record<string, string[]> = {
   vocal: ["audio/mpeg", "audio/wav", "audio/mp4", "audio/flac", "audio/ogg"],
   reference: ["audio/webm", "audio/wav", "audio/mp4", "audio/mpeg", "audio/ogg", "audio/flac"],
   stems: ["application/zip"],
+  // A short piece of the song (up to a minute) that a singing shot moves its lips to.
+  lipsync: ["audio/wav"],
   video: ["video/mp4", "video/webm"],
   sourceVideo: ["video/mp4", "video/webm", "video/quicktime"],
 };
@@ -49,6 +51,8 @@ async function saveAsset(request: Request) {
     return problem("Choose a supported file: videos up to 512 MB, other media up to 120 MB.", 400);
   if (["background", "logo"].includes(kind) && size > 15 * 1024 * 1024)
     return problem("Choose an image up to 15 MB.", 413);
+  if (kind === "lipsync" && size > 12 * 1024 * 1024)
+    return problem("A singing shot can use up to one minute of the song.", 413);
   const { data } = await readStudio(access.id);
   const song = data?.songs.find((s) => s.id === songId && !s.deletedAt);
   if (!song || isExplicitSong(song))

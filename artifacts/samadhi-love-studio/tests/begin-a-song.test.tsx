@@ -376,35 +376,42 @@ test("Song + video: an older finished song never opens a video just because the 
  }finally{await h.close();}
 });
 
-test("Easy mode: idea, genre, who sings, Begin and a video choice; 'More options' opens Expert; nothing is lost",async()=>{
+test("One choice on Create: Just Begin and Shape It, no Easy/Expert links; Shape It turns on the deeper controls; nothing is lost; the six-step guide explains each step",async()=>{
  const h=await setup();
  try{
-  let expanded=0,simplified=0;
-  const view=(advanced:boolean)=><QuickCreate {...base} engine={ace} generateSong={async()=>"s"} advanced={advanced} expand={()=>{expanded++;}} simplify={()=>{simplified++;}} makeVideo={async()=>{}}/>;
-  await act(async()=>h.root.render(view(false)));
-  assert.ok(q("easy-mode-bar"),"Easy mode says what it is");
-  assert.equal(q("tab-mode-custom"),null,"no Shape It tab in Easy mode");
+  let expanded=0;
+  // Like the Studio: the workspace keeps the deeper-controls setting, and Shape It turns it on in the same click.
+  function Workspace(){const [advanced,setAdvanced]=React.useState(false);return <QuickCreate {...base} engine={ace} generateSong={async()=>"s"} advanced={advanced} expand={()=>{expanded++;setAdvanced(true);}} makeVideo={async()=>{}}/>;}
+  await act(async()=>h.root.render(<Workspace/>));
+  assert.equal(q("easy-mode-bar"),null,"no separate Easy mode bar");
+  assert.equal(q("button-more-options"),null,"no More options (Expert) link");
+  assert.equal(q("button-easy-mode"),null,"no Easy mode link");
+  assert.ok(q("tab-mode-simple")&&q("tab-mode-custom"),"just two tabs");
   assert.ok(q("panel-just-begin"),"the idea box");
   assert.ok(q("input-song-description"));
   assert.ok(document.querySelector('[data-testid^="team-"]'),"who sings");
   assert.ok(q("button-create-song"),"Begin");
-  assert.ok(q("make-choice"),"the song / song + video choice stays in Easy mode");
+  assert.ok(q("make-choice"),"the song / song + video choice stays");
   assert.equal(q("section-advanced-options"),null,"Studio tools are tucked away");
   assert.equal(q("fold-pro-production"),null,"Pro production is tucked away");
-  await act(async()=>q<HTMLButtonElement>("button-more-options")!.click());
-  assert.equal(expanded,1,"More options switches to Expert");
-  await act(async()=>h.root.render(view(true)));
-  assert.ok(q("tab-mode-custom"),"Expert: Just Begin and Shape It");
+  const guide=q("step-guide")!;
+  assert.ok(guide,"the six-step guide is shown");
+  assert.equal(guide.querySelectorAll("li").length,6);
+  assert.equal(q("guide-step-1")!.getAttribute("aria-current"),"step","step 1 glows first");
+  await act(async()=>q("guide-step-1")!.dispatchEvent(new h.dom.window.MouseEvent("mouseover",{bubbles:true})));
+  await act(async()=>q("guide-step-3")!.focus());
+  assert.match(q("guide-tip-3")!.textContent!,/Who sings/,"a bubble explains the step");
+  await h.input(q<HTMLTextAreaElement>("input-song-description")!,"A hopeful song");
+  assert.equal(q("guide-step-2")!.getAttribute("aria-current"),"step","after the idea, step 2 glows");
+  assert.match(q("guide-step-1")!.textContent!,/✓/,"step 1 is ticked");
   await act(async()=>q<HTMLButtonElement>("tab-mode-custom")!.click());
+  assert.equal(expanded,1,"Shape It turns on the deeper controls by itself");
   assert.ok(q("panel-shape-it"),"Shape It is all there");
   await h.input(q<HTMLTextAreaElement>("input-lyrics")!,"My own words");
-  await act(async()=>q<HTMLButtonElement>("button-easy-mode")!.click());
-  assert.equal(simplified,1,"and back to Easy");
-  await act(async()=>h.root.render(view(false)));
-  assert.ok(q("panel-just-begin"),"Easy shows Just Begin");
-  await act(async()=>h.root.render(view(true)));
+  await act(async()=>q<HTMLButtonElement>("tab-mode-simple")!.click());
+  assert.ok(q("panel-just-begin"),"Just Begin again");
   await act(async()=>q<HTMLButtonElement>("tab-mode-custom")!.click());
-  assert.equal(q<HTMLTextAreaElement>("input-lyrics")!.value,"My own words","words typed in Expert are kept");
+  assert.equal(q<HTMLTextAreaElement>("input-lyrics")!.value,"My own words","words typed in Shape It are kept");
  }finally{await h.close();}
 });
 

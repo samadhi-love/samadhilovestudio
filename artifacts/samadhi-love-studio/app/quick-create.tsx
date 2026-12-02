@@ -10,6 +10,7 @@ import {brand} from "./brand";
 import { MusicLanguageControl } from "./music-language-control";
 import { defaultLanguageChoice, resolveLanguage, isLanguageChoice, type LanguageChoice } from "./music-language";
 import {playLooks,defaultPlayChoices,validPlayChoices,type PlayChoices,type PlayVisualRequest} from "./creative-play";
+import { realisticLooks } from "./music-video-plan";
 import {AudioFormatDownload} from "./audio-format-download";
 import {StyleDNAControls} from "./style-dna-controls";
 import {defaultSongMap,validSongMap,mapSeconds,mapArrangement,readStyleDNA,type SongMap} from "./style-dna";
@@ -38,7 +39,7 @@ import { TeamChoice } from "./team-choice";
 import { promptTeam, teamById, teamFromArrangement } from "./singer-team";
 import { GenreAssistant } from "./genre-assistant";
 import { fusionGenres, suggestGenreFusion } from "./genre-assist";
-import { useEffect,useRef,useState, type FormEvent, type ReactNode } from "react";
+import { useCallback,useEffect,useRef,useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Braces, Music2, Settings2, Sparkles, Star } from "lucide-react";
 import { CleanLyricsChecker } from "./clean-lyrics-checker";
 import { AudioPlayer } from "./audio-player";
@@ -56,6 +57,8 @@ import { removeOldAutoParts } from "./auto-song-parts";
 import { MelodyReferenceRecorder, type MelodyReferenceTake } from "./melody-reference-recorder";
 import "./cosmic-views.css";
 import "./genre-toggles.css";
+import { StepGuide, SongCelebration, type GuideStep } from "./step-guide";
+import "./step-guide.css";
 
 
 /** A prefill handed to Create from recipes, World Sounds, helpers, Promote or legacy links. Never submits. */
@@ -68,7 +71,7 @@ function isMelodyTake(take:unknown):take is MelodyReferenceTake{
 export function seedFromTemplate(t: Template, id: string): QuickSeed {
   return { id, custom: true, title: t.name, styles: t.tags, lyrics: t.notes.lyrics, vocal: t.notes.vocals, instruments: t.notes.instruments, idea: t.notes.prompt.split("\n\nOpening:")[0], notice: `Recipe "${t.name}" loaded. Review, then Create.` };
 }
-export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWithVoice, engine,favoriteTake,proProduction, seed=null, recipes=[], editRecipe, promptHelpers, vocalHelpers,  connected, connectionError, connectionChecking=false, refreshConnection, saving, drafts, settings, guided, openDrafts, generateSong, saveSketch,working, makeVideo, publish, savedPrompts=[],savePrompt,favoritePrompt,autoSavePrompts=false,setAutoSavePrompts,saveMelodyReference,autoCover,openLogo,simpleExperience=false,recordVoice,uploadOwn,writeLyrics }: {
+export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, engine,favoriteTake,proProduction, seed=null, recipes=[], editRecipe, promptHelpers, vocalHelpers,  connected, connectionError, connectionChecking=false, refreshConnection, saving, drafts, settings, guided, openDrafts, generateSong, saveSketch,working, makeVideo, publish, savedPrompts=[],savePrompt,favoritePrompt,autoSavePrompts=false,setAutoSavePrompts,saveMelodyReference,autoCover,openLogo,simpleExperience=false,recordVoice,uploadOwn,writeLyrics }: {
   /** User-triggered lyric writing before Begin. Returns editable lyrics; never generates music. */
   writeLyrics?:(input:Record<string,unknown>)=>Promise<string|undefined>;
   engine?:import("./music-engine-data").MusicEngineStatus;favoriteTake?:(id:string)=>Promise<void>;
@@ -110,10 +113,13 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
   function changePlay(next:PlayChoices){setPreviousChoices(playChoices);setPlayChoices(next);}
   // One background picker everywhere a video is made; the last choice is remembered.
   const [videoLook]=useState<BackgroundKey>(()=>{try{const saved=localStorage.getItem("samadhi:last-video-look:v1");if(saved&&/^(theme|look):[\w-]{1,60}$/.test(saved))return saved as BackgroundKey;}catch{}return `look:${playLooks[defaultPlayChoices.look].preset}`;});
+  // Music video choices: the kind of video, its look, its story and your own pictures. Nothing is generated until you approve it on the video page.
+  const [mvKind,setMvKind]=useState<"lyric"|"music">("lyric"),[mvLook,setMvLook]=useState(""),[mvDescribe,setMvDescribe]=useState(""),[mvStory,setMvStory]=useState(""),[mvImages,setMvImages]=useState<File[]>([]);
+  const musicVideoChoice=()=>mvKind==="music"||mvLook||mvStory.trim()||mvImages.length?{musicVideo:{kind:mvKind,lookId:mvLook,describe:mvLook==="custom"?mvDescribe.trim():"",story:mvStory.trim(),images:mvImages}}:{};
   async function sendToVideo(song:Song,purpose?:VideoPurposeId){
     if(!makeVideo)return;
     setPromptBusy(true);setError("");
-    try{await makeVideo(song,true,{look:kidsCorner?"theme:balloons":videoLook,...(purpose?{purpose}:{}),...(photo?{photo:new File([photo],photoName||"my-photo.png",{type:photo.type})}:{})});}
+    try{await makeVideo(song,true,{look:kidsCorner?"theme:balloons":videoLook,...(purpose?{purpose}:{}),...(photo?{photo:new File([photo],photoName||"my-photo.png",{type:photo.type})}:{}),...(kidsCorner?{}:musicVideoChoice())});}
     catch(e){setError((e as Error).message||"The video could not open. Your song and photo are still here.");}
     finally{setPromptBusy(false);}
   }
@@ -153,17 +159,13 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
   useEffect(()=>()=>{if(pendingTake)URL.revokeObjectURL(pendingTake.url);},[pendingTake?.url]);
   useEffect(()=>{working?.(pending);return()=>working?.(false);},[pending,working]);
-  // Create opens fresh. Unfinished work waits behind "Continue last draft" instead of refilling the form.
-  type HeldWriting={title:string;prompt:string;lyrics:string;voice:string};
-  const [resumable,setResumable]=useState<{device?:unknown;writing?:HeldWriting}|null>(null);
+  // Create always opens fresh, with no "unfinished draft" message (Samadhi, Dec 2026). Every made song is already
+  // saved in Your songs. Only real unsaved work (a finished take or a recorded melody) still comes back by itself.
   const holdingDraft=useRef(true);
   const recovery=useDraftRecovery("quick-create",{autoLength,manualTime,languageChoice,playChoices,photo,photoName,resultId,takeIds,songMap,mapEnabled,idea,choice,openingMode,customMode,adMode,adBrief,songTitle,voiceEdit,vocalOptions,ownLyrics,lyrics,genreEdit,instrumentsEdit,codeEdit,autoGenre,useHistory,fusionName,fusionVariation,negativeStyle,spark,wordsByStudio,melodyTakes,pendingTake:pendingTake?{...pendingTake,url:undefined}:undefined},value=>{
     // A finished-but-unsaved song or a recorded melody always comes back: that is real work.
     const unsavedAudio=!!value.pendingTake||(Array.isArray(value.melodyTakes)&&value.melodyTakes.length>0);
-    if(holdingDraft.current&&!unsavedAudio){
-      if(!!(typeof value.lyrics==="string"&&value.lyrics.trim())||!!(typeof value.idea==="string"&&value.idea.trim())||!!(value.songTitle??"").trim()||value.photo instanceof Blob)setResumable(r=>({...r,device:value}));
-      return;
-    }
+    if(holdingDraft.current&&!unsavedAudio)return;
     if(typeof value.lyrics==="string"){const cleaned=removeOldAutoParts(value.lyrics);if(cleaned!==value.lyrics){value={...value,lyrics:cleaned};setLyricStatus("Old automatic part labels were removed. Your words and your own labels are unchanged.");}}
     setAutoLength(value.autoLength!==false);setManualTime(typeof value.manualTime==="string"?value.manualTime:"");
     if(isLanguageChoice(value.languageChoice))setLanguageChoice(value.languageChoice);
@@ -258,6 +260,10 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
   const baseTiming=adActive?{seconds:adBrief.seconds,reason:"Based on your musical advertisement length."}:mapOn&&validSongMap(songMap)&&!songTiming.explicit?{seconds:mapSeconds(songMap),reason:"Based on your song map targets."}:songTiming;
   const timing=!autoLength&&!adActive&&!mapOn?{...baseTiming,seconds:parseTrackTime(manualTime||formatTrackTime(baseTiming.seconds))??0}:baseTiming;
   const result = drafts.find(song => song.id === resultId && !song.deletedAt);
+  // The six-step guide follows what the creator has done so far; a new song gets a short "Yay!" (Dec 2026).
+  const guideStep:GuideStep=result?.audioFormat?5:pending?4:!idea.trim()&&!lyrics.trim()?1:choice==="instrumental"?4:!(genreEdit??"").trim()&&teamId==="auto"?2:teamId==="auto"?3:4;
+  const [celebrate,setCelebrate]=useState<string|null>(null);
+  const endCelebration=useCallback(()=>setCelebrate(null),[]);
   useEffect(()=>{if(resultId){setTakeIds(ids=>[...ids.filter(id=>id!==resultId),resultId].slice(-8));setPlayStage("play");}},[resultId]);
   const covered=useRef("");
   const [coverSettled,setCoverSettled]=useState("");
@@ -373,19 +379,9 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
     if(!keepSimple)setCustomMode(true);
     setPromptNotice(hasWords?`"${preset.name}" loaded with its words. Begin makes a new song.`:`"${preset.name}" applied to Sound & Soul and Voice. Your words stay unchanged.`);
   }
-  const writingStatus=useAccountWriting("simple",{title:songTitle.trim(),prompt:idea,lyrics,voice:voiceEdit??""},recovery.ready&&!saving&&!pending&&!!(idea.trim()||lyrics.trim()||songTitle.trim()),w=>{if(holdingDraft.current){if(Object.values(w).some(v=>v.trim()))setResumable(r=>({...r,writing:w}));return;}w={...w,lyrics:removeOldAutoParts(w.lyrics)};setSongTitle(w.title);setIdea(w.prompt);setLyrics(w.lyrics);setVoiceEdit(w.voice||null);if(w.lyrics||w.voice){setCustomMode(true);setOwnLyrics(!!w.lyrics);}},recovery);
-  function continueDraft(){
-    if(!resumable)return;
-    if((idea.trim()||lyrics.trim()||songTitle.trim())&&!confirm("Replace what you've typed with your last draft?"))return;
-    holdingDraft.current=false;
-    const held=resumable;setResumable(null);
-    if(held.device){void recovery.reset(held.device as Parameters<typeof recovery.reset>[0]);return;}
-    const w=held.writing!;
-    setSongTitle(w.title);setIdea(w.prompt);setLyrics(removeOldAutoParts(w.lyrics));setVoiceEdit(w.voice||null);
-    if(w.lyrics||w.voice){setCustomMode(true);setOwnLyrics(!!w.lyrics);}
-  }
+  const writingStatus=useAccountWriting("simple",{title:songTitle.trim(),prompt:idea,lyrics,voice:voiceEdit??""},recovery.ready&&!saving&&!pending&&!!(idea.trim()||lyrics.trim()||songTitle.trim()),w=>{if(holdingDraft.current)return;w={...w,lyrics:removeOldAutoParts(w.lyrics)};setSongTitle(w.title);setIdea(w.prompt);setLyrics(w.lyrics);setVoiceEdit(w.voice||null);if(w.lyrics||w.voice){setCustomMode(true);setOwnLyrics(!!w.lyrics);}},recovery);
   function startFresh(broadcast=true){
-    holdingDraft.current=false;setResumable(null);
+    holdingDraft.current=false;
     const blank:Parameters<typeof recovery.reset>[0]={autoLength:true,manualTime:"",languageChoice:defaultLanguageChoice,playChoices:defaultPlayChoices,photo:null,photoName:"",resultId:undefined,takeIds:[],songMap:defaultSongMap,mapEnabled:false,idea:"",choice:defaultCreateChoice,openingMode:"auto",customMode:false,adMode:false,adBrief:emptyMusicalAd,songTitle:"",voiceEdit:null,vocalOptions:defaultCreatorVocals,ownLyrics:false,lyrics:"",genreEdit:null,instrumentsEdit:null,codeEdit:null,autoGenre:false,useHistory:true,fusionName:"",fusionVariation:0,negativeStyle:"",spark:null,wordsByStudio:false,melodyTakes:[],pendingTake:undefined};
     void recovery.reset(blank);writingStatus.reset({title:"",prompt:"",lyrics:"",voice:""});
     if(broadcast)window.dispatchEvent(new window.CustomEvent("versual:new-song",{detail:{scope:recovery.scope,source:"quick"}}));
@@ -441,6 +437,7 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
         const answer=await generateSong({...input,...(falActive?{versions:1 as const}:{})});
         const made=typeof answer==="string"?answer:answer?.songId;
         if(made){
+          setCelebrate(made);
           const madeIds=typeof answer==="object"&&answer.songIds?.length?[...answer.songIds]:[made];setResultId(made);
           if(typeof answer==="object"&&answer.warning)setError(answer.warning);
           if(melodyTakes.length)await saveMelodyReferencesToSong(made);
@@ -475,11 +472,6 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
     </div>
     <div className="qc-split">
     <form ref={createForm} onSubmit={create}>
-      {resumable&&<div className="resume-draft" role="status" data-testid="resume-draft">
-        <span>You have an unfinished song from last time.</span>
-        <button type="button" className="secondary small" data-testid="button-continue-draft" onClick={continueDraft}>Continue last draft</button>
-        <button type="button" className="text-button" data-testid="button-dismiss-draft" onClick={()=>setResumable(null)}>Start fresh</button>
-      </div>}
       {makeVideo&&!localSketch&&<div className="make-choice" role="radiogroup" aria-label="What do you want to make?" data-testid="make-choice">
         <button type="button" role="radio" aria-checked={!autoVideo} className={!autoVideo?"active":""} disabled={busy} data-testid="button-make-song" onClick={()=>setAutoVideo(false)}>🎵 Make a song<small>Just the song, with all your options</small></button>
         <button type="button" role="radio" aria-checked={autoVideo} className={autoVideo?"active":""} disabled={busy} data-testid="button-make-song-video" onClick={()=>setAutoVideo(true)}>🎵🎬 Make a song + lyric video<small>Same options, then its video opens</small></button>
@@ -487,25 +479,13 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
       </div>}
       <fieldset disabled={busy}>
         <div className="forge-grid"><div className="forge-main">
-        {advanced?<div className="qc-modes" role="tablist" aria-label="How do you want to begin">
+        {/* One choice only (Dec 2026): Just Begin for the simple path, Shape It for everything else. Shape It turns on
+            the deeper controls by itself, so there is no separate Easy mode or Expert link on Create. */}
+        <StepGuide current={guideStep}/>
+        <div className="qc-modes" role="tablist" aria-label="How do you want to begin">
           <button type="button" role="tab" aria-selected={simple} data-testid="tab-mode-simple" onClick={()=>switchMode(false)}>Just Begin</button>
-          <button type="button" role="tab" aria-selected={customMode} data-testid="tab-mode-custom" onClick={()=>switchMode(true)}>Shape It</button>
-          {simplify&&<button type="button" className="text-button qc-easy-link" data-testid="button-easy-mode" onClick={simplify}>Easy mode</button>}
-        </div>:<div className="qc-easy-bar" data-testid="easy-mode-bar">
-          <span className="qc-easy-label">✦ Easy mode · your idea, a genre, who sings, then Begin</span>
-          {expand&&<button type="button" className="text-button" data-testid="button-more-options" onClick={expand}>More options (Expert)</button>}
-        </div>}
-        <button type="button" className={`qc-kids-button${kidsCorner?" active":""}`} aria-pressed={kidsCorner} data-testid="button-kids-corner" onClick={()=>setKidsCorner(!kidsCorner)}>🎈 Kids Corner</button>
-        {kidsCorner&&<section className="qc-kids" data-testid="kids-corner" aria-label="Kids Corner">
-          <h3>🎈 Kids Corner · a song and its video, made for kids</h3>
-          <div className="qc-kids-ways">
-            {kidsSing&&<button type="button" className="qc-kids-way" data-testid="button-kids-sing-yourself" onClick={kidsSing}>
-              <strong>🎤 Sing it yourself</strong><small>Record your own voice with fun echoes and a choir of you, then save it and make your video. A grown-up helps.</small></button>}
-            <div className="qc-kids-way" data-testid="kids-singer-way"><strong>🎶 A singer sings it</strong><small>Tell us your song below, pick <b>Who sings</b>: Female, Male or a duo (friendly grown-up voices), then tap Begin.</small></div>
-          </div>
-          <p className="muted">Your video opens with kids&apos; backgrounds: Jungle Friends 🦁, Farm Friends 🐮, Puppy &amp; Kitty 🐶, Balloon Party and more, or your own photo.</p>
-          <button type="button" className="text-button" data-testid="button-leave-kids-corner" onClick={()=>setKidsCorner(false)}>Leave Kids Corner</button>
-        </section>}
+          <button type="button" role="tab" aria-selected={advanced&&customMode} data-testid="tab-mode-custom" onClick={()=>{if(!advanced)expand?.();switchMode(true);}}>Shape It</button>
+        </div>
         {simple?<div className="just-begin" data-testid="panel-just-begin">
           <label className="field qc-field jb-vision">Your Vision
             <textarea data-testid="input-song-description" rows={4} maxLength={1200} value={idea} placeholder={kidsCorner?"A happy song about brushing my teeth with my puppy":"A hopeful song about starting again"} onChange={e=>{setIdea(e.target.value.replace(/[\r\n]+/g," "));setError("");}} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();createForm.current?.requestSubmit();}}}/></label>
@@ -521,6 +501,18 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
             <label className="qc-check" data-testid="status-create-mode"><input type="checkbox" data-testid="checkbox-instrumental" checked={instrumental} onChange={e=>{setChoice(e.target.checked?"instrumental":"vocals");setError("");}}/> No Vocals</label>
           </div>
           {intentIssue&&<p className="muted" role="status" data-testid="text-understood-prompt">{intentIssue}</p>}
+          {/* Kids Corner sits quietly at the end of Just Begin (Dec 2026), so the top of Create is only the song itself. */}
+          <button type="button" className={`text-button qc-kids-link${kidsCorner?" active":""}`} aria-pressed={kidsCorner} data-testid="button-kids-corner" onClick={()=>setKidsCorner(!kidsCorner)}>🎈 Making a song for kids? Open Kids Corner</button>
+          {kidsCorner&&<section className="qc-kids" data-testid="kids-corner" aria-label="Kids Corner">
+          <h3>🎈 Kids Corner · a song and its video, made for kids</h3>
+          <div className="qc-kids-ways">
+            {kidsSing&&<button type="button" className="qc-kids-way" data-testid="button-kids-sing-yourself" onClick={kidsSing}>
+              <strong>🎤 Sing it yourself</strong><small>Record your own voice with fun echoes and a choir of you, then save it and make your video. A grown-up helps.</small></button>}
+            <div className="qc-kids-way" data-testid="kids-singer-way"><strong>🎶 A singer sings it</strong><small>Tell us your song below, pick <b>Who sings</b>: Female, Male or a duo (friendly grown-up voices), then tap Begin.</small></div>
+          </div>
+          <p className="muted">Your video opens with kids&apos; backgrounds: Jungle Friends 🦁, Farm Friends 🐮, Puppy &amp; Kitty 🐶, Balloon Party and more, or your own photo.</p>
+          <button type="button" className="text-button" data-testid="button-leave-kids-corner" onClick={()=>setKidsCorner(false)}>Leave Kids Corner</button>
+        </section>}
         </div>:<div className="shape-it" data-testid="panel-shape-it">
           <MusicLanguageControl compact value={languageChoice} change={next=>{setLanguageChoice(next);setError("");}} lyrics={useOwnLyrics?lyrics:""} prompt={idea} disabled={busy}/>
           <details className="qc-fold" key={"lyrics"+panelKey} open={!openPanel||openPanel==="lyrics"||undefined} data-testid="fold-lyrics"><summary>✍️ Words</summary>
@@ -666,6 +658,22 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
           {videoPurposes.map(p=><button type="button" role="radio" key={p.id} aria-checked={autoVideo&&videoPurpose===p.id} className={autoVideo&&videoPurpose===p.id?"active":""}
             disabled={busy} title={p.shape} data-testid={`button-video-plan-${p.id}`} onClick={()=>{setVideoPurpose(p.id);setAutoVideo(true);}}>{p.icon} {p.name}</button>)}
           <button type="button" role="radio" aria-checked={!autoVideo} className={!autoVideo?"active":""} disabled={busy} data-testid="button-video-plan-none" onClick={()=>setAutoVideo(false)}>Song only</button>
+          {autoVideo&&!kidsCorner&&<div className="qc-music-video" data-testid="qc-music-video">
+            <div className="qc-mv-row" role="radiogroup" aria-label="What kind of video">
+              <button type="button" role="radio" aria-checked={mvKind==="lyric"} className={mvKind==="lyric"?"active":""} disabled={busy} data-testid="button-mv-lyric" onClick={()=>setMvKind("lyric")}>📝 Lyric video</button>
+              <button type="button" role="radio" aria-checked={mvKind==="music"} className={mvKind==="music"?"active":""} disabled={busy} data-testid="button-mv-music" onClick={()=>setMvKind("music")}>🎥 Music video</button>
+            </div>
+            <label className="field qc-field">Look<select data-testid="select-mv-look" value={mvLook} disabled={busy} onChange={e=>setMvLook(e.target.value)}>
+              <option value="">Studio look (choose later)</option>
+              <optgroup label="Realistic looks">{realisticLooks.map(look=><option key={look.id} value={look.id}>{look.name} · {look.vibe}</option>)}</optgroup>
+              <option value="custom">Describe my own look…</option>
+            </select></label>
+            {mvLook==="custom"&&<label className="field qc-field">Describe the look<textarea data-testid="input-mv-describe" rows={2} maxLength={400} value={mvDescribe} disabled={busy} placeholder="A golden wheat field at sunset, warm film look, handwritten words" onChange={e=>setMvDescribe(e.target.value)}/></label>}
+            <label className="field qc-field">What happens in the video <span className="muted">· optional</span><textarea data-testid="input-mv-story" rows={2} maxLength={800} value={mvStory} disabled={busy} placeholder="A man walks home through the old village at dusk, his family waiting at the door" onChange={e=>setMvStory(e.target.value)}/></label>
+            <label className="field qc-field">Or use my own pictures <span className="muted">· up to 8, in order</span><input type="file" data-testid="input-mv-images" accept="image/png,image/jpeg,image/webp" multiple disabled={busy} onChange={e=>{const files=[...(e.target.files??[])].filter(f=>["image/png","image/jpeg","image/webp"].includes(f.type)&&f.size>0&&f.size<=15*1024*1024);setMvImages(old=>[...old,...files].slice(0,8));e.target.value="";}}/></label>
+            {!!mvImages.length&&<p className="muted" data-testid="text-mv-images">{mvImages.length} picture{mvImages.length===1?"":"s"} chosen · <button type="button" className="text-button" disabled={busy} onClick={()=>setMvImages([])}>Clear</button></p>}
+            <p className="muted qc-video-plan-note">When the song is ready, the video page opens with these choices. You see the cost and approve it there before any pictures or clips are made.</p>
+          </div>}
           {autoVideo&&<p className="muted qc-video-plan-note">When the song is ready, the video page opens in this shape. Pick its background and lyric style there.</p>}
         </div>}
         <div className="actions quick-submit">
@@ -691,9 +699,10 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
     {takeIds.length>1&&<section className="quick-result qc-takes" aria-label="Compare your takes"><h3>Your takes · all saved</h3><div className="qc-take-grid">{takeIds.map(id=>drafts.find(song=>song.id===id&&!song.deletedAt)).filter((song):song is Song=>!!song?.audioFormat).map(song=><article key={song.id} ><h4>{song.name}</h4><AudioPlayer src={songAudioUrl(song.id,song.audioId)} label={`Listen to ${song.name}`}/><button type="button" className="secondary" disabled={busy} aria-pressed={!!song.favorite} data-testid={`button-favorite-take-${song.id}`} onClick={()=>{setResultId(song.id);void favoriteTake?.(song.id);}}>{song.favorite?"Favourite":"Keep as favourite"}</button>{makeVideo&&<button type="button" className="secondary" disabled={busy} data-testid={`button-take-video-${song.id}`} onClick={()=>void sendToVideo(song,videoPurpose)}>🎬 Make its video</button>}</article>)}</div></section>}
     {pendingTake&&<div className="quick-result"><strong>{pendingTake.title} · Not saved yet</strong><AudioPlayer src={pendingTake.url} label="Listen to pending instrumental"/><div className="actions"><a className="secondary small" href={pendingTake.url} download={pendingTake.title+".wav"}>Download original</a><button type="button" className="primary small" disabled={busy} onClick={async()=>{setPending(true);try{await savePending(pendingTake);}finally{setPending(false);}}}>Retry save to Your songs</button><button type="button" className="secondary small" disabled={busy} onClick={()=>{if(confirm("Discard this local take? Download it first if you want a copy. No saved song will be deleted.")){setPendingTake(undefined);setError("");}}}>Discard unsaved take</button></div></div>}
     {playful&&result?.audioFormat&&playStage!=="start"&&<section className="creative-play-result" aria-label="Your creation"><p className="eyebrow">YOURS · SAVED PRIVATELY</p><h2 {...songDragProps(result.id)} title="Drag into Make your video">{result.name}</h2><AudioPlayer src={songAudioUrl(result.id,result.audioId)} label="Listen to your creation"/>{chosenVoice&&singWithVoice&&<button type="button" className="primary small" data-testid="button-sing-with-voice" onClick={()=>singWithVoice(result.id,chosenVoice)}>🎤 Sing it with {chosenVoice.name}</button>}
-      {playStage==="play"?<><p className="muted">A new take keeps this one safe. A new take uses your same description.</p><div className="actions"><button type="button" className="primary" disabled={busy} onClick={()=>setPlayStage("share")}>Keep this · make it visual</button><button type="button" className="secondary" disabled={busy} onClick={()=>createForm.current?.requestSubmit()}>Try a new take</button>{previousChoices&&<button type="button" className="text-button" disabled={busy} onClick={()=>{setPlayChoices(previousChoices);setPreviousChoices(null);}}>Undo choices</button>}</div><p className="muted">New music requests can use provider credits. All takes remain in Your songs.</p>{takeIds.length>1&&<label>Listen to an earlier take<select value={result.id} disabled={busy} onChange={e=>setResultId(e.target.value)}>{takeIds.map(id=>drafts.find(s=>s.id===id&&!s.deletedAt)).filter((s):s is Song=>!!s?.audioFormat).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}</>:<><p>Your song is saved. Make its video next: the video page opens with your song, where you choose the shape, background, lyric style or your own photo.</p>{makeVideo&&<button type="button" className="primary" disabled={busy} data-testid="button-share-make-video" onClick={()=>void sendToVideo(result,videoPurpose)}>🎬 Make my video</button>}<details><summary>Save audio instead</summary><AudioFormatDownload url={songAudioUrl(result.id,result.audioId)} title={result.name} sourceKey={result.audioId??result.id}/></details><p className="muted">Review lyric timing and the video, then download or use your device’s share options. Nothing is posted automatically.</p></>}
+      {playStage==="play"?<><p className="muted">A new take keeps this one safe. A new take uses your same description.</p><div className="actions">{makeVideo&&<button type="button" className="primary" disabled={busy} data-testid="button-share-make-video" onClick={()=>void sendToVideo(result,videoPurpose)}>🎬 Make a video</button>}<button type="button" className="secondary" disabled={busy} onClick={()=>createForm.current?.requestSubmit()}>Try a new take</button>{previousChoices&&<button type="button" className="text-button" disabled={busy} onClick={()=>{setPlayChoices(previousChoices);setPreviousChoices(null);}}>Undo choices</button>}</div><p className="muted">New music requests can use provider credits. All takes remain in Your songs.</p><details><summary>Download the song</summary><AudioFormatDownload url={songAudioUrl(result.id,result.audioId)} title={result.name} sourceKey={result.audioId??result.id}/></details>{takeIds.length>1&&<label>Listen to an earlier take<select value={result.id} disabled={busy} onChange={e=>setResultId(e.target.value)}>{takeIds.map(id=>drafts.find(s=>s.id===id&&!s.deletedAt)).filter((s):s is Song=>!!s?.audioFormat).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}</>:<><p>Your song is saved. Make its video next: the video page opens with your song, where you choose the shape, background, lyric style or your own photo.</p>{makeVideo&&<button type="button" className="primary" disabled={busy} data-testid="button-share-make-video" onClick={()=>void sendToVideo(result,videoPurpose)}>🎬 Make my video</button>}<details><summary>Save audio instead</summary><AudioFormatDownload url={songAudioUrl(result.id,result.audioId)} title={result.name} sourceKey={result.audioId??result.id}/></details><p className="muted">Review lyric timing and the video, then download or use your device’s share options. Nothing is posted automatically.</p></>}
       {pending&&<p role="status">Creating a new take. Your current version stays saved.</p>}{error&&<p role="alert" className="notice">{error}</p>}<button type="button" className="text-button" disabled={busy} onClick={()=>setPlayStage("start")}>Hide this take</button></section>}
-    {!playful&&result?.audioFormat && <div className="quick-result" aria-live="polite"><p>Saved privately in Your songs.</p><SongCard song={result}/><div className="actions creator-next-actions">{chosenVoice&&singWithVoice&&<button type="button" className="primary" data-testid="button-sing-with-voice" onClick={()=>singWithVoice(result.id,chosenVoice)}>🎤 Sing it with {chosenVoice.name}</button>}{makeVideo&&<><button type="button" className="primary" disabled={busy} onClick={()=>makeVideo(result)}>{result.musicalAd?"Make advertising video":result.creationKind==="instrumental"||result.instrumental?"Make music video":"Auto lyric video"}</button><button type="button" className="secondary" disabled={busy} onClick={()=>makeVideo(result,true)}>Make social short</button></>}<button type="button" className="secondary" disabled={busy} data-testid="button-new-take" title="Same prompt, a fresh take. Change anything above first if you like." onClick={()=>createForm.current?.requestSubmit()}>🔁 New take</button>{publish&&<button type="button" className="secondary" disabled={busy} onClick={()=>publish(result)}>Publish & share</button>}</div><p className="muted">Song actions includes editing, voice recording, mixing, downloads and removal. Publish &amp; share opens release review; external platforms require their own submission.</p><button type="button" className="text-button" disabled={busy} onClick={openDrafts}>Open saved creations <ArrowRight size={15}/></button></div>}
+    {!playful&&result?.audioFormat && <div className="quick-result" aria-live="polite"><p>Saved privately in Your songs.</p><SongCard song={result}/><div className="actions creator-next-actions">{chosenVoice&&singWithVoice&&<button type="button" className="primary" data-testid="button-sing-with-voice" onClick={()=>singWithVoice(result.id,chosenVoice)}>🎤 Sing it with {chosenVoice.name}</button>}{makeVideo&&<button type="button" className="primary" disabled={busy} data-testid="button-result-make-video" onClick={()=>makeVideo(result)}>🎬 Make a video</button>}<button type="button" className="secondary" disabled={busy} data-testid="button-new-take" title="Same prompt, a fresh take. Change anything above first if you like." onClick={()=>createForm.current?.requestSubmit()}>🔁 New take</button>{publish&&<button type="button" className="secondary" disabled={busy} onClick={()=>publish(result)}>Publish & share</button>}</div><p className="muted">Song actions includes editing, voice recording, mixing, downloads and removal. Publish &amp; share opens release review; external platforms require their own submission.</p><button type="button" className="text-button" disabled={busy} onClick={openDrafts}>Open saved creations <ArrowRight size={15}/></button></div>}
+    {celebrate&&result?.audioFormat&&<SongCelebration name={result.name} done={endCelebration}/>}
   </section>;
 }
 
