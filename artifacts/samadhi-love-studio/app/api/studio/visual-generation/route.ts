@@ -8,9 +8,33 @@ import { readBoundedText, recoverableRoute } from "../request-errors";
 import { resolveElevenLabsKey } from "../elevenlabs/vault";
 import { visualFailure, visualJson, visualPayload, visualPlan, visualProvider } from "./provider";
 import { providerMediaRequest } from "../../../server/ai-provider";
+import { CreditError, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "../../../credits/account-ledger";
+import { visualPrices, type Operation } from "../../../credits/data";
 
 export const dynamic = "force-dynamic";
-type StoredJob = VisualJob & { providerId?:string; reference?:string; references?:string[]; audio?:string; touchedAt?:number };
+type StoredJob = VisualJob & { providerId?:string; reference?:string; references?:string[]; audio?:string; touchedAt?:number;
+  /** "studio": paid with Studio credits through the Studio's own ElevenLabs key (credits held until the result arrives). */
+  funding?:"studio"|"own"; credits?:number };
+
+/** Members on Studio credits use the Studio's ElevenLabs key; everyone else keeps using their own connection. */
+async function visualFunding(owner:string) {
+  if(env.STUDIO_CREDITS_ENABLED!=="1"||!managedAvailable()||!env.DB)return {studio:false,balance:0};
+  const account=await ensureCreditAccount(owner);
+  return {studio:account.funding==="studio",balance:account.balance};
+}
+const visualOperation=(mode:VisualMode):Operation=>mode==="image"?"picture":mode==="sing"?"singing":"clip";
+/** Seconds of sung audio in a prepared 16-bit WAV, read from its header. */
+function wavSeconds(bytes:Uint8Array){
+  if(bytes.length<44)return 0;
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),channels=view.getUint16(22,true),rate=view.getUint32(24,true),bits=view.getUint16(34,true);
+  const size=view.getUint32(40,true);
+  return channels&&rate&&bits?Math.min(size,bytes.length-44)/(rate*channels*bits/8):0;
+}
+/** Credits move only when the outcome is known: kept when the result is saved, returned when it fails. */
+async function settleVisual(owner:string,job:StoredJob){
+  if(job.funding!=="studio"||(job.status!=="ready"&&job.status!=="failed"))return;
+  try{await settleJob(owner,job.id,job.status==="failed");}catch{/* The held job stays visible in Credits & Usage for owner recovery. */}
+}
 const prefix = (owner:string,song:string) => `lyric-assets/${encodeURIComponent(owner)}/${song}/`;
 const jobKey = (owner:string,song:string,id:string) => prefix(owner,song)+"visual-jobs/"+id+".json";
 const problem = (error:string,status:number) => Response.json({error},{status,headers:privateHeaders});
@@ -38,9 +62,11 @@ async function getVisuals(request:Request) {
   if (!env.BUCKET) return problem("Private visual storage is unavailable.",503);
   const {jobs} = await listJobs(access.id,song);
   const key = await resolveElevenLabsKey(access.id);
+  const funding = await visualFunding(access.id);
   const assets=await env.BUCKET.list({prefix:prefix(access.id,song),limit:1000,include:["customMetadata","httpMetadata"]} as R2ListOptions);
   const images=assets.objects.filter(o=>o.customMetadata?.kind==="background"&&(!o.customMetadata.generation||jobs.some(j=>j.id===o.customMetadata?.generation&&j.status==="ready"))&&visualId(o.key.slice(prefix(access.id,song).length))).map(o=>({id:o.key.slice(prefix(access.id,song).length),label:jobs.find(j=>j.asset===o.key.slice(prefix(access.id,song).length))?.prompt.slice(0,70)??"Uploaded image · "+o.key.split("/").pop()!.slice(0,8)}));
-  return json({configured:!!key,jobs:jobs.map(publicJob),images});
+  return json({configured:!!key||funding.studio,jobs:jobs.map(publicJob),images,
+    credits:funding.studio?{funding:"studio",balance:funding.balance,prices:visualPrices}:{funding:"own"}});
 }
 
 async function postVisuals(request:Request) {
@@ -55,9 +81,11 @@ async function postVisuals(request:Request) {
   if (!song) return problem("Song not found in your library.",404);
   const bucket=env.BUCKET;
   if (!bucket) return problem("Private visual storage is unavailable.",503);
-  const key=await resolveElevenLabsKey(access.id);
-  if (!key) return problem("Connect your own ElevenLabs key in Settings first. Visual generation needs Pro or higher and Image & Video (Flows) permission.",409);
-  if(input.action==="check") return json(await visualPlan(key));
+  const ownKey=await resolveElevenLabsKey(access.id);
+  const funding=await visualFunding(access.id);
+  const managedKey=funding.studio?env.STUDIO_MANAGED_ELEVENLABS_KEY!:null;
+  const needKey="Connect your own ElevenLabs key in Settings first. Visual generation needs Pro or higher and Image & Video (Flows) permission.";
+  if(input.action==="check") return managedKey?json({tier:null,eligible:true,funding:"studio"}):ownKey?json(await visualPlan(ownKey)):problem(needKey,409);
   if(!visualRequestId(input.id))return problem("Use a valid generation request ID.",400);
   const recordKey=jobKey(access.id,song.id,input.id), record=await bucket.get(recordKey);
   if(input.action==="create") {
@@ -82,7 +110,9 @@ async function postVisuals(request:Request) {
     const existing=await listJobs(access.id,song.id);
     if(existing.full||existing.jobs.length>=100)return problem("This song has reached its 100-generation history limit. Reuse saved visuals or choose another project.",409);
     if(existing.jobs.filter(j=>visualActive(j)||j.status==="unknown").length>=3)return problem("Finish or recover the active visual jobs before starting another.",409);
-    const plan=await visualPlan(key);
+    const key=managedKey??ownKey;
+    if(!key)return problem(needKey,409);
+    const plan=managedKey?{eligible:true}:await visualPlan(key);
     if(plan.eligible===false)return problem("Your ElevenLabs workspace needs Pro or higher for its Image & Video API. Your music connection is unchanged.",402);
     let frame:{content_base64:string;mime_type:string}|undefined;
     const ownedImage=async(id:string)=>{
@@ -99,7 +129,7 @@ async function postVisuals(request:Request) {
       if(typeof image==="string")return problem(image,400);
       frame={content_base64:image.content_base64,mime_type:image.mime_type};
     }
-    let sung:{content_base64:string;mime_type:string}|undefined;
+    let sung:{content_base64:string;mime_type:string}|undefined,sungSeconds=0;
     if(audioId){
       const asset=await bucket.get(prefix(access.id,song.id)+audioId);
       if(!asset||asset.customMetadata?.kind!=="lipsync"||asset.httpMetadata?.contentType!=="audio/wav"||asset.size>12*1024*1024)return problem("Prepare the part of the song again; that audio is not available.",400);
@@ -108,6 +138,8 @@ async function postVisuals(request:Request) {
       let binary="";
       for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
       sung={content_base64:btoa(binary),mime_type:"audio/wav"};
+      sungSeconds=wavSeconds(bytes);
+      if(!(sungSeconds>=1&&sungSeconds<=60))return problem("A singing shot can sing from 1 second up to about a minute.",400);
     }
     const referenceImages:{content_base64:string;mime_type:string}[]=[];
     let referenceBytes=0;
@@ -118,10 +150,16 @@ async function postVisuals(request:Request) {
       if(referenceBytes>24*1024*1024)return problem("These reference photos are too large together. Use smaller photos (about 4 MB each).",400);
       referenceImages.push({content_base64:image.content_base64,mime_type:image.mime_type});
     }
-    const job:StoredJob={id:input.id,song:song.id,source:input.source,mode,prompt:input.prompt.trim(),format:input.format as VisualJob['format'],createdAt:new Date().toISOString(),status:"submitting",reference,...(references?{references}:{}),...(audioId?{audio:audioId}:{}),touchedAt:Date.now()};
+    // Studio credits are set aside before the paid request and only kept once the result is saved.
+    let held:{credits:number}|undefined;
+    if(managedKey){
+      try{held=await reserveJob(access.id,visualOperation(mode),sungSeconds,input.id,typeof input.creditsAccepted==="number"?input.creditsAccepted:null);}
+      catch(error){return problem(error instanceof CreditError?error.message:"Your credits could not be checked. Nothing was charged; try again.",error instanceof CreditError?error.status:503);}
+    }
+    const job:StoredJob={...(held?{funding:"studio" as const,credits:held.credits}:{}),id:input.id,song:song.id,source:input.source,mode,prompt:input.prompt.trim(),format:input.format as VisualJob['format'],createdAt:new Date().toISOString(),status:"submitting",reference,...(references?{references}:{}),...(audioId?{audio:audioId}:{}),touchedAt:Date.now()};
     // This immutable receipt must exist before the paid POST. Ambiguous outcomes require recovery, never automatic resubmission.
     const claim=await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagDoesNotMatch:"*"},httpMetadata:{contentType:"application/json"}});
-    if(!claim)return problem("This generation was already submitted. Refresh its status.",409);
+    if(!claim){if(held)await settleVisual(access.id,{...job,status:"failed"});return problem("This generation was already submitted. Refresh its status.",409);}
     try {
       const response=await visualProvider(key,mode==="image"?"image":"video",undefined,visualPayload(mode,job.prompt,job.format,frame,referenceImages,sung));
       if(!response.ok) {
@@ -134,11 +172,15 @@ async function postVisuals(request:Request) {
       }
     } catch {job.status="unknown";job.error="The provider may have accepted the request. Check ElevenLabs Image & Video history, then recover its generation ID here. Studio will not submit it again automatically.";}
     await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagMatches:claim.etag},httpMetadata:{contentType:"application/json"}});
+    await settleVisual(access.id,job);
     return json({job:publicJob(job)});
   }
   if(!record)return problem("This generation is not in your private library.",404);
   let job=JSON.parse(await record.text()) as StoredJob;
   if(input.action!=="refresh"&&input.action!=="recover")return problem("Choose a supported visual action.",400);
+  // A credit-paid job is checked with the Studio's key; a personal one with the member's own key.
+  const key=job.funding==="studio"?env.STUDIO_MANAGED_ELEVENLABS_KEY||null:ownKey;
+  if(!key)return problem(needKey,409);
   if(job.status==="ready"||job.status==="failed")return json({job:publicJob(job)});
   if(job.status==="submitting"&&Date.now()-(job.touchedAt??0)<90000)return json({job:publicJob(job)});
   if(job.status==="importing"&&Date.now()-(job.touchedAt??0)<90000)return json({job:publicJob(job)});
@@ -184,9 +226,11 @@ async function postVisuals(request:Request) {
       job={...job,status:"pending",error:"Your visual was generated, but its private copy could not finish. Check again to retry the download without paying for another generation."};
     }
     await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagMatches:lock.etag},httpMetadata:{contentType:"application/json"}});
+    await settleVisual(access.id,job);
     return json({job:publicJob(job)});
   } else return problem("The provider returned an unknown job state. Check again later.",502);
-  await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagMatches:record.etag},httpMetadata:{contentType:"application/json"}});
+  const saved=await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagMatches:record.etag},httpMetadata:{contentType:"application/json"}});
+  if(saved)await settleVisual(access.id,job);
   return json({job:publicJob(job)});
 }
 

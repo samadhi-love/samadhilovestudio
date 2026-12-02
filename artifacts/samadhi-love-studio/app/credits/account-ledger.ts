@@ -1,6 +1,6 @@
 import { billingReady } from "../billing/config";
 import { serverStorage as env } from "../server/storage";
-import { plans, creditPrice, type CreditAccount, type CreditsData, type Funding, type Operation, type Plan, type UsageJob } from "./data";
+import { plans, creditPrice, visualOperations, type CreditAccount, type CreditsData, type Funding, type Operation, type Plan, type UsageJob } from "./data";
 export class CreditError extends Error { constructor(message: string, public status = 409) { super(message); } }
 export function creditQuery(sql: string, ...params: (string | number | null)[]) {
   if (!env.DB) throw new CreditError("Usage storage is unavailable. Processing has not started.", 503);
@@ -69,16 +69,21 @@ export async function reserveJob(owner: string, operation: Operation, seconds: n
   const cap = Number.isFinite(configuredCap) ? Math.max(0, Math.min(10000000, configuredCap)) : 10000;
   const configuredConcurrency = Number(env.STUDIO_MANAGED_CONCURRENCY_CAP ?? 2);
   const globalConcurrency = Number.isFinite(configuredConcurrency) ? Math.max(0, Math.min(100, Math.floor(configuredConcurrency))) : 2;
-  const daily = funding === "studio" ? plan.daily : 1000000; // Existing personal-provider daily checks remain authoritative.
+  // Music video items run for minutes and come in batches: they have their own limits, so they never block song-making.
+  const visual = visualOperations.includes(operation) ? 1 : 0;
+  const concurrent = visual ? 3 : plan.concurrent;
+  const configuredVisualConcurrency = Number(env.STUDIO_MANAGED_VISUAL_CONCURRENCY_CAP ?? 20);
+  const visualConcurrency = Number.isFinite(configuredVisualConcurrency) ? Math.max(0, Math.min(500, Math.floor(configuredVisualConcurrency))) : 20;
+  const daily = funding === "studio" ? (visual ? 150 : plan.daily) : 1000000; // Existing personal-provider daily checks remain authoritative.
   const result = await env.DB!.batch([
     creditQuery(`update credit_accounts set balance=balance-?,last_change=? where owner=? and funding=?
       and balance>=? and (plan=? and status=? and period_end=?)
       and not exists(select 1 from production_jobs where id=?)
-      and (select count(*) from production_jobs where owner=? and status='held') < ?
-      and (select count(*) from production_jobs where owner=? and created_at>=?) < ?
-      and (?='own' or (select count(*) from production_jobs where funding='studio' and status='held') < ?)
+      and (select count(*) from production_jobs where owner=? and status='held' and (operation in ('picture','clip','singing'))=?) < ?
+      and (select count(*) from production_jobs where owner=? and created_at>=? and (operation in ('picture','clip','singing'))=?) < ?
+      and (?='own' or (select count(*) from production_jobs where funding='studio' and status='held' and (operation in ('picture','clip','singing'))=?) < ?)
       and (?='own' or (select coalesce(sum(credits),0) from production_jobs where funding='studio' and created_at>=?)+?<=?)`,
-      charge, id, owner, account.funding, charge, account.plan, account.status, account.period_end, id, owner, plan.concurrent, owner, dayStart(), daily, funding, globalConcurrency, funding, month.getTime(), charge, cap),
+      charge, id, owner, account.funding, charge, account.plan, account.status, account.period_end, id, owner, visual, concurrent, owner, dayStart(), visual, daily, funding, visual, visual ? visualConcurrency : globalConcurrency, funding, month.getTime(), charge, cap),
     creditQuery(`insert into production_jobs (id,owner,operation,funding,credits,seconds,status,created_at,updated_at,period_end)
       select ?,owner,?,?,?,?, 'held',?,?,period_end from credit_accounts where owner=? and last_change=? on conflict do nothing`,
       id, operation, funding, charge, seconds, now, now, owner, id),

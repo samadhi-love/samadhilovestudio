@@ -20,6 +20,7 @@ declare namespace Cloudflare {
     STUDIO_MANAGED_ELEVENLABS_KEY?: string;
     STUDIO_MANAGED_MONTHLY_CREDIT_CAP?: string;
     STUDIO_MANAGED_CONCURRENCY_CAP?: string;
+    STUDIO_MANAGED_VISUAL_CONCURRENCY_CAP?: string;
   }
 }
 

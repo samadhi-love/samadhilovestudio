@@ -92,5 +92,12 @@ globalThis.__credits.failGeneration=true;rendered=await context.run(owner,()=>cr
 check(rendered.status===502&&wallet(owner.id).balance===228,"actual provider rejection in creation restores credits");
 check(globalThis.__credits.studio.songs.some(song=>song.generation?.status==="incomplete"),"failed generation preserves approved writing drafts alongside refunded usage");
 env.STUDIO_MANAGED_CONCURRENCY_CAP="0";check((await context.run(owner,()=>creation.POST(generationRequest()))).status===429,"global provider concurrency pause blocks all business jobs");delete env.STUDIO_MANAGED_CONCURRENCY_CAP;
+// Music video items (Dec 2026): their own limits, so pictures and clips never block making songs.
+{const who="visual-member";sql.prepare("insert or replace into credit_accounts(owner,plan,funding,status,balance,period_start,period_end,last_change) values(?,'creator','studio','active',500,0,?,'')").run(who,Date.now()+86400000);
+ for(let i=0;i<3;i++){const held=await ledger.reserveJob(who,"picture",0,crypto.randomUUID(),3);check(held.credits===3,"a scene picture holds 3 credits");}
+ let blocked=false;try{await ledger.reserveJob(who,"clip",0,crypto.randomUUID(),20);}catch(e){blocked=e.status===429;}check(blocked,"a fourth running picture or clip waits: three at a time");
+ const song=await ledger.reserveJob(who,"music",60,crypto.randomUUID(),18);check(song.credits===18,"running pictures do not block making a song");
+ check(sql.prepare("select balance from credit_accounts where owner=?").get(who).balance===500-9-18,"each item took exactly its price");
+ let wrong=false;try{await ledger.reserveJob(who,"singing",15,crypto.randomUUID(),60);}catch(e){wrong=e.status===402;}check(wrong,"singing is priced at 6 credits a second");}
 console.log(JSON.stringify({creditChecks:checks,status:"passed",scope:"real tracked migrations; isolated SQLite, accounts and provider fixtures; no live billing or generation"}));
 }finally{sql.close();delete globalThis.__credits;}
