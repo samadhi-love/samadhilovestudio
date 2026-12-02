@@ -4,6 +4,7 @@ import {brand} from "./brand";
 import { useEffect, useRef, useState } from "react";
 import { PartySpotlight } from "./party/spotlight";
 import { nextTrackAfterFailure } from "./radio-skip";
+import { readReply, withTimeLimit } from "./read-reply";
 import { Headphones, Radio } from "lucide-react";
 
 export type ListenerTrack = { id: string; name: string };
@@ -17,10 +18,9 @@ export function SubscriberRoom({ signOut, ownerPreview }: { signOut: string; own
   const failedTracks = useRef(new Set<string>());
 
   useEffect(() => {
-    fetch(listenerApi).then(async response => {
-      if (!response.ok) throw new Error();
-      const result = await response.json() as { tracks: ListenerTrack[] };
-      setTracks(result.tracks);
+    fetch(listenerApi, { signal: withTimeLimit(15_000) }).then(async response => {
+      const result = await readReply<{ tracks?: ListenerTrack[] }>(response, "The station is unavailable.");
+      setTracks(Array.isArray(result.tracks) ? result.tracks : []);
     }).catch(() => setError("The station is unavailable. Refresh to try again."));
   }, []);
 
