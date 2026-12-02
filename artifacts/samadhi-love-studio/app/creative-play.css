@@ -49,3 +49,6 @@ button.qc-kids-way:hover{border-color:#ffd166}
 .qc-music-video .field{display:grid;gap:6px;margin:0}
 .qc-music-video select,.qc-music-video textarea{width:100%}
 .qc-music-video .qc-video-plan-note{margin:0}
+/* Kids Corner as a quiet link at the end of Just Begin (Dec 2026). */
+.qc-kids-link{display:inline-block;margin:14px 0 4px;color:#ffd6e3;font-weight:600}
+.qc-kids-link.active{color:#ffd166}

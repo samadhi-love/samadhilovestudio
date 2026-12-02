@@ -8,10 +8,9 @@ test('Simple creation preserves separate takes and hands the selected recording 
  try{
   await act(async()=>h.root.render(<Screen/>));await customCreate();await oneTake();await act(async()=>h.button('Just Begin').click());await englishCreation();
   await describe('A hopeful 90-second pop song about sending love. Sing in English.');
-  await act(async()=>h.button('Begin').click());assert.equal(calls[0].duration,90);assert.match(calls[0].prompt,/hopeful/);assert.equal(library.length,1);
+  await act(async()=>h.button('Begin').click());assert.equal(calls[0].duration,90);assert.ok(document.querySelector('[data-testid="song-celebration"]'),"a new song gets a Yay!");assert.match(document.querySelector('[data-testid="song-celebration"]')!.textContent!,/Yay!/);assert.match(calls[0].prompt,/hopeful/);assert.equal(library.length,1);
   assert.equal(document.querySelectorAll('.play-controls select').length,0,"the background is picked where the video is made, not in a separate dropdown");
   await act(async()=>h.button('Try a new take').click());assert.equal(calls.length,2);assert.equal(calls[1].prompt,calls[0].prompt,"Changing a video look does not silently change the music description");assert.equal(library.length,2);assert.equal(library[1].id,'take-1');
-  await act(async()=>h.button('Keep this · make it visual').click());
   const pick=(id:string)=>document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
   assert.equal(document.querySelector('[data-testid="create-background-pick"]'),null,"backgrounds are picked on the video page, not repeated here");
   await act(async()=>pick('button-share-make-video').click());assert.equal(visuals[0].song.id,'take-2');assert.equal(visuals[0].short,true);assert.ok(visuals[0].visual.purpose,"opens the video page in the chosen shape");assert.equal(library.length,2);assert.equal(published,0);
