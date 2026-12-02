@@ -1,9 +1,12 @@
 "use client";
+import { nextTrackAfterFailure } from "./radio-skip";
+import { useSavedVolume } from "./saved-volume";
+import { useLockScreenControls } from "./media-session";
 
 import { SharedRadio } from "./shared-radio";
 import { RadioAtmosphere, RadioSceneControls, useRadioScene } from "./radio-scenes";
 import { HelpControl } from "./help-tip";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowDown, ArrowUp, Pause, Play, Radio, SkipBack, SkipForward } from "lucide-react";
 import { hasExplicitWords, isExplicitSong } from "./clean-content";
 import { playlists, suggestedForPlaylist, type PlaylistId } from "./playlist-data";
@@ -12,6 +15,38 @@ import { playerSkins, songAudioUrl, type CustomPlaylist, type Song, type Station
 function clock(seconds: number) {
   const time = Math.floor(Number.isFinite(seconds) ? seconds : 0);
   return Math.floor(time / 60) + ":" + String(time % 60).padStart(2, "0");
+}
+
+/**
+ * The time display and seek bar follow the song by themselves, so only this small part
+ * redraws while music plays — not the whole radio with its playlists.
+ */
+function RadioProgress({ player }: { player: RefObject<HTMLAudioElement | null> }) {
+  const [position, setPosition] = useState(0);
+  const [duration, setDuration] = useState(0);
+  useEffect(() => {
+    const media = player.current;
+    if (!media) return;
+    const time = () => setPosition(media.currentTime);
+    const length = () => setDuration(Number.isFinite(media.duration) ? media.duration : 0);
+    const reset = () => { setPosition(media.currentTime || 0); length(); };
+    media.addEventListener("timeupdate", time);
+    media.addEventListener("loadedmetadata", length);
+    media.addEventListener("durationchange", length);
+    media.addEventListener("emptied", reset);
+    reset();
+    return () => {
+      media.removeEventListener("timeupdate", time);
+      media.removeEventListener("loadedmetadata", length);
+      media.removeEventListener("durationchange", length);
+      media.removeEventListener("emptied", reset);
+    };
+  }, [player]);
+  return <div className="radio-progress"><span>{clock(position)}</span><input aria-label="Seek" type="range" min="0" step="0.1" max={duration > 0 ? duration : 1}
+    value={position} disabled={!duration} onChange={event => {
+      if (player.current) player.current.currentTime = Number(event.target.value);
+      setPosition(Number(event.target.value));
+    }}/><span>{clock(duration)}</span></div>;
 }
 
 export function StudioRadio({ active, songs, station, saving, save, pauseForRecording }: {
@@ -24,11 +59,10 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
 }) {
   const scenes=useRadioScene("private");
   const player = useRef<HTMLAudioElement>(null);
+  const failedTracks = useRef(new Set<string>());
   const [current, setCurrent] = useState("");
   const [playing, setPlaying] = useState(false);
-  const [position, setPosition] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.8);
+  const [volume, setVolume] = useSavedVolume("versual-radio-volume", 0.8);
   const [error, setError] = useState("");
   const [addId, setAddId] = useState("");
   const [channel, setChannel] = useState("main");
@@ -64,6 +98,7 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
     ? station?.playlists?.[builtIn] ?? suggestedForPlaylist(builtIn, available)
     : station?.queue ?? available.map(song => song.id));
   const queue = storedQueue.filter(id => byId.has(id));
+  const queueKey = queue.join("\n");
   function saveQueue(visible: string[]) {
     const next = [...visible, ...storedQueue.filter(id => !byId.has(id))];
     if (custom) return saveCustom(customPlaylists.map(item => item.id === channel ? { ...item, tracks: next } : item));
@@ -79,9 +114,11 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
       player.current.pause();
       player.current.removeAttribute("src");
       player.current.load();
-      setCurrent(""); setPosition(0); setDuration(0);
+      setCurrent("");
     }
-  }, [current, queue]);
+  // queueKey stands for queue: the list is rebuilt each render, its contents rarely change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, queueKey]);
 
   function play(id: string) {
     const media = player.current;
@@ -90,11 +127,26 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
     const url = new URL(songAudioUrl(id, byId.get(id)?.audioId), window.location.href).href;
     if (media.src !== url || media.error || media.ended) {
       media.src = url;
-      setPosition(0); setDuration(0); setCurrent(id);
+      setCurrent(id);
     }
     void media.play().catch((error: DOMException) => {
-      if (error.name !== "AbortError") setError("This track could not play. Try another track in the queue.");
+      // A file that cannot load is handled by onError, which skips ahead.
+      if (error.name !== "AbortError" && error.name !== "NotSupportedError") setError("This track could not play. Try another track in the queue.");
     });
+  }
+
+  function skipBrokenTrack() {
+    if (!current) return;
+    failedTracks.current.add(current);
+    const next = nextTrackAfterFailure(queue, current, failedTracks.current);
+    if (!next) {
+      failedTracks.current.clear();
+      setError("None of the tracks in this playlist could load. Check your connection and try again.");
+      return;
+    }
+    const title = byId.get(current)?.name ?? "This track";
+    play(next);
+    setError(`“${title}” could not load, so the radio skipped to the next track.`);
   }
 
   function step(direction: number) {
@@ -103,6 +155,13 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
     if (queue.length === 1 && player.current && Number.isFinite(player.current.duration)) player.current.currentTime = 0;
     play(queue[index < 0 ? 0 : (index + direction + queue.length) % queue.length]);
   }
+
+  useLockScreenControls(now ? { title: now.name, artist: "Samadhi Love Radio" } : null, playing, {
+    play: () => play(current || queue[0]),
+    pause: () => player.current?.pause(),
+    next: () => step(1),
+    previous: () => step(-1),
+  });
 
   function move(index: number, direction: number) {
     const next = [...queue];
@@ -114,7 +173,8 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
     player.current?.pause();
     player.current?.removeAttribute("src");
     player.current?.load();
-    setCurrent(""); setPosition(0); setDuration(0); setError("");
+    failedTracks.current.clear();
+    setCurrent(""); setError("");
     setChannel(id); setAddId(""); setEditing(null);
   }
 
@@ -131,10 +191,9 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
       {playlistError && <p className="notice" role="alert">{playlistError}</p>}
       <div className="actions"><button className="primary" disabled={saving}>Save playlist</button><button className="secondary" type="button" onClick={() => setEditing(null)}>Cancel</button></div>
     </form>}
-    <audio ref={player} preload="metadata" onEnded={() => step(1)} onPlay={() => setPlaying(true)}
-      onPause={() => setPlaying(false)} onTimeUpdate={event => setPosition(event.currentTarget.currentTime)}
-      onLoadedMetadata={event => setDuration(event.currentTarget.duration)}
-      onError={() => { if (current) setError("This track could not load. Try the next track."); }}/>
+    <audio ref={player} preload="metadata" onEnded={() => step(1)} onPlay={() => setPlaying(true)} onPlaying={() => failedTracks.current.clear()}
+      onPause={() => setPlaying(false)}
+      onError={skipBrokenTrack}/>
     <div className={`radio-deck radio-${skin}`}>
       <div className="radio-brand"><Radio size={17}/> SAMADHI LOVE RADIO <span>{playing ? "● PLAYING" : "● STANDBY"}</span></div>
       <div className="radio-screen">
@@ -149,11 +208,7 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
         </div>
       </div>
       <RadioSceneControls settings={scenes}/>
-      <div className="radio-progress"><span>{clock(position)}</span><input aria-label="Seek" type="range" min="0" step="0.1" max={Number.isFinite(duration) && duration > 0 ? duration : 1}
-        value={position} disabled={!duration || !Number.isFinite(duration)} onChange={event => {
-          if (player.current) player.current.currentTime = Number(event.target.value);
-          setPosition(Number(event.target.value));
-        }}/><span>{clock(duration)}</span></div>
+      <RadioProgress player={player}/>
       <div className="radio-controls">
         <div className="actions">
           <button aria-label="Previous track" disabled={!queue.length} onClick={() => step(-1)}><SkipBack size={18}/></button>
