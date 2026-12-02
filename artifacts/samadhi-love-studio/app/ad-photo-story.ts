@@ -1,8 +1,10 @@
 import {brand as studioBrand} from "./brand";
-export type AdPhotoStory={photos:{asset:string;name:string}[];motion:'zoom'|'drift'|'still';fit:'cover'|'contain';transition:'dissolve'|'cut';prompt:string;
+/** A scene may also carry a short moving clip made from its picture (music videos, Dec 2026). */
+export type SceneClip={asset:string;duration:number};
+export type AdPhotoStory={photos:{asset:string;name:string;clip?:SceneClip}[];motion:'zoom'|'drift'|'still';fit:'cover'|'contain';transition:'dissolve'|'cut';prompt:string;
  /** Samadhi (Nov 2026): picture scenes change with the song parts (verse, chorus…). Missing = on whenever the song has parts. */
  followSections?:boolean};
-export function isAdPhotoStory(value:unknown):value is AdPhotoStory{const v=value as AdPhotoStory;return !!v&&Array.isArray(v.photos)&&v.photos.length<=8&&v.photos.every(p=>p&&/^[\w-]{1,80}$/.test(p.asset)&&typeof p.name==='string'&&p.name.length<=100)&&['zoom','drift','still'].includes(v.motion)&&['cover','contain'].includes(v.fit)&&['dissolve','cut'].includes(v.transition)&&typeof v.prompt==='string'&&v.prompt.length<=1500&&(v.followSections===undefined||typeof v.followSections==='boolean');}
+export function isAdPhotoStory(value:unknown):value is AdPhotoStory{const v=value as AdPhotoStory;return !!v&&Array.isArray(v.photos)&&v.photos.length<=8&&v.photos.every(p=>p&&/^[\w-]{1,80}$/.test(p.asset)&&typeof p.name==='string'&&p.name.length<=100&&(p.clip===undefined||!!p.clip&&/^[\w-]{1,80}$/.test(p.clip.asset)&&Number.isFinite(p.clip.duration)&&p.clip.duration>0&&p.clip.duration<=60))&&['zoom','drift','still'].includes(v.motion)&&['cover','contain'].includes(v.fit)&&['dissolve','cut'].includes(v.transition)&&typeof v.prompt==='string'&&v.prompt.length<=1500&&(v.followSections===undefined||typeof v.followSections==='boolean');}
 /** Equal scene timing is deterministic in preview and export; no random or wall-clock animation. */
 export type SongPart={name:string;time:number;end:number};
 export type PhotoScene={start:number;end:number;photo:number};
@@ -53,10 +55,16 @@ export function photoStoryFrame(time:number,start:number,end:number,count:number
   const scene=scenes[i],span=Math.max(.001,scene.end-scene.start),progress=Math.max(0,Math.min(1,(t-scene.start)/span));
   const following=scenes[i+1],fade=Math.min(.45,span*.25);
   const next=following?following.photo:scene.photo;
-  return{index:scene.photo,progress,next,blend:dissolve&&following&&next!==scene.photo?Math.max(0,Math.min(1,(progress*span-(span-fade))/fade)):0};
+  return{index:scene.photo,progress,elapsed:t-scene.start,next,blend:dissolve&&following&&next!==scene.photo?Math.max(0,Math.min(1,(progress*span-(span-fade))/fade)):0};
  }
  const duration=Math.max(.001,end-start),elapsed=Math.max(0,Math.min(duration-.000001,time-start)),span=duration/Math.max(1,count),index=Math.min(count-1,Math.floor(elapsed/span)),progress=(elapsed-index*span)/span;
- return{index,progress,next:Math.min(count-1,index+1),blend:dissolve&&index<count-1?Math.max(0,Math.min(1,(progress*span-(span-Math.min(.45,span*.25)))/Math.min(.45,span*.25))):0};
+ return{index,progress,elapsed:elapsed-index*span,next:Math.min(count-1,index+1),blend:dissolve&&index<count-1?Math.max(0,Math.min(1,(progress*span-(span-Math.min(.45,span*.25)))/Math.min(.45,span*.25))):0};
+}
+/** Where to read a scene's clip: it plays forward, then back, so a 4-second clip covers a long song part smoothly. */
+export function sceneClipTime(elapsed:number,duration:number){
+ if(!(duration>0)||!Number.isFinite(elapsed))return 0;
+ const d=Math.max(.05,duration-.05),cycle=((Math.max(0,elapsed)%(2*d))+2*d)%(2*d);
+ return cycle<=d?cycle:2*d-cycle;
 }
 export function photoPromptLook(prompt:string):Pick<AdPhotoStory,'motion'|'fit'|'transition'>{return{motion:/\b(still|static|no motion)\b/i.test(prompt)?'still':/\b(pan(?:ning)?|drift(?:ing)?|float(?:ing)?)\b/i.test(prompt)?'drift':'zoom',fit:/\b(whole|uncropped|fit)\b/i.test(prompt)?'contain':'cover',transition:/\b(cuts?|punchy|fast)\b/i.test(prompt)?'cut':'dissolve'};}
 export function adVisualBrief(brand:string,cta:string,prompt:string){return `Create a short product advertising visual for ${brand||'my brand'}. ${prompt||'Elegant product reveal, warm light, subtle cosmic atmosphere, clean space for branding.'}\nUse the uploaded product photo as reference. Preserve the product shape and identity. Do not invent product claims or endorsements. Leave text and logos out of the generated footage; I will overlay the exact logo and wording in ${studioBrand.name}. Final call to action added separately: ${cta||'Learn more'}. No soundtrack needed; the Studio song will be used.`;}
