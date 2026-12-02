@@ -163,3 +163,54 @@ test("a music video with lyrics off draws like a clean video", async () => {
   drawProFrame(ctx, 32, makeProject({ kind: "music", lyrics: true }), "Coming Home", new Map());
   assert.ok(texts.some(t => /I am|coming|home/i.test(t)), "with lyrics on, the line is drawn");
 });
+
+test("singing shots: the first time a part is sung, up to a minute, cut to small mono audio", async () => {
+  const { singRange, monoClip, maxSingSeconds } = await import("../app/music-video-plan");
+  const sections = [{ name: "Verse 1", time: 10, end: 30 }, { name: "Chorus", time: 30, end: 45 }, { name: "Chorus 2", time: 65, end: 140 }];
+  assert.deepEqual(singRange(sections, "Chorus"), { start: 30, end: 45 });
+  assert.deepEqual(singRange([{ name: "Chorus", time: 30, end: 200 }], "Chorus"), { start: 30, end: 30 + maxSingSeconds });
+  assert.deepEqual(singRange([], "Song", 12, 50), { start: 12, end: 50 });
+  assert.equal(singRange([], "Song", 49.5, 50), null, "under a second is not sung");
+  const left = new Float32Array(44100 * 3).fill(0.5), right = new Float32Array(44100 * 3).fill(-0.1);
+  const piece = monoClip([left, right], 44100, 1, 2);
+  assert.equal(piece.rate, 22050);
+  assert.equal(piece.samples.length, 22050);
+  assert.ok(Math.abs(piece.samples[100] - 0.2) < 1e-6, "both sides mixed to one voice");
+  assert.throws(() => monoClip([left], 44100, 1, 1.5), /shorter than a second/);
+});
+
+test("singing shots join the plan after the photo exists and add their seconds to the cost", async () => {
+  const { musicVideoPlan } = await import("../app/music-video-panel");
+  const { musicVideoCost } = await import("../app/music-video-plan");
+  const settings = { ...defaultMusicVideo, kind: "music" as const, lookId: "live-stage", lookName: "Live Stage", style: "concert", sing: ["Chorus"] };
+  const project = makeProject(settings);
+  let plan = musicVideoPlan(project, settings, []);
+  assert.ok(!plan.some(p => p.mode === "sing"), "waits for a photo of the singer");
+  const withMe = { ...settings, references: ["me-1"] };
+  plan = musicVideoPlan(makeProject(withMe), withMe, []);
+  const sing = plan.find(p => p.mode === "sing")!;
+  assert.equal(sing.reference, "me-1");
+  assert.deepEqual(sing.audioRange, { start: 30, end: 45 });
+  assert.equal(musicVideoCost(0, 0, 15).text, "about $1.05–$2.10");
+  const mine = { ...withMe, images: ["pic-1"] };
+  assert.ok(!musicVideoPlan(makeProject(mine), mine, []).some(p => p.mode === "sing"), "not with your own pictures");
+  assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, sing: ["Chorus"] }), true);
+  assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, sing: [""] }), false);
+});
+
+test("a singing shot lines up with every time its part is sung, and is never looped", async () => {
+  const { activeSceneClip } = await import("../app/scene-clips");
+  const project = makeProject();
+  project.pro!.adPhotoStory = { photos: [{ asset: "pic-verse", name: "Verse" }, { asset: "pic-chorus", name: "Chorus", clip: { asset: "sing-chorus", duration: 15, sync: true, start: 30 } }], motion: "still", fit: "cover", transition: "cut", prompt: "", followSections: true };
+  assert.equal(activeSceneClip(project, 33)?.time, 3, "first chorus");
+  assert.equal(activeSceneClip(project, 68)?.time, 3, "second chorus starts the shot again from its beginning");
+  assert.equal(activeSceneClip(project, 90), null, "after the shot ends, the chorus picture shows");
+  assert.equal(activeSceneClip(project, 20), null, "verses keep their picture");
+});
+
+test("the singing model receives only the photo and the sung audio", async () => {
+  const { visualPayload } = await import("../app/api/studio/visual-generation/provider");
+  const photo = { content_base64: "AAAA", mime_type: "image/png" }, voice = { content_base64: "BBBB", mime_type: "audio/wav" };
+  assert.deepEqual(visualPayload("sing", "Music video singing (x): Chorus.", "wide", photo, [], voice), {
+    model_id: "creatify-aurora-2", image: { type: "inline_base64", ...photo }, audio: { type: "inline_base64", ...voice }, resolution: "720p" });
+});

@@ -515,13 +515,16 @@ export type MusicVideoSettings = {
   references: string[];
   /** Your own pictures for a music video, in order (up to eight); they follow the song parts. */
   images: string[];
+  /** Song parts (by name, e.g. "Chorus") that get a singing shot: the photo's lips move to that part. */
+  sing: string[];
 };
-export const defaultMusicVideo: MusicVideoSettings = { kind: "lyric", lookId: "", lookName: "", style: "", story: "", lyrics: true, clips: false, references: [], images: [] };
+export const defaultMusicVideo: MusicVideoSettings = { kind: "lyric", lookId: "", lookName: "", style: "", story: "", lyrics: true, clips: false, references: [], images: [], sing: [] };
 export function isMusicVideoSettings(value: unknown): value is MusicVideoSettings {
   const v = value as MusicVideoSettings;
   const text = (x: unknown, max: number) => typeof x === "string" && x.length <= max;
   return !!v && typeof v === "object" && (v.kind === "lyric" || v.kind === "music") && text(v.lookId, 40) && text(v.lookName, 60) &&
     text(v.style, 400) && text(v.story, 800) && typeof v.lyrics === "boolean" && typeof v.clips === "boolean" &&
     Array.isArray(v.references) && v.references.length <= 5 && v.references.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
-    Array.isArray(v.images) && v.images.length <= 8 && v.images.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id));
+    Array.isArray(v.images) && v.images.length <= 8 && v.images.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
+    (v.sing === undefined || Array.isArray(v.sing) && v.sing.length <= 8 && v.sing.every(name => typeof name === "string" && name.length > 0 && name.length <= 60));
 }

@@ -1,4 +1,4 @@
-import { photoScenesForParts, photoStoryFrame, sceneClipTime } from "./ad-photo-story";
+import { partKey, photoScenesForParts, photoStoryFrame, sceneClipTime } from "./ad-photo-story";
 import { activeAdMedia } from "./active-visual-source";
 import { soundtrackIdentity } from "./lyric-audio-identity";
 import type { LyricProject } from "./lyric-video-data";
@@ -23,6 +23,13 @@ export function activeSceneClip(project: LyricProject, sourceTime: number) {
   const beats = p.beatGrid && p.beatGrid.source === soundtrackIdentity(project) ? p.beatGrid.beats : undefined;
   const parts = story.followSections === false ? null : photoScenesForParts(p.sections, p.range.start, p.range.end, story.photos.length, beats);
   const scene = photoStoryFrame(sourceTime, p.range.start, p.range.end, story.photos.length, false, parts);
-  const clip = story.photos[scene.index]?.clip;
-  return clip ? { asset: clip.asset, time: sceneClipTime(scene.elapsed, clip.duration), fit: story.fit } : null;
+  const photo = story.photos[scene.index], clip = photo?.clip;
+  if (!clip) return null;
+  if (clip.sync) {
+    // Singing shot: line up with the start of this part as it was sung, not the beat-snapped scene change.
+    const part = p.sections.find(s => s.time <= sourceTime && sourceTime < s.end && partKey(s.name) === partKey(photo.name));
+    const offset = sourceTime - (part ? part.time : clip.start ?? p.range.start);
+    return offset >= 0 && offset < clip.duration - 0.02 ? { asset: clip.asset, time: offset, fit: story.fit } : null;
+  }
+  return { asset: clip.asset, time: sceneClipTime(scene.elapsed, clip.duration), fit: story.fit };
 }

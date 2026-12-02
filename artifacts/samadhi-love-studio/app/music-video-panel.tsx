@@ -2,15 +2,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { assetUrl, defaultMusicVideo, type MusicVideoSettings } from "./lyric-pro-data";
 import type { LyricProject } from "./lyric-video-data";
-import { uploadLyricAsset } from "./lyric-pro-media";
+import { decodeProjectAudio, uploadLyricAsset } from "./lyric-pro-media";
+import { wavAudio } from "./recording-dsp";
 import { openFootage } from "./advertising-footage";
 import { applyLookStyle } from "./creator-video-presets";
 import { songPartsForScenes, type PartScene } from "./part-scenes";
 import { visualActive, type VisualJob } from "./visual-generation-data";
 import { createVisual, loadVisualLibrary, refreshVisual, type VisualLibrary } from "./visual-api";
 import {
-  clipTag, describedLook, lookKey, musicClipPrompt, musicScenePrompt, musicVideoCost, nextToStart, planStates,
-  realisticLookById, realisticLooks, sceneTag, type PlannedVisual, type RealisticLook,
+  clipTag, describedLook, lookKey, maxSingSeconds, monoClip, musicClipPrompt, musicScenePrompt, musicVideoCost, nextToStart, planStates,
+  realisticLookById, realisticLooks, sceneTag, singPrompt, singRange, singTag, type PlannedVisual, type RealisticLook,
 } from "./music-video-plan";
 
 type Scene = PartScene & { picture?: string };
@@ -46,19 +47,29 @@ export function musicVideoPlan(project: LyricProject, settings: MusicVideoSettin
     key: "picture:" + scene.key, tag: sceneTag(look, scene.name), mode: "image", prompt: musicScenePrompt(scene, input),
     ...(settings.references.length ? { references: settings.references } : {}),
   }));
-  if (!settings.clips) return pictures;
   const pictureStates = planStates(pictures, jobs, p.sourceAudioId);
+  const pictureOf = (i: number) => scenes[i].picture ?? (pictureStates[i]?.state === "ready" ? pictureStates[i].job?.asset : undefined);
   const clips: PlannedVisual[] = [];
-  scenes.forEach((scene, i) => {
-    const picture = scene.picture ?? (pictureStates[i]?.state === "ready" ? pictureStates[i].job?.asset : undefined);
+  if (settings.clips) scenes.forEach((scene, i) => {
+    const picture = pictureOf(i);
     if (picture) clips.push({ key: "clip:" + scene.key, tag: clipTag(look, scene.name), mode: "animate", prompt: musicClipPrompt(scene, settings.style, look), reference: picture });
   });
-  return [...pictures, ...clips];
+  // Singing shots: your first photo (or the part's picture) sings the first time that part is sung.
+  const sings: PlannedVisual[] = [];
+  if (!settings.images.length) for (const name of settings.sing ?? []) {
+    const i = scenes.findIndex(scene => scene.name === name);
+    if (i < 0) continue;
+    const photo = settings.references[0] ?? pictureOf(i);
+    const firstWords = project.cues.find(cue => cue.text.trim())?.time ?? p.range.start;
+    const range = singRange(p.sections, name, firstWords, p.duration);
+    if (photo && range) sings.push({ key: "sing:" + scenes[i].key, tag: singTag(look, name), mode: "sing", prompt: singPrompt(name, look), reference: photo, audioRange: range });
+  }
+  return [...pictures, ...clips, ...sings];
 }
 
-export function MusicVideoPanel({ project, title, change, disabled }: { project: LyricProject; title: string; change: (next: LyricProject) => void; disabled: boolean }) {
+export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: { project: LyricProject; title: string; audioUrl: string; change: (next: LyricProject) => void; disabled: boolean }) {
   const p = project.pro!;
-  const settings: MusicVideoSettings = { ...defaultMusicVideo, ...p.musicVideo };
+  const settings: MusicVideoSettings = useMemo(() => ({ ...defaultMusicVideo, ...p.musicVideo }), [p.musicVideo]);
   const [library, setLibrary] = useState<VisualLibrary>({ configured: false, jobs: [], images: [] });
   const [loaded, setLoaded] = useState(false);
   const [lookTab, setLookTab] = useState<"real" | "describe" | "mine">(settings.lookId === "custom" ? "describe" : "real");
@@ -68,6 +79,20 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
   const [running, setRunning] = useState(false), [working, setWorking] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
   const song = useRef(p.sourceSongId); song.current = p.sourceSongId;
+  // The decoded song (voice-only when you separated it) is kept while this page is open, so each singing shot is cut quickly.
+  const decoded = useRef<{ url: string; buffer: AudioBuffer } | null>(null);
+  const voiceUrl = p.vocalAsset ? assetUrl(p.sourceSongId, p.vocalAsset) : audioUrl;
+  async function prepareSungPart(range: { start: number; end: number }) {
+    if (decoded.current?.url !== voiceUrl) decoded.current = { url: voiceUrl, buffer: await decodeProjectAudio(voiceUrl) };
+    const buffer = decoded.current.buffer;
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+    const piece = monoClip(channels, buffer.sampleRate, range.start, range.end);
+    return uploadLyricAsset(p.sourceSongId, "lipsync", wavAudio(piece.samples, undefined, piece.rate), undefined, p.sourceAudioId);
+  }
+  async function start(item: PlannedVisual, target: string) {
+    const audio = item.mode === "sing" && item.audioRange ? await prepareSungPart(item.audioRange) : undefined;
+    return createVisual({ song: target, source: p.sourceAudioId, id: crypto.randomUUID(), mode: item.mode, prompt: item.prompt, format: project.format, reference: item.reference, references: item.references, audio });
+  }
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => { setSavedLooks(readSavedLooks()); }, []);
@@ -84,7 +109,7 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
   // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the song changes
   useEffect(() => { const task = new AbortController(); setLoaded(false); setRunning(false); void reload(task.signal).catch(e => { if (!task.signal.aborted) fail(e); }); return () => task.abort(); }, [p.sourceSongId]);
 
-  const plan = useMemo(() => musicVideoPlan(project, settings, library.jobs, title), [project, settings, library.jobs, title]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plan = useMemo(() => musicVideoPlan(project, settings, library.jobs, title), [project, settings, library.jobs, title]);
   const states = planStates(plan, library.jobs, p.sourceAudioId);
   const missing = plan.filter((_, i) => states[i].state === "missing");
   const failed = plan.filter((_, i) => states[i].state === "failed");
@@ -96,8 +121,14 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
   const readyClips = states.filter((s, i) => plan[i].mode === "animate" && s.state === "ready").length;
   const missingPictures = Math.max(0, picturesNeeded - readyPictures - states.filter((s, i) => plan[i].mode === "image" && s.state !== "missing" && s.state !== "ready").length);
   const missingClips = Math.max(0, clipsNeeded - readyClips - states.filter((s, i) => plan[i].mode === "animate" && s.state !== "missing" && s.state !== "ready").length);
-  const cost = musicVideoCost(missingPictures, missingClips);
-  const everythingReady = readyPictures >= scenes.length && (!settings.clips || readyClips >= scenes.length) && !!settings.style;
+  const singItems = plan.filter(item => item.mode === "sing");
+  const singNeeded = settings.images.length ? 0 : (settings.sing ?? []).length;
+  const readySing = states.filter((s, i) => plan[i].mode === "sing" && s.state === "ready").length;
+  const singSeconds = plan.reduce((sum, item, i) => sum + (item.mode === "sing" && states[i].state === "missing" && item.audioRange ? item.audioRange.end - item.audioRange.start : 0), 0);
+  const missingSing = singItems.filter(item => states[plan.indexOf(item)].state === "missing").length;
+  const cost = musicVideoCost(missingPictures, missingClips, singSeconds);
+  const everythingReady = readyPictures >= scenes.length && (!settings.clips || readyClips >= scenes.length) && readySing >= singNeeded && !!settings.style;
+  const singableParts = settings.images.length ? [] : scenes.map(scene => scene.name);
 
   // While running: start what fits (three at a time), check progress every 8 seconds, and stop when all is made.
   useEffect(() => {
@@ -115,7 +146,7 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
       try {
         for (const item of toStart) {
           if (stopped || song.current !== target) return;
-          mergeJob(await createVisual({ song: target, source: p.sourceAudioId, id: crypto.randomUUID(), mode: item.mode, prompt: item.prompt, format: project.format, reference: item.reference, references: item.references }));
+          mergeJob(await start(item, target));
         }
         for (const job of active) {
           if (stopped || song.current !== target) return;
@@ -132,7 +163,7 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
     update({ lookId: look.id ?? "custom", lookName: look.name, style: look.style }, applyLookStyle(project, look));
     setNotice(`Look chosen: ${look.name}. The lettering changes now; new pictures follow this look.`);
   }
-  function useDescription(save: boolean) {
+  function applyDescription(save: boolean) {
     try {
       const look = describedLook(description);
       chooseLook(look);
@@ -165,7 +196,7 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
     setWorking(true); setError("");
     try {
       for (const item of failed.slice(0, Math.max(0, 3 - active.length)))
-        mergeJob(await createVisual({ song: p.sourceSongId, source: p.sourceAudioId, id: crypto.randomUUID(), mode: item.mode, prompt: item.prompt, format: project.format, reference: item.reference, references: item.references }));
+        mergeJob(await start(item, p.sourceSongId));
       setRunning(true);
     } catch (e) { fail(e); }
     finally { if (alive.current) setWorking(false); }
@@ -178,11 +209,14 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
       for (const scene of scenes) {
         const picture = scene.picture ?? planStates([{ key: "", tag: sceneTag(look, scene.name), mode: "image", prompt: "" }], library.jobs, p.sourceAudioId)[0].job?.asset;
         if (!picture) throw new Error(`The picture for ${scene.name} is not ready yet.`);
-        const clipJob = settings.clips ? planStates([{ key: "", tag: clipTag(look, scene.name), mode: "animate", prompt: "" }], library.jobs, p.sourceAudioId)[0] : undefined;
+        const singing = !settings.images.length && (settings.sing ?? []).includes(scene.name);
+        const clipJob = singing ? planStates([{ key: "", tag: singTag(look, scene.name), mode: "sing", prompt: "" }], library.jobs, p.sourceAudioId)[0]
+          : settings.clips ? planStates([{ key: "", tag: clipTag(look, scene.name), mode: "animate", prompt: "" }], library.jobs, p.sourceAudioId)[0] : undefined;
         let clip;
         if (clipJob?.state === "ready" && clipJob.job?.asset) {
           const decoder = await openFootage(assetUrl(p.sourceSongId, clipJob.job.asset));
-          clip = { asset: clipJob.job.asset, duration: decoder.duration };
+          const range = singing ? singRange(p.sections, scene.name, project.cues.find(cue => cue.text.trim())?.time ?? p.range.start, p.duration) : null;
+          clip = { asset: clipJob.job.asset, duration: decoder.duration, ...(singing ? { sync: true, start: range?.start ?? p.range.start } : {}) };
           decoder.dispose();
         }
         photos.push({ asset: picture, name: scene.name.slice(0, 100), ...(clip ? { clip } : {}) });
@@ -219,7 +253,7 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
         <button type="button" key={look.id} className={chosenLook?.id === look.id ? "active" : ""} aria-pressed={chosenLook?.id === look.id} disabled={locked} onClick={() => chooseLook(look)}><strong>{look.name}</strong><small>{look.vibe}</small></button>)}</div>}
       {lookTab === "describe" && <div>
         <label>Describe the look you want<textarea rows={3} maxLength={400} value={description} disabled={locked} placeholder="A golden wheat field at sunset, warm film look, handwritten words" onChange={e => setDescription(e.target.value)}/></label>
-        <div className="actions"><button type="button" className="primary" disabled={locked || !description.trim()} onClick={() => useDescription(false)}>Use this look</button><button type="button" disabled={locked || !description.trim()} onClick={() => useDescription(true)}>☆ Save to My looks</button></div>
+        <div className="actions"><button type="button" className="primary" disabled={locked || !description.trim()} onClick={() => applyDescription(false)}>Use this look</button><button type="button" disabled={locked || !description.trim()} onClick={() => applyDescription(true)}>☆ Save to My looks</button></div>
       </div>}
       {lookTab === "mine" && (savedLooks.length ? <div className="mv-look-grid">{savedLooks.map((look, i) =>
         <span key={look.style + i} className="mv-saved-look"><button type="button" disabled={locked} onClick={() => chooseLook({ ...look, id: "custom" })}><strong>{look.name}</strong><small>{look.style.slice(0, 60)}</small></button>
@@ -246,14 +280,28 @@ export function MusicVideoPanel({ project, title, change, disabled }: { project:
       <label className="lvp-check"><input type="checkbox" checked={settings.clips} disabled={locked} onChange={e => { update({ clips: e.target.checked }); setBilling(false); }}/> Bring every scene to life with a 4-second moving clip (costs more)</label>
     </div>
 
+    <div className="mv-step"><h4>🎤 Singing shots <span className="muted">· optional</span></h4>
+      {settings.images.length ? <p className="lvp-note">Singing shots work with scenes made for each song part. Choose “From a description” to use them.</p> : <>
+        <p className="lvp-note">Pick the parts where you appear singing. Your photo’s lips move to the words, and the shot plays every time that part comes back (up to {maxSingSeconds} seconds each).</p>
+        <div className="actions" role="group" aria-label="Parts with a singing shot">{singableParts.map(name => {
+          const on = (settings.sing ?? []).includes(name);
+          return <label key={name} className="lvp-check mv-sing-part"><input type="checkbox" checked={on} disabled={locked} onChange={e => { update({ sing: e.target.checked ? [...(settings.sing ?? []), name].slice(0, 8) : (settings.sing ?? []).filter(x => x !== name) }); setBilling(false); }}/> {name}</label>;
+        })}</div>
+        {!!(settings.sing ?? []).length && <>
+          <p className="lvp-note">{settings.references.length ? "Uses your first photo above. A clear, front-facing photo works best." : "Uses that part’s picture. For the best result, add a clear, front-facing photo of yourself above."}</p>
+          <p className="lvp-note">{p.vocalAsset ? "✓ Using your separated voice, so the lips follow only the singing." : "Uses the full song. For more accurate lips, open “Analyze &amp; Improve Clarity” on this page and press “Separate vocals for analysis”."}</p>
+        </>}
+      </>}
+    </div>
+
     <div className="mv-step"><h4>4 · Make it</h4>
       {!loaded ? <p role="status">{error ? "Your pictures could not load." : "Opening your saved pictures…"}</p>
         : !library.configured ? <p className="notice">Connect your own ElevenLabs key in Studio Settings first (Pro plan or higher, with Image &amp; Video permission).</p>
         : <>
-          <p role="status" className="lvp-note">{settings.images.length ? `${scenes.length} of your pictures` : `${readyPictures} of ${picturesNeeded} pictures ready`}{settings.clips ? ` · ${readyClips} of ${clipsNeeded} moving clips ready` : ""}{active.length ? ` · ${active.length} being made` : ""}</p>
+          <p role="status" className="lvp-note">{settings.images.length ? `${scenes.length} of your pictures` : `${readyPictures} of ${picturesNeeded} pictures ready`}{settings.clips ? ` · ${readyClips} of ${clipsNeeded} moving clips ready` : ""}{singNeeded ? ` · ${readySing} of ${singNeeded} singing shots ready` : ""}{active.length ? ` · ${active.length} being made` : ""}</p>
           {!settings.style && <p className="notice">Choose or describe a look first.</p>}
-          {(missingPictures > 0 || missingClips > 0) && settings.style && <>
-            <p className="mv-cost"><strong>Estimated cost: {cost.text}</strong> for {[missingPictures && `${missingPictures} picture${missingPictures === 1 ? "" : "s"}`, missingClips && `${missingClips} moving clip${missingClips === 1 ? "" : "s"}`].filter(Boolean).join(" and ")}. Billed by ElevenLabs to your own account; your ElevenLabs account shows the exact amount.{settings.clips && !settings.images.length ? " Clips are made after their pictures are ready." : ""}</p>
+          {(missingPictures > 0 || missingClips > 0 || missingSing > 0) && settings.style && <>
+            <p className="mv-cost"><strong>Estimated cost: {cost.text}</strong> for {[missingPictures && `${missingPictures} picture${missingPictures === 1 ? "" : "s"}`, missingClips && `${missingClips} moving clip${missingClips === 1 ? "" : "s"}`, missingSing && `${missingSing} singing shot${missingSing === 1 ? "" : "s"} (${Math.ceil(singSeconds)} seconds of singing)`].filter(Boolean).join(", ")}. Billed by ElevenLabs to your own account; your ElevenLabs account shows the exact amount.{settings.clips && !settings.images.length ? " Clips are made after their pictures are ready." : ""}</p>
             <label className="lvp-check"><input type="checkbox" checked={rights} disabled={locked} onChange={e => setRights(e.target.checked)}/> I have permission to send my lyrics, story and pictures to ElevenLabs to make these.</label>
             <label className="lvp-check"><input type="checkbox" checked={billing} disabled={locked} onChange={e => setBilling(e.target.checked)}/> I accept this paid generation.</label>
             <div className="actions">{running

@@ -118,22 +118,53 @@ export function musicClipPrompt(part: Pick<PartScene, "name">, style: string, lo
  * A plain estimate shown before anything is generated. ElevenLabs bills at its app prices and shows
  * the exact cost in your account; these are typical rates, not a quote.
  */
-export const costRates = { picture: 0.04, clipLow: 0.4, clipHigh: 0.6 };
-export function musicVideoCost(pictures: number, clips: number) {
-  const low = pictures * costRates.picture + clips * costRates.clipLow;
-  const high = pictures * costRates.picture + clips * costRates.clipHigh;
+export const costRates = { picture: 0.04, clipLow: 0.4, clipHigh: 0.6, singLowPerSecond: 0.07, singHighPerSecond: 0.14 };
+export function musicVideoCost(pictures: number, clips: number, singSeconds = 0) {
+  const sing = Math.ceil(Math.max(0, singSeconds));
+  const low = pictures * costRates.picture + clips * costRates.clipLow + sing * costRates.singLowPerSecond;
+  const high = pictures * costRates.picture + clips * costRates.clipHigh + sing * costRates.singHighPerSecond;
   const money = (value: number) => "$" + (Math.round(value * 100) / 100).toFixed(2);
   return { low, high, text: low === high ? `about ${money(low)}` : `about ${money(low)}–${money(high)}` };
 }
 
 /** One generation the music video needs. `tag` is the start of its description. */
-export type PlannedVisual = { key: string; tag: string; mode: "image" | "animate"; prompt: string; reference?: string; references?: string[] };
+export type PlannedVisual = { key: string; tag: string; mode: "image" | "animate" | "sing"; prompt: string; reference?: string; references?: string[]; audioRange?: { start: number; end: number } };
+
+/** Singing shots (lip-sync): a photo sings one song part, up to about a minute. */
+export const maxSingSeconds = 59;
+export const singTag = (look: string, part: string) => `Music video singing (${look}): ${part}.`;
+export function singPrompt(part: string, look: string) {
+  return `${singTag(look, part)} The singer sings the ${part.toLowerCase()} of this song, lips matching the words.`;
+}
+
+/** The first time a part is sung (e.g. the first Chorus), up to a minute long. */
+export function singRange(sections: readonly { name: string; time: number; end: number }[], partName: string, fallbackStart = 0, songEnd = Infinity) {
+  const key = (name: string) => name.trim().toLowerCase().replace(/\s*\d+$/, "") || "part";
+  const first = sections.filter(s => key(s.name) === key(partName) && s.end > s.time).sort((a, b) => a.time - b.time)[0];
+  const start = first ? first.time : fallbackStart;
+  const end = Math.min(first ? first.end : songEnd, start + maxSingSeconds, songEnd);
+  return end - start >= 1 ? { start, end } : null;
+}
+
+/** One mono piece of the song for a singing shot. 44.1 kHz audio is halved to keep the upload small. */
+export function monoClip(channels: readonly Float32Array[], rate: number, start: number, end: number) {
+  if (!channels.length || !(rate > 0) || !(end > start)) throw new Error("This part of the song could not be prepared.");
+  const from = Math.max(0, Math.floor(start * rate)), to = Math.min(channels[0].length, Math.ceil(end * rate));
+  if (to - from < rate) throw new Error("This part of the song is shorter than a second.");
+  const halve = rate >= 32000 ? 2 : 1, length = Math.floor((to - from) / halve), samples = new Float32Array(length);
+  for (let i = 0; i < length; i++) {
+    let sum = 0;
+    for (let h = 0; h < halve; h++) for (const channel of channels) sum += channel[from + i * halve + h] ?? 0;
+    samples[i] = sum / (halve * channels.length);
+  }
+  return { samples, rate: rate / halve };
+}
 export type PlanState = "ready" | "active" | "failed" | "missing";
 
 /** Where each planned generation stands, from the song's saved generations for this recording. */
 export function planStates(plan: PlannedVisual[], jobs: VisualJob[], source: string) {
   return plan.map(item => {
-    const mine = jobs.filter(job => job.source === source && job.prompt.startsWith(item.tag) && (item.mode === "image" ? job.mode === "image" : job.mode !== "image"))
+    const mine = jobs.filter(job => job.source === source && job.prompt.startsWith(item.tag) && (item.mode === "image" ? job.mode === "image" : item.mode === "sing" ? job.mode === "sing" : job.mode !== "image" && job.mode !== "sing"))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const ready = mine.find(job => job.status === "ready" && !!job.asset);
     if (ready) return { state: "ready" as PlanState, job: ready };

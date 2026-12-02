@@ -88,4 +88,18 @@ checked((await post(create(id(),{references:["a","b","c","d","e","f"]}))).status
 await bucket.put("lyric-assets/other/song/stranger",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});checked((await post(create(id(),{references:["stranger"]}))).status===400,"another owner's photo cannot be a reference");
 {const before=providerPosts;await result(create(id(),{mode:"animate",reference:"me-1",references:["me-2"]}));const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);checked(providerPosts===before+1&&!("images" in sent)&&!!sent.start_frame,"moving clips ignore reference photos and use their starting picture");}
 
+// Singing shots (Dec 2026): a photo plus a prepared WAV piece of the song, sent to the lip-sync model only.
+reset();await bucket.put("lyric-assets/owner/song/singer",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});
+const wav=new Uint8Array(64);wav.set(new TextEncoder().encode("RIFF"),0);wav.set(new TextEncoder().encode("WAVE"),8);
+await bucket.put("lyric-assets/owner/song/chorus-voice",wav,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"lipsync"}});
+await bucket.put("lyric-assets/owner/song/wrong-kind",wav,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"reference"}});
+const singPrompt="Music video singing (live-stage): Chorus. The singer sings the chorus of this song.";
+checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer"}))).status===400,"a singing shot needs its sung audio");
+checked((await post(create(id(),{mode:"sing",prompt:singPrompt,audio:"chorus-voice"}))).status===400,"a singing shot needs a photo");
+checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer",audio:"wrong-kind"}))).status===400,"only prepared singing audio is accepted");
+{const singing=create(id(),{mode:"sing",prompt:singPrompt,reference:"singer",audio:"chorus-voice"});const r=await result(singing);checked(r.job.status==="pending"&&r.job.mode==="sing"&&!("audio" in r.job),"singing shot accepted; its audio stays private");
+ const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);const url=requests.filter(x=>x.method==="POST").at(-1).url;
+ checked(sent.model_id==="creatify-aurora-2"&&sent.image?.type==="inline_base64"&&sent.audio?.mime_type==="audio/wav"&&!("prompt" in sent)&&/flows\/video/.test(url),"lip-sync model gets only the photo and the sung audio, on the video endpoint");
+ await result(singing);checked(providerPosts===1,"a repeated singing request is not charged twice");checked((await post({...singing,audio:"wrong-kind"})).status===409,"same request ID cannot change its audio");}
+
 console.log(`${checks} AI visual API checks passed. No live provider requests, user records or credits used.`);

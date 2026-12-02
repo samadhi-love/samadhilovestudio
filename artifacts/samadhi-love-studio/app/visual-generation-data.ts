@@ -1,6 +1,7 @@
 import type { LyricProject, VideoFormat } from "./lyric-video-data";
 
-export type VisualMode = "image" | "animate" | "video";
+/** "sing": a singing shot — a photo whose lips move to a piece of the song (Dec 2026). */
+export type VisualMode = "image" | "animate" | "video" | "sing";
 export type VisualJob = {
   id: string;
   song: string;
@@ -19,8 +20,11 @@ export const visualModes = {
   image: "Create an image",
   animate: "Animate an image",
   video: "Create a short video",
+  sing: "Singing shot",
 } as const;
-export const visualModel = (mode: VisualMode) => mode === "image" ? "gemini-2.5-flash-image" : "veo-3.1-fast-generate-001";
+/** The modes the general AI visuals panel offers; singing shots are made in the music video maker. */
+export const panelModes = { image: visualModes.image, animate: visualModes.animate, video: visualModes.video } as const;
+export const visualModel = (mode: VisualMode) => mode === "image" ? "gemini-2.5-flash-image" : mode === "sing" ? "creatify-aurora-2" : "veo-3.1-fast-generate-001";
 export const visualRatio = (format: VideoFormat, mode: VisualMode) =>
   format === "vertical" ? "9:16" : format === "square" && mode === "image" ? "1:1" : "16:9";
 export const visualActive = (job: VisualJob) => ["submitting", "pending", "generating", "importing"].includes(job.status);
@@ -42,6 +46,7 @@ export function visualSignature(bytes: Uint8Array, mime: string) {
   if (mime === "image/png") return bytes.length >= 8 && [...bytes.slice(0,8)].join() === "137,80,78,71,13,10,26,10";
   if (mime === "image/jpeg") return bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
   if (mime === "image/webp") return ascii(0,4) === "RIFF" && ascii(8,12) === "WEBP";
+  if (mime === "audio/wav") return ascii(0,4) === "RIFF" && ascii(8,12) === "WAVE";
   return mime === "video/mp4" && ascii(4,8) === "ftyp";
 }
 

@@ -13,13 +13,15 @@ export async function loadVisualLibrary(song: string, signal?: AbortSignal) {
 export type CreateVisual = {
   song: string; source: string; id: string; mode: VisualMode; prompt: string; format: VideoFormat;
   reference?: string; references?: string[];
+  /** Singing shots: the prepared piece of the song (a private WAV). */
+  audio?: string;
 };
 
 /** Starts one paid generation. The id makes it safe to retry: the server never charges twice for the same id. */
 export async function createVisual(input: CreateVisual) {
   const response = await fetch(visualEndpoint, {
     method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-    body: JSON.stringify({ action: "create", ...input, reference: input.reference ?? "", ...(input.references?.length ? { references: input.references } : {}), billingConsent: true, rightsConsent: true }),
+    body: JSON.stringify({ action: "create", ...input, reference: input.reference ?? "", ...(input.references?.length ? { references: input.references } : {}), ...(input.audio ? { audio: input.audio } : {}), billingConsent: true, rightsConsent: true }),
   });
   return (await readReply<{ job: VisualJob }>(response, "This picture could not start.")).job;
 }

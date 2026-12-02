@@ -2998,7 +2998,7 @@ function LyricVideoProContent(props: Props) {
                               exportTemplate={() => void exportOwnTemplate()}
                             />
                           </details>
-                          <MusicVideoPanel key={"mv-"+p.sourceSongId+"-"+p.sourceAudioId} project={project} title={song?.name??""} change={edit} disabled={busy}/>
+                          <MusicVideoPanel key={"mv-"+p.sourceSongId+"-"+p.sourceAudioId} project={project} title={song?.name??""} audioUrl={soundtrackUrl} change={edit} disabled={busy}/>
                           <details className="lvp-more-looks" data-testid="details-more-looks"><summary>More visual tools · AI visuals, ads, beat motion, social clips, typography</summary>
                           <VisualGenerationControls key={p.sourceSongId+"-"+p.sourceAudioId} project={project} apply={applyGeneratedVisual} applyParts={applyGeneratedParts} disabled={busy}/>
                           <AdvertisingVideoControls project={project} change={edit} uploadPhotos={files=>void uploadAdPhotos(files)} upload={file=>void uploadProductVideo(file)} disabled={busy}/>

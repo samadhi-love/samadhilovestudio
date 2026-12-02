@@ -10,11 +10,11 @@ import { visualFailure, visualJson, visualPayload, visualPlan, visualProvider } 
 import { providerMediaRequest } from "../../../server/ai-provider";
 
 export const dynamic = "force-dynamic";
-type StoredJob = VisualJob & { providerId?:string; reference?:string; references?:string[]; touchedAt?:number };
+type StoredJob = VisualJob & { providerId?:string; reference?:string; references?:string[]; audio?:string; touchedAt?:number };
 const prefix = (owner:string,song:string) => `lyric-assets/${encodeURIComponent(owner)}/${song}/`;
 const jobKey = (owner:string,song:string,id:string) => prefix(owner,song)+"visual-jobs/"+id+".json";
 const problem = (error:string,status:number) => Response.json({error},{status,headers:privateHeaders});
-const publicJob = ({providerId: _provider, reference: _reference, references: _references, touchedAt: _touch, ...job}:StoredJob):VisualJob => job;
+const publicJob = ({providerId: _provider, reference: _reference, references: _references, audio: _audio, touchedAt: _touch, ...job}:StoredJob):VisualJob => job;
 const json = (value:unknown) => Response.json(value,{headers:privateHeaders});
 async function listJobs(owner:string,song:string) {
   const objects = await env.BUCKET!.list({prefix:prefix(owner,song)+"visual-jobs/",limit:101});
@@ -62,18 +62,21 @@ async function postVisuals(request:Request) {
   const recordKey=jobKey(access.id,song.id,input.id), record=await bucket.get(recordKey);
   if(input.action==="create") {
     const mode=input.mode as VisualMode;
-    if(!["image","animate","video"].includes(mode)||typeof input.prompt!=="string"||!input.prompt.trim()||input.prompt.length>1500||hasExplicitWords(input.prompt)||!["vertical","wide","square"].includes(String(input.format)))return problem("Describe a positive visual in up to 1,500 characters and choose a video shape.",400);
+    if(!["image","animate","video","sing"].includes(mode)||typeof input.prompt!=="string"||!input.prompt.trim()||input.prompt.length>1500||hasExplicitWords(input.prompt)||!["vertical","wide","square"].includes(String(input.format)))return problem("Describe a positive visual in up to 1,500 characters and choose a video shape.",400);
     if(input.billingConsent!==true||input.rightsConsent!==true)return problem("Confirm provider billing and permission to use your prompt and image before generating.",400);
     if(!visualId(input.source)||input.source!==(song.audioId??song.id)&&!song.audioHistory?.some(a=>a.audioId===input.source))return problem("This recording changed. Reopen its video project before generating.",409);
-    const reference=mode==="animate"&&visualId(input.reference)?input.reference:undefined;
+    const reference=(mode==="animate"||mode==="sing")&&visualId(input.reference)?input.reference:undefined;
     if(mode==="animate"&&!reference)return problem("Choose one of this song’s uploaded or generated images to animate.",400);
+    if(mode==="sing"&&!reference)return problem("Choose a photo of the singer for this singing shot.",400);
+    const audioId=mode==="sing"&&visualId(input.audio)?input.audio:undefined;
+    if(mode==="sing"&&!audioId)return problem("Prepare the part of the song this singing shot sings first.",400);
     // Reference photos of the artist keep the same person in every picture (images only, up to five).
     const rawReferences=input.references===undefined?[]:input.references;
     if(!Array.isArray(rawReferences)||rawReferences.length>5||!rawReferences.every(visualId)||new Set(rawReferences).size!==rawReferences.length)return problem("Use up to five different reference photos from this song.",400);
     const references=mode==="image"&&rawReferences.length?rawReferences as string[]:undefined;
     if(record) {
       const job=JSON.parse(await record.text()) as StoredJob;
-      if(job.mode!==mode||job.prompt!==input.prompt.trim()||job.source!==input.source||job.format!==input.format||job.reference!==reference||JSON.stringify(job.references??[])!==JSON.stringify(references??[]))return problem("This request ID already belongs to another generation. Refresh the library.",409);
+      if(job.mode!==mode||job.prompt!==input.prompt.trim()||job.source!==input.source||job.format!==input.format||job.reference!==reference||JSON.stringify(job.references??[])!==JSON.stringify(references??[])||job.audio!==audioId)return problem("This request ID already belongs to another generation. Refresh the library.",409);
       return json({job:publicJob(job)}); // Never send a billable request twice.
     }
     const existing=await listJobs(access.id,song.id);
@@ -96,6 +99,16 @@ async function postVisuals(request:Request) {
       if(typeof image==="string")return problem(image,400);
       frame={content_base64:image.content_base64,mime_type:image.mime_type};
     }
+    let sung:{content_base64:string;mime_type:string}|undefined;
+    if(audioId){
+      const asset=await bucket.get(prefix(access.id,song.id)+audioId);
+      if(!asset||asset.customMetadata?.kind!=="lipsync"||asset.httpMetadata?.contentType!=="audio/wav"||asset.size>12*1024*1024)return problem("Prepare the part of the song again; that audio is not available.",400);
+      const bytes=new Uint8Array(await asset.arrayBuffer());
+      if(!visualSignature(bytes,"audio/wav"))return problem("That audio is not a readable WAV file. Prepare the part again.",400);
+      let binary="";
+      for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+      sung={content_base64:btoa(binary),mime_type:"audio/wav"};
+    }
     const referenceImages:{content_base64:string;mime_type:string}[]=[];
     let referenceBytes=0;
     for(const id of references??[]){
@@ -105,12 +118,12 @@ async function postVisuals(request:Request) {
       if(referenceBytes>24*1024*1024)return problem("These reference photos are too large together. Use smaller photos (about 4 MB each).",400);
       referenceImages.push({content_base64:image.content_base64,mime_type:image.mime_type});
     }
-    const job:StoredJob={id:input.id,song:song.id,source:input.source,mode,prompt:input.prompt.trim(),format:input.format as VisualJob['format'],createdAt:new Date().toISOString(),status:"submitting",reference,...(references?{references}:{}),touchedAt:Date.now()};
+    const job:StoredJob={id:input.id,song:song.id,source:input.source,mode,prompt:input.prompt.trim(),format:input.format as VisualJob['format'],createdAt:new Date().toISOString(),status:"submitting",reference,...(references?{references}:{}),...(audioId?{audio:audioId}:{}),touchedAt:Date.now()};
     // This immutable receipt must exist before the paid POST. Ambiguous outcomes require recovery, never automatic resubmission.
     const claim=await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagDoesNotMatch:"*"},httpMetadata:{contentType:"application/json"}});
     if(!claim)return problem("This generation was already submitted. Refresh its status.",409);
     try {
-      const response=await visualProvider(key,mode==="image"?"image":"video",undefined,visualPayload(mode,job.prompt,job.format,frame,referenceImages));
+      const response=await visualProvider(key,mode==="image"?"image":"video",undefined,visualPayload(mode,job.prompt,job.format,frame,referenceImages,sung));
       if(!response.ok) {
         const status=response.status;await response.body?.cancel();
         job.status=[400,401,402,403,404,422,429].includes(status)?"failed":"unknown";job.error=visualFailure(status);
