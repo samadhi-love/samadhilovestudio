@@ -125,6 +125,8 @@ import {AdvertisingVideoControls} from "./advertising-video-controls";
 import {VisualGenerationControls} from "./visual-generation-controls";
 import {applyVisualJob,applyPartScenes,type VisualJob} from "./visual-generation-data";
 import {openFootage,footageTime,type FootageDecoder} from "./advertising-footage";
+import {openPartFootage,applyPartClips} from "./song-video";
+import {SongVideoScenes} from "./song-video-scenes";
 import type {OverlayStyle} from "./lyric-overlay-designs";
 import { signatureLayouts } from "./lyric-signature";
 import { renderReadiness, soundtrackIdentity } from "./lyric-readiness";
@@ -255,6 +257,7 @@ function LyricVideoProContent(props: Props) {
   const [resolution, setResolution] = useState<1080 | 720>(1080),
     [fallback, setFallback] = useState(false),
     [cleanExport, setCleanExport] = useState(false),
+    [videoKind, setVideoKind] = useState<"lyric"|"song">("lyric"),
     [batch, setBatch] = useState(false),
     [progress, setProgress] = useState<number | null>(null),
     [outputs, setOutputs] = useState<
@@ -761,7 +764,7 @@ function LyricVideoProContent(props: Props) {
     };
   }, [imageKeys]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
-  useEffect(()=>{const asset=activeFootageAsset;let live=true;const task=new AbortController();footageDecoder.current?.dispose();footageDecoder.current=null;setFootageReady(!asset);if(asset&&project?.pro)void openFootage(assetUrl(project.pro.sourceSongId,asset),task.signal).then(decoder=>{if(live){footageDecoder.current=decoder;setFootageReady(true);setImageRevision(n=>n+1);}else decoder.dispose();}).catch(error=>{if(live){setFootageReady(false);message(error,"Product footage could not load. Remove it or try another MP4.");}});return()=>{live=false;task.abort();footageDecoder.current?.dispose();footageDecoder.current=null;};},[project?.pro?.sourceSongId,activeFootageAsset]);
+  useEffect(()=>{const asset=activeFootageAsset;let live=true;const task=new AbortController();footageDecoder.current?.dispose();footageDecoder.current=null;setFootageReady(!asset);if(asset&&project?.pro)void (activeAdMedia(project.pro).parts?openPartFootage(project,(clip,signal)=>openFootage(assetUrl(project.pro!.sourceSongId,clip),signal),task.signal):openFootage(assetUrl(project.pro.sourceSongId,asset),task.signal)).then(decoder=>{if(live){footageDecoder.current=decoder;setFootageReady(true);setImageRevision(n=>n+1);}else decoder.dispose();}).catch(error=>{if(live){setFootageReady(false);message(error,"Product footage could not load. Remove it or try another MP4.");}});return()=>{live=false;task.abort();footageDecoder.current?.dispose();footageDecoder.current=null;};},[project?.pro?.sourceSongId,activeFootageAsset]);
   useEffect(() => {
     const context = canvas.current?.getContext("2d");
     if (!context || !project) return;
@@ -1563,6 +1566,25 @@ function LyricVideoProContent(props: Props) {
       setStatus("Each song part now has its own picture, changing with the music. Your audio, captions and timing are preserved.");
     } finally {controller.current=null;setOperation("");}
   }
+  // Song Video: put a finished moving scene on each song part. Each clip is opened once to read its true length.
+  async function applyGeneratedClips(jobs:VisualJob[]){
+    const before=current.current;
+    if(!before?.pro||jobs.some(job=>before.pro!.sourceSongId!==job.song||before.pro!.sourceAudioId!==job.source))throw new Error("Reopen the original recording for these scenes.");
+    setOperation("Placing a moving scene on each song part");setError("");
+    const task=new AbortController();controller.current=task;
+    const durations:number[]=[];
+    try {
+      for(const job of jobs){
+        const decoder=await openFootage(assetUrl(job.song,job.asset!),task.signal);
+        durations.push(decoder.duration);decoder.dispose();
+      }
+      task.signal.throwIfAborted();
+      const latest=current.current;
+      if(!latest)throw new Error("Reopen the video project before applying these scenes.");
+      edit(applyPartClips(latest,jobs,durations));
+      setStatus("Your Song Video is ready to preview: each part of the song has its own moving scene, cut on the beat. Your audio, captions and timing are preserved.");
+    } finally {controller.current=null;setOperation("");}
+  }
   async function visual(file: File, kind: "background" | "logo") {
     if (kind === "background") {
       await uploadOwnBackground(file);
@@ -1638,7 +1660,7 @@ function LyricVideoProContent(props: Props) {
     const owner=workspace.current;
     try {
       const exportMedia=activeAdMedia(pro);
-      if(exportMedia.footage)exportFootage=await openFootage(assetUrl(pro.sourceSongId,exportMedia.footage.asset),task.signal);
+      if(exportMedia.footage)exportFootage=exportMedia.parts?await openPartFootage({...next,pro},(clip,signal)=>openFootage(assetUrl(pro.sourceSongId,clip),signal),task.signal):await openFootage(assetUrl(pro.sourceSongId,exportMedia.footage.asset),task.signal);
       await loadCaptionFonts();
       const decoded = await audioBuffer(soundtrackUrl);
       if (Math.abs(decoded.duration - pro.duration) > 0.2)
@@ -2450,6 +2472,9 @@ function LyricVideoProContent(props: Props) {
                         captionState={captionState} blocked={exportChecks.filter(check => check.level === "block").map(check => ({ text: check.text, step: check.step }))}
                         latest={outputs.at(-1)} results={outputs.slice(-lastRun)} addWords={() => { openFineTune(1); setLyricsEditorOpen(true); }} fixWords={() => openCaptionEditor(Math.max(0, project.cues.findLastIndex(c => c.time <= time)))}
                         openFineTune={openFineTune}
+                        videoKind={videoKind==="song"||project.pro?.partClips&&!project.pro.useTemplateBackground&&!project.pro.backgroundVideo?"song":"lyric"}
+                        setVideoKind={kind=>{setVideoKind(kind);if(kind==="lyric"&&project.pro?.partClips&&!project.pro.useTemplateBackground)edit({...project,pro:{...project.pro,useTemplateBackground:true}});}}
+                        songVideo={project.pro?<SongVideoScenes key={project.pro.sourceSongId+"-"+project.pro.sourceAudioId} project={project} songTitle={song.name} applyClips={applyGeneratedClips} disabled={busy} lyricsOn={!cleanExport} setLyricsOn={on=>setCleanExport(!on)}/>:null}
                         choosePlatform={setPlatform}
                         shareFor={result => {
                           const output = outputs.find(item => item.url === result.url);

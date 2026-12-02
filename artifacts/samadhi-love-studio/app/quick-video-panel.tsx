@@ -75,6 +75,8 @@ export function QuickVideoPanel(props: {
   addWords: () => void; fixWords: () => void; openFineTune: (step: number) => void;
   /** Your own photo, video or camera ("Yours" tab). */
   own?: OwnBackground;
+  /** Song Video (Dec 2026): "lyric" keeps today's lyric video; "song" swaps the Vibe step for moving AI scenes. */
+  videoKind?: "lyric" | "song"; setVideoKind?: (kind: "lyric" | "song") => void; songVideo?: React.ReactNode;
   /** Upload & share block for one finished file (save, share, email, open YouTube/TikTok/Instagram, copy post). */
   shareFor?: (result: { url: string; extension: string; format: VideoFormat }) => React.ReactNode;
   /** Point the upload button at the site the video is for. */
@@ -108,6 +110,12 @@ export function QuickVideoPanel(props: {
   }[props.captionState];
   return (
     <section className="qv-panel" aria-label="Make your video in three taps" data-testid="quick-video-panel">
+      {props.setVideoKind && <div className="qv-kind" role="radiogroup" aria-label="Which kind of video?" data-testid="qv-kind">
+        <button type="button" role="radio" aria-checked={props.videoKind !== "song"} className={props.videoKind !== "song" ? "active" : ""} disabled={busy} onClick={() => props.setVideoKind!("lyric")} data-testid="qv-kind-lyric">
+          <strong>✍️ Lyric Video</strong><small>Your words on a beautiful background</small></button>
+        <button type="button" role="radio" aria-checked={props.videoKind === "song"} className={props.videoKind === "song" ? "active" : ""} disabled={busy} onClick={() => props.setVideoKind!("song")} data-testid="qv-kind-song">
+          <strong>🎬 Song Video</strong><small>Moving AI scenes for each part, cut on the beat</small></button>
+      </div>}
       <div className="qv-step qv-purpose" id="qv-purpose" data-testid="qv-purpose">
         <span className="qv-kicker">1 · What is it for?</span>
         <div className="qv-purposes" role="radiogroup" aria-label="What is the video for?">
@@ -131,6 +139,10 @@ export function QuickVideoPanel(props: {
         </div>
       </div>
 
+      {props.videoKind === "song" && props.songVideo ? <div className="qv-step qv-scenes" id="qv-scenes" data-testid="qv-scenes">
+        <span className="qv-kicker">3 · Scenes · one for each part of your song</span>
+        {props.songVideo}
+      </div> :
       <div className="qv-step qv-vibe" id="qv-vibe" data-testid="qv-vibe">
         <span className="qv-kicker">3 · Vibe · background and lyric style</span>
         <div className="qv-vibe-boxes">
@@ -146,7 +158,7 @@ export function QuickVideoPanel(props: {
               choose={id => props.edit(applyLyricStyle(project, id))}/>
           </section>
         </div>
-      </div>
+      </div>}
 
       <div className="qv-step" data-testid="qv-make">
         <span className="qv-kicker">4 · Make it, then upload &amp; share</span>

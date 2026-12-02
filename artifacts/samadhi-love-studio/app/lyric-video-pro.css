@@ -1438,3 +1438,21 @@
 .visual-generation-controls .part-scenes{margin:0 0 16px;padding:14px 16px;border:1px solid rgba(255,221,161,.35);border-radius:14px;background:linear-gradient(160deg,rgba(113,74,145,.28),rgba(16,13,33,.55))}
 .visual-generation-controls .part-scenes h4{margin:0 0 6px;font-size:1rem;color:#ffdda1;letter-spacing:.02em}
 .visual-generation-controls .ad-follow-parts,.advertising-video-controls .ad-follow-parts{display:flex;gap:8px;align-items:center;margin:8px 0}
+
+/* Song Video (Dec 2026): the Lyric Video / Song Video choice and the scene list. */
+.qv-kind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.lyric-video-pro .qv-kind button, .shell .lyric-video-pro .qv-kind button { display: grid; gap: 2px; text-align: left; min-height: 60px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(226,190,120,.35); background: rgba(36,20,74,.6); color: #eef1ff; }
+.qv-kind button.active { border-color: #ffd76a; box-shadow: 0 0 0 1px #ffd76a66, 0 0 18px #ffd76a33; }
+.qv-kind strong { font-size: .95rem; }
+.qv-kind small { color: #c9cdf0; font-size: .78rem; }
+.song-video-scenes .sv-parts { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 10px; }
+.sv-part { padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(226,190,120,.28); background: rgba(22,12,48,.55); display: grid; gap: 6px; }
+.sv-part-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sv-state { font-size: .8rem; color: #a9afd8; }
+.sv-state.is-ready { color: #7fe3b6; }
+.sv-state.is-making { color: #ffd76a; }
+.sv-clip { width: 100%; max-height: 160px; object-fit: cover; border-radius: 10px; background: #0d0820; }
+.sv-text { display: grid; gap: 4px; font-size: .82rem; color: #c9cdf0; }
+.sv-text textarea { font-size: .88rem; }
+.sv-count, .sv-on { font-weight: 600; color: #ffe9a8; }
+@media (max-width: 640px) { .qv-kind { grid-template-columns: 1fr; } }

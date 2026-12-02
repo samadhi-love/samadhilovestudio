@@ -32,6 +32,7 @@ const checks = [
   ["Sing along: AI guide in headphones only, your voice saved, mix opens in LyriVid with captions", ["scripts/test-sing-along.mjs"]],
   ["Vibe matching, stem motion and caption release kits", ["scripts/test-vibe-release.mjs"]],
   ["AI visual generation, durable job recovery and private media", ["scripts/test-visual-generation.mjs"]],
+  ["Song Video: a moving scene per song part, cut on the beat, paid only after consent", ["scripts/test-song-video.mjs"]],
   ["Style DNA, bounded song maps and genuine stem analysis", ["scripts/test-style-dna.mjs"]],
   ["Unified creator, world fusion and social-video presets", ["scripts/test-creator-workspace.mjs"]],
   ["Brand logos, musical advertisements and product footage", ["scripts/test-brand-ad-workspace.mjs"]],

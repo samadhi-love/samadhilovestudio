@@ -12,6 +12,7 @@ import type {
 } from "./lyric-video-data";
 import { lyricLines, videoThemes } from "./lyric-video-data";
 import type { Song } from "./studio-data";
+import { isPartClips } from "./song-video";
 
 export const proLanguages = {
   auto: "Detect language / mixed",
@@ -80,6 +81,8 @@ export type ProSettings = {
   useTemplateBackground?:boolean;
   adPhotoStory?:import("./ad-photo-story").AdPhotoStory;
   backgroundVideo?:import("./advertising-footage").AdFootage;
+  /** Song Video: one moving AI scene per song part (see song-video.ts). */
+  partClips?:import("./song-video").PartClips;
   advertisement?:{brand:string;cta:string};
   analysisAsset?: string;
   soundtrackAsset?: string;
@@ -234,6 +237,7 @@ function validateProSettings(value: unknown): value is ProSettings {
     (p.useTemplateBackground===undefined||typeof p.useTemplateBackground==="boolean") &&
     (p.adPhotoStory===undefined||isAdPhotoStory(p.adPhotoStory)) &&
     (p.backgroundVideo===undefined||isAdFootage(p.backgroundVideo)) &&
+    (p.partClips===undefined||isPartClips(p.partClips)) &&
     (p.advertisement===undefined||!!p.advertisement&&smallString(p.advertisement.brand,70)&&smallString(p.advertisement.cta,100)) &&
     finite(p.analysisOffset, -2, 2) &&
     typeof p.useEnhancedAnalysis === "boolean" &&
