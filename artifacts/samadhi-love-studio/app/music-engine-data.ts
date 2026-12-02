@@ -1,6 +1,8 @@
 export type MusicEngine="ace-step"|"elevenlabs";
 export type MusicEngineStatus={
   owner:boolean;preferred:MusicEngine;engine:MusicEngine;configured:boolean;notice:string;
+  /** A member on Studio credits who can choose the Studio voice (ACE-Step) or the premium voice (ElevenLabs). */
+  member?:boolean;
 };
 export const disconnectedEngine:MusicEngineStatus={owner:false,preferred:"elevenlabs",engine:"elevenlabs",configured:false,notice:""};
 // Only expose controls backed by this exact model's documented input schema.

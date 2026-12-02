@@ -4,7 +4,7 @@ import { privateHeaders, readStudio } from "../api/studio/store";
 import { readBoundedText } from "../api/studio/request-errors";
 import { creditPrice, type CreditQuote, type Operation } from "./data";
 import { creationDuration, isTrackDuration } from "../track-duration";
-import { CreditError, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "./account-ledger";
+import { CreditError, canSpend, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "./account-ledger";
 import {musicEngineStatus} from "../server/music-engine";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export const jobExecution=new WeakMap<Request,{id?:string;owner:string;role:"owner"|"creator";songId:string;providerStarted:boolean}>();
@@ -12,11 +12,12 @@ export const productionIdValid = (id: unknown): id is string => typeof id === "s
 export function managedProviderKey(request: Request) {
   return request.headers.get("X-Samadhi-Production-Funding") === "studio" && managedAvailable() ? env.STUDIO_MANAGED_ELEVENLABS_KEY! : null;
 }
-export async function productionDescription(owner: string, route: string, input: Record<string, unknown>) {
+export async function productionDescription(owner: string, route: string, input: Record<string, unknown>, role: string = "creator") {
   let operation: Operation;
   let seconds = 0;
   if (route.endsWith("/create")) {
-    if (input.action === "song") operation = "music";
+    // A member's song uses the Studio voice (ACE-Step) unless they chose the premium voice in Settings.
+    if (input.action === "song") operation = role !== "owner" && (await musicEngineStatus({ id: owner, role })).engine === "ace-step" ? "song" : "music";
     else if (input.action === "lyric-plan") operation = "lyrics";
     else if (input.action === "preview-voice" || input.action === "save-voice") operation = "voice";
     else throw new CreditError("Choose a production action.", 400);
@@ -43,13 +44,13 @@ export async function productionDescription(owner: string, route: string, input:
 }
 export async function quoteProduction(owner: string, route: string, input: Record<string, unknown>): Promise<CreditQuote> {
   const account = await ensureCreditAccount(owner);
-  const description = await productionDescription(owner, route, input);
   const access=await privateWorkspace();
+  const description = await productionDescription(owner, route, input, access?.id===owner?access.role:"creator");
   if(access?.id===owner&&access.role==="owner"&&description.operation==="music"&&(await musicEngineStatus(access)).engine==="ace-step")
     return {...description,funding:"own",credits:0,available:account.balance,enabled:true,message:"Uses the owner's fal.ai account. No Studio credits are deducted."};
   const funding = description.operation === "voice" ? "own" : account.funding;
   const credits = funding === "studio" ? creditPrice(description.operation, description.seconds) : 0;
-  const enabled = funding === "own" || managedAvailable() && ["beta", "active"].includes(account.status) && account.period_end > Date.now() && account.balance >= credits;
+  const enabled = funding === "own" || managedAvailable() && canSpend(account) && account.balance >= credits;
   return { ...description, funding, credits, available: account.balance, enabled,
     message: funding === "own" ? "Your personal provider account pays its processing charges. No SAMADHI credits are deducted." :
       enabled ? `${credits} SAMADHI credits will be reserved. Unsuccessful jobs are refunded.` : "Studio-funded production is not available or your credit allowance is insufficient." };
@@ -89,7 +90,7 @@ export function withProductionUsage(handler: (request: Request) => Promise<Respo
       // The route still verifies engine access; callers cannot supply this choice.
       if(workspace.role==="owner"&&input.action==="song"&&(await musicEngineStatus(workspace)).engine==="ace-step")
         return handler(await processingRequest(request,headers));
-      const description = await productionDescription(owner, new URL(request.url).pathname, input);
+      const description = await productionDescription(owner, new URL(request.url).pathname, input, workspace.role);
       const requestId = request.headers.get("X-Production-Id") ?? crypto.randomUUID();
       if (!productionIdValid(requestId)) throw new CreditError("Invalid production reference.", 400);
       const rawAccepted = request.headers.get("X-Studio-Credits-Accepted");

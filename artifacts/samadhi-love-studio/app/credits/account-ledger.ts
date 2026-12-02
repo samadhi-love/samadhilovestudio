@@ -7,10 +7,23 @@ export function creditQuery(sql: string, ...params: (string | number | null)[]) 
   return env.DB.prepare(sql).bind(...params);
 }
 export function managedAvailable() { return env.STUDIO_CREDITS_ENABLED === "1" && env.STUDIO_MANAGED_PRODUCTION_APPROVED === "1" && !!env.STUDIO_MANAGED_ELEVENLABS_KEY; }
+/** Free plan (2 Dec 2026): when Studio-funded production is on, a new account starts with a one-time trial of
+ *  plans.free.credits on the Studio's connections. The trial does not expire; a paid plan replaces it. */
+const trialYears = 10 * 365 * 86400000;
 export async function ensureCreditAccount(owner: string) {
-  await creditQuery("insert into credit_accounts (owner) values (?) on conflict do nothing", owner).run();
+  if (managedAvailable()) {
+    const now = Date.now(), grant = plans.free.credits;
+    await env.DB!.batch([
+      creditQuery("insert into credit_accounts (owner,plan,funding,status,balance,period_start,period_end,last_change) values (?,'free','studio','free',?,?,?,?) on conflict do nothing",
+        owner, grant, now, now + trialYears, "welcome:" + owner),
+      creditQuery(`insert into credit_ledger (id,owner,amount,kind,note,created_at) select ?,owner,?,'welcome','Free plan: one-time trial credits',?
+        from credit_accounts where owner=? and last_change=? on conflict do nothing`, "welcome:" + owner, grant, now, owner, "welcome:" + owner),
+    ]);
+  } else await creditQuery("insert into credit_accounts (owner) values (?) on conflict do nothing", owner).run();
   return (await creditQuery("select * from credit_accounts where owner = ?", owner).first<CreditAccount>())!;
 }
+/** Paid, beta and free-trial accounts can spend Studio credits while their period lasts. */
+export const canSpend = (account: Pick<CreditAccount, "status" | "period_end">) => ["free", "beta", "active"].includes(account.status) && account.period_end > Date.now();
 const dayStart = () => Math.floor(Date.now() / 86400000) * 86400000;
 export async function creditsData(owner: string, isOwner = false): Promise<CreditsData> {
   const account = await ensureCreditAccount(owner);
@@ -31,7 +44,7 @@ export async function creditsData(owner: string, isOwner = false): Promise<Credi
 }
 export async function setFunding(owner: string, funding: Funding) {
   const account = await ensureCreditAccount(owner);
-  if (funding === "studio" && (!managedAvailable() || !["beta", "active"].includes(account.status) || account.period_end <= Date.now()))
+  if (funding === "studio" && (!managedAvailable() || !canSpend(account)))
     throw new CreditError("Studio-funded production is not active for this account. Your personal connection remains available.", 403);
   await creditQuery("update credit_accounts set funding = ?,last_change=? where owner = ?", funding, crypto.randomUUID(), owner).run();
 }
@@ -60,7 +73,7 @@ export async function reserveJob(owner: string, operation: Operation, seconds: n
   if (funding === "studio") {
     if (await creditQuery("select owner from billing_accounts where owner=? and blocked=1", owner).first()) throw new CreditError("This billing account requires owner review before funded production.", 403);
     if (!managedAvailable()) throw new CreditError("Studio-funded generation is awaiting provider approval and configuration.", 503);
-    if (!["beta", "active"].includes(account.status) || account.period_end <= Date.now()) throw new CreditError("Your production allowance has ended. Your saved music remains available.", 402);
+    if (!canSpend(account)) throw new CreditError("Your production allowance has ended. Your saved music remains available.", 402);
     if (accepted !== charge) throw new CreditError(`Confirm the ${charge}-credit estimate before starting. Open Credits & Usage to review your allowance.`, 402);
     if (account.balance < charge) throw new CreditError(`This job needs ${charge} credits; ${account.balance} are available.`, 402);
   }

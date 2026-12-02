@@ -151,12 +151,14 @@ async function createMusic(request: Request) {
     } catch (error) { return problem((error as Error).message, 400); }
   }
   const selectedEngine=input?.action==="song"||input?.action==="lyric-plan"?await musicEngineStatus(access):null;
-  let useFal=selectedEngine?.engine==="ace-step";
+  // A member's Studio voice (ACE-Step on the Studio's fal account) only runs inside a Studio credit reservation.
+  const studioFunded=request.headers.get("X-Samadhi-Production-Funding")==="studio";
+  let useFal=selectedEngine?.engine==="ace-step"&&(access.role==="owner"||selectedEngine.member===true&&studioFunded);
   if(input?.action==="song"&&input.spark!==undefined&&!useFal)return problem("Spark is available with ACE-Step. Your words have not been sent.",400);
   let engineNotice=selectedEngine?.notice??"";
   if(input?.versions!==undefined&&input.versions!==1&&input.versions!==2)return problem("Choose one or two takes.",400);
   // A creator cannot opt into the owner's fal key through request fields.
-  if(access.role!=="owner"&&(input?.engine==="ace-step"||input?.versions===2))return problem("ACE-Step is currently owner-only.",403);
+  if(access.role!=="owner"&&(input?.engine==="ace-step"||input?.versions===2)&&!useFal)return problem("The Studio voice needs Studio credits.",403);
   let key: string | null;
   try { key = managedProviderKey(request) ?? await resolveElevenLabsKey(id); }
   catch {

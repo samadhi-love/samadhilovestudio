@@ -112,6 +112,9 @@ checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer
   const wallet=()=>sql.prepare("select balance from credit_accounts where owner='owner'").get()?.balance;
   reset();state.key=null;
   let lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
+  checked(lib.configured===true&&lib.credits.funding==="studio"&&lib.credits.balance===10,"a new account starts on the free trial: 10 Studio credits, so music video pictures are offered");
+  sql.prepare("update credit_accounts set funding='own',balance=0 where owner='owner'").run();
+  lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
   checked(lib.configured===false&&lib.credits.funding==="own","without Studio credits and without a key, nothing is offered");
   sql.prepare("update credit_accounts set plan='creator',funding='studio',status='active',balance=30,period_end=? where owner='owner'").run(Date.now()+86400000);
   lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();

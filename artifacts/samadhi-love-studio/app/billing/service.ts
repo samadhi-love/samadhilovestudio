@@ -1,6 +1,6 @@
 import { serverStorage as env } from "../server/storage";
 import { creditQuery, CreditError, ensureCreditAccount } from "../credits/account-ledger";
-import { plans, type Plan } from "../credits/data";
+import { plans, planCents, type Plan } from "../credits/data";
 import { billingReady, membershipNoticeVersion, paidPlan, paymentMode, planFromPrice, priceId, stripeVersion } from "./config";
 export type BillingAccount = { owner: string; customer: string | null; subscription: string | null; status: string; selected_plan: Plan; cancel_at_end: number; period_end: number; blocked: number;
   checkout: string | null; checkout_lock: string | null; lock_at: number; notice_version: string | null; notice_at: number };
@@ -64,7 +64,7 @@ export async function startCheckout(owner: string, plan: Plan, origin: string, e
       }
     }
     const price = await stripe<{ id: string; active: boolean; currency: string; unit_amount: number; recurring?: { interval: string; interval_count: number } }>("prices/" + priceId(plan));
-    if (!price.active || price.currency !== "usd" || price.unit_amount !== plans[plan].price * 100 || price.recurring?.interval !== "month" || price.recurring.interval_count !== 1)
+    if (!price.active || price.currency !== "usd" || price.unit_amount !== planCents(plan) || price.recurring?.interval !== "month" || price.recurring.interval_count !== 1)
       throw new CreditError("This plan’s payment price does not match its advertised monthly USD price. Checkout is paused until the owner fixes the configuration.", 503);
     const session = await stripe<{ id: string; url: string }>("checkout/sessions", { mode: "subscription", customer, client_reference_id: owner,
       "consent_collection[terms_of_service]": "required", "line_items[0][price]": price.id, "line_items[0][quantity]": "1", "subscription_data[metadata][owner]": owner, "subscription_data[metadata][plan]": plan, "metadata[plan]": plan,
