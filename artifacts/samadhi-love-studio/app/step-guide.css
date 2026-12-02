@@ -1,0 +1,34 @@
+/* Six-step guide above Create and the "Yay!" when a song is ready (Dec 2026). Purple and gold, calm. */
+.step-guide{margin:0 0 14px}
+.step-guide ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.sg-step{position:relative}
+.sg-step>button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:4px 14px 4px 5px;border-radius:999px;
+  border:1px solid rgba(226,190,120,.35);background:rgba(36,20,74,.6);color:var(--cosmic-secondary,#c9cdf0);font:600 .86rem var(--cosmic-font-body,system-ui);cursor:pointer}
+.sg-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(167,123,255,.25);color:#fff;font-weight:700}
+.sg-now>button{border-color:#ffd76a;color:#fff;box-shadow:0 0 0 1px #ffd76a66,0 0 18px #ffd76a44}
+.sg-now .sg-num{background:linear-gradient(135deg,#ffd76a,#e7a83c);color:#2a1650}
+.sg-done .sg-num{background:#3fbf8f;color:#fff}
+.sg-done>button{color:var(--cosmic-text,#eef1ff)}
+.sg-step>button:hover{border-color:#ffd76a}
+.sg-step>button:focus-visible{outline:2px solid #7fe9ff;outline-offset:2px}
+.sg-bubble{position:absolute;z-index:40;top:calc(100% + 10px);left:0;width:min(280px,80vw);padding:12px 14px;border-radius:14px;
+  background:#2a1756;border:1px solid #ffd76a88;box-shadow:0 12px 32px rgba(0,0,0,.45);color:#eef1ff;font:400 .9rem/1.45 var(--cosmic-font-body,system-ui);
+  display:grid;gap:4px;animation:sg-in .16s ease-out}
+.sg-bubble::before{content:"";position:absolute;top:-7px;left:22px;width:12px;height:12px;background:#2a1756;border-left:1px solid #ffd76a88;border-top:1px solid #ffd76a88;transform:rotate(45deg)}
+.sg-bubble strong{color:#ffd76a;font-size:.84rem;letter-spacing:.02em}
+.sg-step:nth-last-child(-n+2) .sg-bubble{left:auto;right:0}
+.sg-step:nth-last-child(-n+2) .sg-bubble::before{left:auto;right:22px}
+@keyframes sg-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.sg-title{font-size:.8rem}.sg-step>button{padding-right:10px}}
+
+.song-yay{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:6px;pointer-events:auto;
+  background:radial-gradient(circle at 50% 45%,rgba(42,23,86,.82),rgba(21,12,50,.55) 60%,transparent);text-align:center;animation:yay-fade 4.2s ease forwards}
+.yay-burst{position:relative;width:0;height:0}
+.yay-burst span{position:absolute;left:-8px;top:-10px;color:var(--c);font-size:20px;text-shadow:0 0 10px var(--c);opacity:0;animation:yay-star 1.6s ease-out var(--d) forwards}
+.yay-word{margin:0;font:800 clamp(3rem,10vw,6rem)/1 var(--cosmic-font-display,system-ui);background:linear-gradient(100deg,#ffd76a,#ff9ecb,#c9a7ff,#7fe9ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:yay-pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.yay-line{margin:0;color:#eef1ff;font:500 1.05rem var(--cosmic-font-body,system-ui)}
+@keyframes yay-star{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1) rotate(160deg)}}
+@keyframes yay-pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes yay-fade{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.yay-burst{display:none}.yay-word,.song-yay,.sg-bubble{animation:none}}

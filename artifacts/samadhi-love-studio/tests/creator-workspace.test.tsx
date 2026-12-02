@@ -250,7 +250,8 @@ test("world starters and simple vocal/lyric controls reach the real generation c
    await act(async()=>document.querySelector('form')!.dispatchEvent(new h.dom.window.Event('submit',{bubbles:true,cancelable:true})));
    assert.match(payload.prompt,/Lebanese Dabke, Melodic House/);assert.match(payload.prompt,/Oud, Darbuka, Piano/);
    assert.match(payload.voice,/Duet/);assert.equal(payload.language,"mixed");assert.equal(payload.dialect,"ar-LB");assert.equal(payload.lyrics,words);
-   await act(async()=>h.button('Make social short').click());assert.equal(videoSong,'created');assert(short);
+   await act(async()=>h.button('🎬 Make a video').click());assert.equal(videoSong,'created');assert(!short,"one Make a video button; the short/tall shape is chosen on the video page");
+   assert.equal([...document.querySelectorAll('button')].filter(b=>/Make social short|Auto lyric video/.test(b.textContent||'')).length,0);
    await act(async()=>h.button('Publish & share').click());assert.equal(publish,'created');
  }finally{await h.close();}
 });
