@@ -43,3 +43,9 @@ button.qc-kids-way{cursor:pointer}
 button.qc-kids-way:hover{border-color:#ffd166}
 .qc-kids-way strong{font-size:1rem}
 .qc-kids-way small{font-size:.82rem;color:#e7ecf5;line-height:1.35}
+/* Music video choices in Create (Dec 2026) */
+.qc-music-video{flex:1 1 100%;display:grid;gap:8px;margin:8px 0 2px;padding:12px;border:1px solid #f3d29d44;border-radius:14px;background:#f3d29d0d}
+.qc-music-video .qc-mv-row{display:flex;flex-wrap:wrap;gap:6px}
+.qc-music-video .field{display:grid;gap:6px;margin:0}
+.qc-music-video select,.qc-music-video textarea{width:100%}
+.qc-music-video .qc-video-plan-note{margin:0}

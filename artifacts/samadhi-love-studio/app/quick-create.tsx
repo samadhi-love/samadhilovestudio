@@ -10,6 +10,7 @@ import {brand} from "./brand";
 import { MusicLanguageControl } from "./music-language-control";
 import { defaultLanguageChoice, resolveLanguage, isLanguageChoice, type LanguageChoice } from "./music-language";
 import {playLooks,defaultPlayChoices,validPlayChoices,type PlayChoices,type PlayVisualRequest} from "./creative-play";
+import { realisticLooks } from "./music-video-plan";
 import {AudioFormatDownload} from "./audio-format-download";
 import {StyleDNAControls} from "./style-dna-controls";
 import {defaultSongMap,validSongMap,mapSeconds,mapArrangement,readStyleDNA,type SongMap} from "./style-dna";
@@ -110,10 +111,13 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
   function changePlay(next:PlayChoices){setPreviousChoices(playChoices);setPlayChoices(next);}
   // One background picker everywhere a video is made; the last choice is remembered.
   const [videoLook]=useState<BackgroundKey>(()=>{try{const saved=localStorage.getItem("samadhi:last-video-look:v1");if(saved&&/^(theme|look):[\w-]{1,60}$/.test(saved))return saved as BackgroundKey;}catch{}return `look:${playLooks[defaultPlayChoices.look].preset}`;});
+  // Music video choices: the kind of video, its look, its story and your own pictures. Nothing is generated until you approve it on the video page.
+  const [mvKind,setMvKind]=useState<"lyric"|"music">("lyric"),[mvLook,setMvLook]=useState(""),[mvDescribe,setMvDescribe]=useState(""),[mvStory,setMvStory]=useState(""),[mvImages,setMvImages]=useState<File[]>([]);
+  const musicVideoChoice=()=>mvKind==="music"||mvLook||mvStory.trim()||mvImages.length?{musicVideo:{kind:mvKind,lookId:mvLook,describe:mvLook==="custom"?mvDescribe.trim():"",story:mvStory.trim(),images:mvImages}}:{};
   async function sendToVideo(song:Song,purpose?:VideoPurposeId){
     if(!makeVideo)return;
     setPromptBusy(true);setError("");
-    try{await makeVideo(song,true,{look:kidsCorner?"theme:balloons":videoLook,...(purpose?{purpose}:{}),...(photo?{photo:new File([photo],photoName||"my-photo.png",{type:photo.type})}:{})});}
+    try{await makeVideo(song,true,{look:kidsCorner?"theme:balloons":videoLook,...(purpose?{purpose}:{}),...(photo?{photo:new File([photo],photoName||"my-photo.png",{type:photo.type})}:{}),...(kidsCorner?{}:musicVideoChoice())});}
     catch(e){setError((e as Error).message||"The video could not open. Your song and photo are still here.");}
     finally{setPromptBusy(false);}
   }
@@ -666,6 +670,22 @@ export function QuickCreate({ advanced=true, expand, simplify, kidsSing, singWit
           {videoPurposes.map(p=><button type="button" role="radio" key={p.id} aria-checked={autoVideo&&videoPurpose===p.id} className={autoVideo&&videoPurpose===p.id?"active":""}
             disabled={busy} title={p.shape} data-testid={`button-video-plan-${p.id}`} onClick={()=>{setVideoPurpose(p.id);setAutoVideo(true);}}>{p.icon} {p.name}</button>)}
           <button type="button" role="radio" aria-checked={!autoVideo} className={!autoVideo?"active":""} disabled={busy} data-testid="button-video-plan-none" onClick={()=>setAutoVideo(false)}>Song only</button>
+          {autoVideo&&!kidsCorner&&<div className="qc-music-video" data-testid="qc-music-video">
+            <div className="qc-mv-row" role="radiogroup" aria-label="What kind of video">
+              <button type="button" role="radio" aria-checked={mvKind==="lyric"} className={mvKind==="lyric"?"active":""} disabled={busy} data-testid="button-mv-lyric" onClick={()=>setMvKind("lyric")}>📝 Lyric video</button>
+              <button type="button" role="radio" aria-checked={mvKind==="music"} className={mvKind==="music"?"active":""} disabled={busy} data-testid="button-mv-music" onClick={()=>setMvKind("music")}>🎥 Music video</button>
+            </div>
+            <label className="field qc-field">Look<select data-testid="select-mv-look" value={mvLook} disabled={busy} onChange={e=>setMvLook(e.target.value)}>
+              <option value="">Studio look (choose later)</option>
+              <optgroup label="Realistic looks">{realisticLooks.map(look=><option key={look.id} value={look.id}>{look.name} · {look.vibe}</option>)}</optgroup>
+              <option value="custom">Describe my own look…</option>
+            </select></label>
+            {mvLook==="custom"&&<label className="field qc-field">Describe the look<textarea data-testid="input-mv-describe" rows={2} maxLength={400} value={mvDescribe} disabled={busy} placeholder="A golden wheat field at sunset, warm film look, handwritten words" onChange={e=>setMvDescribe(e.target.value)}/></label>}
+            <label className="field qc-field">What happens in the video <span className="muted">· optional</span><textarea data-testid="input-mv-story" rows={2} maxLength={800} value={mvStory} disabled={busy} placeholder="A man walks home through the old village at dusk, his family waiting at the door" onChange={e=>setMvStory(e.target.value)}/></label>
+            <label className="field qc-field">Or use my own pictures <span className="muted">· up to 8, in order</span><input type="file" data-testid="input-mv-images" accept="image/png,image/jpeg,image/webp" multiple disabled={busy} onChange={e=>{const files=[...(e.target.files??[])].filter(f=>["image/png","image/jpeg","image/webp"].includes(f.type)&&f.size>0&&f.size<=15*1024*1024);setMvImages(old=>[...old,...files].slice(0,8));e.target.value="";}}/></label>
+            {!!mvImages.length&&<p className="muted" data-testid="text-mv-images">{mvImages.length} picture{mvImages.length===1?"":"s"} chosen · <button type="button" className="text-button" disabled={busy} onClick={()=>setMvImages([])}>Clear</button></p>}
+            <p className="muted qc-video-plan-note">When the song is ready, the video page opens with these choices. You see the cost and approve it there before any pictures or clips are made.</p>
+          </div>}
           {autoVideo&&<p className="muted qc-video-plan-note">When the song is ready, the video page opens in this shape. Pick its background and lyric style there.</p>}
         </div>}
         <div className="actions quick-submit">

@@ -65,6 +65,10 @@ export const creatorVideoLooks:CreatorLook[]=[
 ];
 export function applyCreatorVideoLook(project:LyricProject,id:string):LyricProject {
   const look=creatorVideoLooks.find(l=>l.id===id);if(!look)throw new Error("Choose an available video look.");
+  return applyLookStyle(project,look);
+}
+/** Apply a look's lettering and fallback background. Used by the built-in looks and the realistic and described looks. */
+export function applyLookStyle(project:LyricProject,look:{name:string;theme:VideoTheme;caption:CaptionTemplateId}):LyricProject {
   const caption=getCaptionTemplate(look.caption)!;
   return applyVisualTemplate(project,{schema:"samadhi-lyric-visual/v1",name:look.name,visual:{theme:look.theme,motion:"drift",format:project.format,font:caption.font,color:caption.color,captionTemplate:look.caption,intensity:"gentle",bpm:project.bpm??100},captionMode:"karaoke",layout:{...(project.pro?.formatLooks?.[project.format]??project.pro?.look??defaultProLook),safe:true}});
 }
