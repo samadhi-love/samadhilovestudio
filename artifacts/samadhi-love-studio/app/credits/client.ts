@@ -15,7 +15,7 @@ export async function productionFetch(url: string, init: RequestInit) {
   }
   if (!quoted.ok) throw new Error(quote.error ?? "The production estimate could not load. No processing started.");
   if (quote.funding !== "studio" && quote.funding !== "own") throw new Error("The production estimate was incomplete. No processing started.");
-  if (quote.funding === "studio" && (!quote.enabled || !window.confirm(`Start this for ${quote.credits} credits?\n\nAvailable: ${quote.available} credits. Unsuccessful jobs are refunded.\nThis creates a new paid-processing attempt, including when requesting another variation.`))) {
+  if (quote.funding === "studio" && (!quote.enabled || !window.confirm(`Start this production for ${quote.credits} SAMADHI credits?\n\nAvailable: ${quote.available} credits. Unsuccessful jobs are refunded.\nThis creates a new paid-processing attempt, including when requesting another variation.`))) {
     throw new Error(quote.enabled ? "Production canceled. No credits were reserved." : quote.message);
   }
   const headers = new Headers(init.headers);

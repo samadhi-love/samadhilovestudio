@@ -1,8 +1,7 @@
 import { serverStorage as env } from "../../server/storage";
 import { privateWorkspace } from "../../studio-access";
 import { getChatGPTUser } from "../../chatgpt-auth";
-import { billingAccount, billingPortal, startCheckout, startTopUpCheckout, applyPaidInvoice, stripe } from "../../billing/service";
-import { isTopUp } from "../../credits/data";
+import { billingAccount, billingPortal, startCheckout, applyPaidInvoice, stripe } from "../../billing/service";
 import { paidPlan, paymentMode, billingReady } from "../../billing/config";
 import { CreditError, creditQuery } from "../../credits/account-ledger";
 import { privateHeaders } from "../studio/store";
@@ -30,11 +29,6 @@ async function change(request: Request) {
     if (billingReady() && paymentMode() === "test" && access.role !== "owner") throw new CreditError("Sandbox billing is available only to the Studio owner.", 403);
     if (!paidPlan(input.plan) || input.confirmed !== true) throw new CreditError("Choose a paid plan and confirm recurring monthly billing.", 400);
     return Response.json({ url: await startCheckout(access.id, input.plan, origin, (await getChatGPTUser())?.email) }, { headers: privateHeaders });
-  }
-  if (input?.action === "topup") {
-    if (paymentMode() === "test" && access.role !== "owner") throw new CreditError("Sandbox billing is available only to the Studio owner.", 403);
-    if (!isTopUp(input.pack) || input.confirmed !== true) throw new CreditError("Choose a top-up and confirm the one-time payment.", 400);
-    return Response.json({ url: await startTopUpCheckout(access.id, input.pack, origin, (await getChatGPTUser())?.email) }, { headers: privateHeaders });
   }
   if (input?.action === "portal") return Response.json({ url: await billingPortal(access.id, origin) }, { headers: privateHeaders });
   if (input?.action === "refresh") {
