@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { pageVolumeWorks } from "./page-volume";
+import { useSavedVolume } from "./saved-volume";
 
 function time(seconds: number) {
   const whole = Math.floor(seconds);
@@ -18,11 +19,12 @@ export function AudioPlayer({ src, label, onPosition }: { src: string; label: st
   const [buffering, setBuffering] = useState(false);
   const [duration, setDuration] = useState(0);
   const [position, setPosition] = useState(0);
-  const [volume, setVolume] = useState(1);
+  const [volume, setVolume] = useSavedVolume("versual-player-volume", 1);
   // iPhone/iPad Safari ignores page volume (only the device buttons work), so
   // the slider would move without changing the sound. Show it only where it works.
   const [volumeWorks, setVolumeWorks] = useState(true);
   useEffect(() => { setVolumeWorks(pageVolumeWorks()); }, []);
+  useEffect(() => { if (player.current) player.current.volume = volume; }, [volume, src]);
   useEffect(() => {
     const audio = player.current;
     attempt.current++;

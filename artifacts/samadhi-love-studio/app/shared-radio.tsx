@@ -4,6 +4,7 @@ import type{RadioView,RadioSubmission}from"./live-radio/data";
 import{RadioAtmosphere,RadioSceneControls,useRadioScene}from"./radio-scenes";
 import{songAudioUrl}from"./studio-data";
 import{readReply,withTimeLimit}from"./read-reply";
+import{useSavedVolume}from"./saved-volume";
 const spiral=Array.from({length:42},(_,i)=>{const arm=i%2,t=Math.floor(i/2)*.32,r=6+t*12,a=t+arm*Math.PI;return{x:Math.round((60+Math.cos(a)*r)*100)/100,y:Math.round((60+Math.sin(a)*r*.62)*100)/100,s:Math.round((2.4-t*.25)*100)/100};});
 /** Only this line ticks every second, so the rest of the station does not redraw each second. */
 function LiveElapsed({start,duration,offset}:{start:number;duration:number;offset:{current:number}}){
@@ -18,7 +19,8 @@ function OnAirCard({live,title,artist,listening,disabled,toggle}:{live:boolean;t
  <button type="button" className="onair-play" disabled={disabled} onClick={toggle} aria-label={listening?"Pause listening":"Listen live"}>{listening?"Pause":"Listen live"}</button></article>;}
 const stamp=(seconds:number)=>`${Math.floor(Math.max(0,seconds)/60)}:${String(Math.floor(Math.max(0,seconds))%60).padStart(2,"0")}`;
 export function SharedRadio({active=true}:{active?:boolean}){
- const[data,setData]=useState<RadioView|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[listening,setListening]=useState(false),[volume,setVolume]=useState(.8),[songId,setSongId]=useState(""),[artist,setArtist]=useState(""),[permissionNotes,setPermissionNotes]=useState(""),[grant,setGrant]=useState(false),[launch,setLaunch]=useState(false);
+ const[data,setData]=useState<RadioView|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[listening,setListening]=useState(false),[songId,setSongId]=useState(""),[artist,setArtist]=useState(""),[permissionNotes,setPermissionNotes]=useState(""),[grant,setGrant]=useState(false),[launch,setLaunch]=useState(false);
+ const[volume,setVolume]=useSavedVolume("versual-radio-volume",.8);
  const player=useRef<HTMLAudioElement>(null),offset=useRef(0),intent=useRef(false),mounted=useRef(true),dataRef=useRef(data);dataRef.current=data;const scenes=useRadioScene("shared");
  async function refresh(signal?:AbortSignal){const began=Date.now();const response=await fetch("/api/radio",{signal:withTimeLimit(10_000,signal)});const result=await readReply<RadioView>(response,"The station could not load.");if(!mounted.current||((dataRef.current?.revision??-1)>result.revision))return;offset.current=result.serverNow-(began+Date.now())/2;setData(result);setError("");}
  useEffect(()=>{mounted.current=true;if(!active)return;const controller=new AbortController();let running=false;const poll=async()=>{if(running)return;running=true;try{await refresh(controller.signal);}catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:"Station unavailable.");}finally{running=false;}};void poll();const timer=setInterval(()=>{if(document.visibilityState==="visible")void poll();},5000);return()=>{controller.abort();clearInterval(timer);};},[active]);

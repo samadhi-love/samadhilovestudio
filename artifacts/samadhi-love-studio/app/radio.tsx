@@ -1,5 +1,6 @@
 "use client";
 import { nextTrackAfterFailure } from "./radio-skip";
+import { useSavedVolume } from "./saved-volume";
 
 import { SharedRadio } from "./shared-radio";
 import { RadioAtmosphere, RadioSceneControls, useRadioScene } from "./radio-scenes";
@@ -60,7 +61,7 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
   const failedTracks = useRef(new Set<string>());
   const [current, setCurrent] = useState("");
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.8);
+  const [volume, setVolume] = useSavedVolume("versual-radio-volume", 0.8);
   const [error, setError] = useState("");
   const [addId, setAddId] = useState("");
   const [channel, setChannel] = useState("main");
