@@ -3,6 +3,7 @@
 import {brand} from "./brand";
 import { useEffect, useRef, useState } from "react";
 import { PartySpotlight } from "./party/spotlight";
+import { nextTrackAfterFailure } from "./radio-skip";
 import { Headphones, Radio } from "lucide-react";
 
 export type ListenerTrack = { id: string; name: string };
@@ -13,6 +14,7 @@ export function SubscriberRoom({ signOut, ownerPreview }: { signOut: string; own
   const [current, setCurrent] = useState("");
   const [error, setError] = useState("");
   const player = useRef<HTMLAudioElement>(null);
+  const failedTracks = useRef(new Set<string>());
 
   useEffect(() => {
     fetch(listenerApi).then(async response => {
@@ -28,8 +30,23 @@ export function SubscriberRoom({ signOut, ownerPreview }: { signOut: string; own
     setError("");
     player.current.src = listenerApi + "?song=" + encodeURIComponent(id);
     void player.current.play().catch((error: DOMException) => {
-      if (error.name !== "AbortError") setError("This track could not play. Choose another track or refresh.");
+      // A file that cannot load is handled by onError, which skips ahead.
+      if (error.name !== "AbortError" && error.name !== "NotSupportedError") setError("This track could not play. Choose another track or refresh.");
     });
+  }
+
+  function skipBrokenTrack() {
+    if (!current || !tracks?.length) return;
+    failedTracks.current.add(current);
+    const next = nextTrackAfterFailure(tracks.map(track => track.id), current, failedTracks.current);
+    if (!next) {
+      failedTracks.current.clear();
+      setError("None of the tracks could load right now. Check your connection and refresh.");
+      return;
+    }
+    const title = tracks.find(track => track.id === current)?.name ?? "This track";
+    play(next);
+    setError(`“${title}” could not load, so the station skipped to the next track.`);
   }
 
   return <main className="listener-shell">
@@ -48,7 +65,7 @@ export function SubscriberRoom({ signOut, ownerPreview }: { signOut: string; own
         <strong>{tracks?.find(track => track.id === current)?.name ?? "The Listening Room"}</strong>
         <small>{tracks === null ? "Opening the station…" : tracks.length ? "Choose a track to tune in." : "The artist is preparing the first rotation."}</small>
       </div></div>
-      <audio ref={player} hidden={!current} controls onEnded={() => {
+      <audio ref={player} hidden={!current} controls onError={skipBrokenTrack} onPlaying={() => failedTracks.current.clear()} onEnded={() => {
         if (tracks?.length) play(tracks[(tracks.findIndex(track => track.id === current) + 1) % tracks.length].id);
       }}/>
       {error && <p className="radio-error" role="alert">{error}</p>}

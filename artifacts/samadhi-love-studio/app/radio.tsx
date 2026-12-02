@@ -1,4 +1,5 @@
 "use client";
+import { nextTrackAfterFailure } from "./radio-skip";
 
 import { SharedRadio } from "./shared-radio";
 import { RadioAtmosphere, RadioSceneControls, useRadioScene } from "./radio-scenes";
@@ -24,6 +25,7 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
 }) {
   const scenes=useRadioScene("private");
   const player = useRef<HTMLAudioElement>(null);
+  const failedTracks = useRef(new Set<string>());
   const [current, setCurrent] = useState("");
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -93,8 +95,23 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
       setPosition(0); setDuration(0); setCurrent(id);
     }
     void media.play().catch((error: DOMException) => {
-      if (error.name !== "AbortError") setError("This track could not play. Try another track in the queue.");
+      // A file that cannot load is handled by onError, which skips ahead.
+      if (error.name !== "AbortError" && error.name !== "NotSupportedError") setError("This track could not play. Try another track in the queue.");
     });
+  }
+
+  function skipBrokenTrack() {
+    if (!current) return;
+    failedTracks.current.add(current);
+    const next = nextTrackAfterFailure(queue, current, failedTracks.current);
+    if (!next) {
+      failedTracks.current.clear();
+      setError("None of the tracks in this playlist could load. Check your connection and try again.");
+      return;
+    }
+    const title = byId.get(current)?.name ?? "This track";
+    play(next);
+    setError(`“${title}” could not load, so the radio skipped to the next track.`);
   }
 
   function step(direction: number) {
@@ -114,6 +131,7 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
     player.current?.pause();
     player.current?.removeAttribute("src");
     player.current?.load();
+    failedTracks.current.clear();
     setCurrent(""); setPosition(0); setDuration(0); setError("");
     setChannel(id); setAddId(""); setEditing(null);
   }
@@ -131,10 +149,10 @@ export function StudioRadio({ active, songs, station, saving, save, pauseForReco
       {playlistError && <p className="notice" role="alert">{playlistError}</p>}
       <div className="actions"><button className="primary" disabled={saving}>Save playlist</button><button className="secondary" type="button" onClick={() => setEditing(null)}>Cancel</button></div>
     </form>}
-    <audio ref={player} preload="metadata" onEnded={() => step(1)} onPlay={() => setPlaying(true)}
+    <audio ref={player} preload="metadata" onEnded={() => step(1)} onPlay={() => setPlaying(true)} onPlaying={() => failedTracks.current.clear()}
       onPause={() => setPlaying(false)} onTimeUpdate={event => setPosition(event.currentTarget.currentTime)}
       onLoadedMetadata={event => setDuration(event.currentTarget.duration)}
-      onError={() => { if (current) setError("This track could not load. Try the next track."); }}/>
+      onError={skipBrokenTrack}/>
     <div className={`radio-deck radio-${skin}`}>
       <div className="radio-brand"><Radio size={17}/> SAMADHI LOVE RADIO <span>{playing ? "● PLAYING" : "● STANDBY"}</span></div>
       <div className="radio-screen">
