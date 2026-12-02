@@ -1,3 +1,4 @@
+import { creditAndBillingSettings } from "./storage/credit-settings.mjs";
 // Only names enter Wrangler configuration. Values remain managed secrets.
 // Local .env/.dev.vars bindings retain their existing Wrangler precedence.
 export function studioWorkerSecrets(command, localBindings = {}, source = process.env) {
@@ -16,5 +17,7 @@ export function studioWorkerSecrets(command, localBindings = {}, source = proces
     const falName = Object.keys(source).find(name => name === "FAL_KEY") ?? Object.keys(source).find(name => /^fal[_-]?key$/i.test(name.trim()));
     if (falName) names.add(falName);
   }
+  // Studio credits and payments: only the switches and keys the owner actually set.
+  for (const name of creditAndBillingSettings) if (source[name]?.trim()) names.add(name);
   return { required: [...names] };
 }

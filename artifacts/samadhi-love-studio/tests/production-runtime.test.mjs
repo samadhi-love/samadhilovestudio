@@ -73,6 +73,25 @@ test("startup checks schema and bucket before reconciling stale job records with
   assert.equal(result.env.ELEVENLABS_API_KEY, undefined);
   assert.equal(result.env.STUDIO_BILLING_LAUNCH_APPROVED, undefined);
 });
+test("credits and billing switch on only from Secrets the owner set, and never by default", async () => {
+  const set = await initializeRuntime({ ...source, STUDIO_CREDITS_ENABLED: "1", STUDIO_MANAGED_PRODUCTION_APPROVED: "1", STUDIO_MANAGED_ELEVENLABS_KEY: "fixture-business-key", STRIPE_PRICE_TOPUP_SMALL: "price_x", STUDIO_BILLING_LAUNCH_APPROVED: "  " }, adapters());
+  assert.equal(set.env.STUDIO_CREDITS_ENABLED, "1");
+  assert.equal(set.env.STUDIO_MANAGED_PRODUCTION_APPROVED, "1");
+  assert.equal(set.env.STUDIO_MANAGED_ELEVENLABS_KEY, "fixture-business-key");
+  assert.equal(set.env.STRIPE_PRICE_TOPUP_SMALL, "price_x");
+  assert.equal(set.env.STUDIO_BILLING_LAUNCH_APPROVED, undefined);
+  assert.equal(set.env.ELEVENLABS_API_KEY, undefined);
+  const plain = await initializeRuntime({ ...source, STUDIO_ROW_STORAGE: "verified" }, adapters());
+  assert.equal(plain.env.STUDIO_ROW_STORAGE, "legacy");
+  assert.equal(plain.env.STUDIO_CREDITS_ENABLED, undefined);
+});
+test("the preview receives only the credit and payment Secrets the owner set", async () => {
+  const { studioWorkerSecrets } = await import("../scripts/worker-secrets.mjs");
+  const names = studioWorkerSecrets("serve", {}, { STUDIO_CREDITS_ENABLED: "1", STUDIO_MANAGED_ELEVENLABS_KEY: "k", STRIPE_SECRET_KEY: "" }).required;
+  assert.ok(names.includes("STUDIO_CREDITS_ENABLED") && names.includes("STUDIO_MANAGED_ELEVENLABS_KEY"));
+  assert.ok(!names.includes("STRIPE_SECRET_KEY") && !names.includes("STUDIO_BILLING_LAUNCH_APPROVED"));
+  assert.deepEqual(studioWorkerSecrets("build", {}, { STUDIO_CREDITS_ENABLED: "1" }).required, []);
+});
 test("owner-approved legacy production saving cannot be switched to per-song mode by an environment override",async()=>{
   const result=await initializeRuntime({...source,STUDIO_ROW_STORAGE:"verified"},adapters());
   assert.equal(result.env.STUDIO_ROW_STORAGE,"legacy");
