@@ -19,7 +19,7 @@ async function GETHandler() {
   try {
     if (managedAvailable()) {
       const account = await ensureCreditAccount(id);
-      if (account.funding === "studio" && ["beta", "active"].includes(account.status) && account.period_end > Date.now())
+      if (account.funding === "studio" && ["free", "beta", "active"].includes(account.status) && account.period_end > Date.now())
         return Response.json({ available:true, saved:true, defaultProvider:true, connection:"connected", musicAccess:"available", managed:true,owner:access.role==="owner",
           accountMessage:"Studio-funded production is configured. Credits are checked before processing." }, options);
     }

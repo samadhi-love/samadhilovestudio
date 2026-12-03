@@ -75,7 +75,7 @@ await ledger.assignBeta(a.id,"creator",owner.id,crypto.randomUUID());
 env.STUDIO_MANAGED_MONTHLY_CREDIT_CAP="0";check((await run(a,crypto.randomUUID(),67)).status===429,"owner's global cost cap stops new business processing");delete env.STUDIO_MANAGED_MONTHLY_CREDIT_CAP;
 const recovery=crypto.randomUUID();await ledger.reserveJob(a.id,"music",240,recovery,67);check((await post(owner,{action:"resolve-job",account:a.id,jobId:recovery,confirmed:true})).status===409,"running jobs cannot be casually refunded");sql.prepare("update production_jobs set created_at=? where id=?").run(Date.now()-16*60000,recovery);check((await post(owner,{action:"resolve-job",account:a.id,jobId:recovery,confirmed:true})).ok,"owner can recover old interrupted reservations");
 await post(b,{action:"funding",funding:"own"});const personal=production.withProductionUsage(async req=>{check(production.managedProviderKey(req)===null,"forged internal header cannot select the business key");return Response.json({ok:true});});
-check((await run(b,crypto.randomUUID(),null,personal,{"X-Samadhi-Production-Funding":"studio"})).ok&&wallet(b.id).balance===0,"personal provider usage never deducts Studio credits");
+const bBefore=wallet(b.id).balance;check((await run(b,crypto.randomUUID(),null,personal,{"X-Samadhi-Production-Funding":"studio"})).ok&&wallet(b.id).balance===bBefore,"personal provider usage never deducts Studio credits");
 data=await(await get(b)).json();check(data.jobs.length===1&&data.jobs.every(j=>j.funding==="own")&&!JSON.stringify(data).includes(a.id),"usage history is isolated by creator");
 // Actual daily cap and ledger reconciliation, including allowance replacement.
 await ledger.assignBeta(a.id,"creator",owner.id,crypto.randomUUID());
@@ -84,7 +84,7 @@ for(let i=currentCount;i<20;i++)sql.prepare("insert into production_jobs values(
 check((await run(a,crypto.randomUUID(),67)).status===429,"daily plan limit blocks additional processing even with credits remaining");
 check((await post(a,{action:"quote",route:"/api/studio/lyric-sync",input:{songId:"song",audioId:"recording",mode:"align",analysisAsset:"unmeasured"}})).status===422,"unmeasured analysis replacements cannot underprice processing");
 const beforeRefresh=wallet(b.id).balance;await ledger.assignBeta(b.id,"creator",owner.id,crypto.randomUUID());
-check(wallet(b.id).balance===400&&beforeRefresh===0,"allowance assignment starts a bounded new period");
+check(wallet(b.id).balance===400&&beforeRefresh===60,"allowance assignment replaces the free trial with a bounded new period");
 await ledger.assignBeta(b.id,"pro",owner.id,crypto.randomUUID());
 const totalDelta=sql.prepare("select sum(amount) value from credit_ledger where owner=?").get(b.id).value;
 check(totalDelta===wallet(b.id).balance,"ledger deltas reconcile after replacing an allowance");

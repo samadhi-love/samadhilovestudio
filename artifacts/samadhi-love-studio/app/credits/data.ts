@@ -5,10 +5,10 @@
  * priceCents is the exact Stripe amount, so checkout never compares floating-point dollars.
  */
 export const plans = {
-  free: { name: "Explorer", price: 0, priceCents: 0, credits: 0, concurrent: 1, daily: 3, musicSeconds: 360 },
-  creator: { name: "Starter", price: 4.99, priceCents: 499, credits: 400, concurrent: 1, daily: 20, musicSeconds: 360 },
-  pro: { name: "Creator", price: 9.99, priceCents: 999, credits: 900, concurrent: 2, daily: 60, musicSeconds: 360 },
-  studio: { name: "Pro", price: 19.99, priceCents: 1999, credits: 2000, concurrent: 3, daily: 100, musicSeconds: 360 },
+  free: { name: "Explorer", price: 0, priceCents: 0, credits: 60, concurrent: 1, daily: 3, musicSeconds: 360, makes: "1 song (2 takes) and its lyric video, once, free" },
+  creator: { name: "Starter", price: 4.99, priceCents: 499, credits: 400, concurrent: 1, daily: 20, musicSeconds: 360, makes: "About 8 songs, or 4 songs and 1 short music video, every month" },
+  pro: { name: "Creator", price: 9.99, priceCents: 999, credits: 900, concurrent: 2, daily: 60, musicSeconds: 360, makes: "About 18 songs, or 10 songs and 2 short music videos, every month" },
+  studio: { name: "Pro", price: 19.99, priceCents: 1999, credits: 2000, concurrent: 3, daily: 100, musicSeconds: 360, makes: "About 40 songs, or 24 songs and 5 short music videos, every month" },
 } as const;
 /** One-time credit top-ups for members who run out. Top-up credits never expire; monthly credits renew each billing month. */
 export const topUps = {

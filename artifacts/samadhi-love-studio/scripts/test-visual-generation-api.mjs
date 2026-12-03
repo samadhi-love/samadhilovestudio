@@ -111,6 +111,10 @@ checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer
   Object.assign(state.env,{DB:db,STUDIO_CREDITS_ENABLED:"1",STUDIO_MANAGED_PRODUCTION_APPROVED:"1",STUDIO_MANAGED_ELEVENLABS_KEY:"fixture-studio-key"});
   const wallet=()=>sql.prepare("select balance from credit_accounts where owner='owner'").get()?.balance;
   reset();state.key=null;
+  let trial=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
+  checked(trial.credits.funding==="studio"&&wallet()===60&&sql.prepare("select count(*) n from credit_ledger where kind='welcome'").get().n===1,"a new account starts on the Explorer free trial (60 credits, once)");
+  await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"));checked(wallet()===60&&sql.prepare("select count(*) n from credit_ledger where kind='welcome'").get().n===1,"the free trial is given only once");
+  sql.prepare("delete from credit_ledger").run();sql.prepare("delete from credit_accounts").run();sql.prepare("insert into credit_accounts (owner) values ('owner')").run();
   let lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
   checked(lib.configured===false&&lib.credits.funding==="own","without Studio credits and without a key, nothing is offered");
   sql.prepare("update credit_accounts set plan='creator',funding='studio',status='active',balance=100,period_end=? where owner='owner'").run(Date.now()+86400000);

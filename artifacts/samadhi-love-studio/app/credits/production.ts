@@ -4,7 +4,7 @@ import { privateHeaders, readStudio } from "../api/studio/store";
 import { readBoundedText } from "../api/studio/request-errors";
 import { creditPrice, type CreditQuote, type Operation } from "./data";
 import { creationDuration, isTrackDuration } from "../track-duration";
-import { CreditError, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "./account-ledger";
+import { canSpend, CreditError, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "./account-ledger";
 import {musicEngineStatus} from "../server/music-engine";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export const jobExecution=new WeakMap<Request,{id?:string;owner:string;role:"owner"|"creator";songId:string;providerStarted:boolean}>();
@@ -51,7 +51,7 @@ export async function quoteProduction(owner: string, route: string, input: Recor
     return {...description,funding:"own",credits:0,available:account.balance,enabled:true,message:"Uses the owner's fal.ai account. No Studio credits are deducted."};
   const funding = description.operation === "voice" ? "own" : account.funding;
   const credits = funding === "studio" ? creditPrice(description.operation, description.seconds, description.takes) : 0;
-  const enabled = funding === "own" || managedAvailable() && ["beta", "active"].includes(account.status) && account.period_end > Date.now() && account.balance >= credits;
+  const enabled = funding === "own" || managedAvailable() && canSpend(account) && account.balance >= credits;
   const { takes: _takes, ...quoted } = description;
   return { ...quoted, funding, credits, available: account.balance, enabled,
     message: funding === "own" ? "Your personal provider account pays its processing charges. No SAMADHI credits are deducted." :
