@@ -40,6 +40,8 @@ declare namespace Cloudflare { interface Env {
   STRIPE_PRICE_CREATOR?: string;
   STRIPE_PRICE_PRO?: string;
   STRIPE_PRICE_STUDIO?: string;
+  STRIPE_PRICE_TOPUP_SMALL?: string;
+  STRIPE_PRICE_TOPUP_LARGE?: string;
   STRIPE_PORTAL_CONFIGURATION?: string;
   STRIPE_AUTOMATIC_TAX?: string;
 } }
