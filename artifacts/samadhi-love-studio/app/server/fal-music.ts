@@ -118,15 +118,26 @@ export async function writeFalLyrics(key:string,input:Parameters<typeof falLyric
 export async function downloadFalAudio(url:string,api:FalClient=client){
   const response=await api.media(url);
   const type=response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  const formats:Record<string,string>={"audio/flac":"flac","audio/x-flac":"flac","audio/mpeg":"mp3","audio/wav":"wav","audio/x-wav":"wav"};
-  if(!response.ok||!type||!formats[type]||!response.body)throw new Error("ACE-Step's recording could not be downloaded safely. Check fal.ai history.");
+  // Storage servers do not always label audio exactly (e.g. "audio/mp3", "audio/wave" or a generic binary type),
+  // so the label only has to say "audio or binary"; the real format is read from the file's own first bytes below.
+  const labelOk=!!type&&(type.startsWith("audio/")||type==="application/octet-stream"||type==="binary/octet-stream");
+  if(!response.ok||!labelOk||!response.body)throw new Error("ACE-Step's recording could not be downloaded safely. Check fal.ai history.");
   const max=96*1024*1024,reader=response.body.getReader(),parts:Uint8Array[]=[];let size=0;
   try{
     while(true){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>max)throw new Error("The generated recording exceeds the safe download size.");parts.push(part.value);}
   }finally{await reader.cancel().catch(()=>{});}
   if(size<12)throw new Error("ACE-Step returned an empty recording.");
   const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.byteLength;}
-  const valid=formats[type]==="flac"?new TextDecoder().decode(bytes.subarray(0,4))==="fLaC":formats[type]==="wav"?new TextDecoder().decode(bytes.subarray(0,4))==="RIFF":new TextDecoder().decode(bytes.subarray(0,3))==="ID3"||bytes[0]===255;
-  if(!valid)throw new Error("ACE-Step returned a file that does not match its audio format.");
-  return {audio:bytes.buffer,format:formats[type] as "flac"|"mp3"|"wav"};
+  const format=sniffAudioFormat(bytes);
+  if(!format)throw new Error("ACE-Step returned a file that does not match its audio format.");
+  return {audio:bytes.buffer,format};
+}
+/** Reads the real audio format from a file's first bytes: FLAC, WAV (RIFF…WAVE) or MP3 (ID3 tag or MPEG frame). Anything else is refused. */
+export function sniffAudioFormat(bytes:Uint8Array):"flac"|"mp3"|"wav"|null{
+  const text=(start:number,end:number)=>String.fromCharCode(...bytes.subarray(start,end));
+  if(bytes.length>=4&&text(0,4)==="fLaC")return "flac";
+  if(bytes.length>=12&&text(0,4)==="RIFF"&&text(8,12)==="WAVE")return "wav";
+  if(bytes.length>=3&&text(0,3)==="ID3")return "mp3";
+  if(bytes.length>=2&&bytes[0]===0xff&&(bytes[1]&0xe0)===0xe0)return "mp3";
+  return null;
 }
