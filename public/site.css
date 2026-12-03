@@ -249,6 +249,20 @@ body.owner { background: #14110c; color: #f9f6ef; font-family: Inter, system-ui,
 .owner-main h1 { font-size: 30px; margin: 8px 0 16px; }
 .owner-main h2 { font-size: 20px; margin-top: 40px; }
 .owner-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+/* Spiritual AI owner page (Stage 1) */
+.ai-card { border: 1px solid #4d4027; border-radius: 14px; padding: 4px 18px 14px; margin: 18px 0; background: rgba(255, 255, 255, .02); }
+.ai-card h2 { margin-top: 14px; }
+.ai-status { list-style: none; padding: 0; display: grid; gap: 6px; }
+.ai-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+.ai-stat { border: 1px solid #3a3020; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.ai-stat strong { font-size: 22px; color: #f2c46d; }
+.ai-stat span { font-size: 14px; }
+.ai-stat small { color: #cbbf9f; font-size: 12px; }
+.ai-hits { padding-left: 20px; }
+.ai-hit { margin: 14px 0; }
+.ai-hit small { display: block; color: #cbbf9f; margin: 2px 0 4px; }
+.ai-hit p { margin: 0; color: #e9e1cf; }
+.warn-text { color: #ffb38a; }
 .owner-buttons .btn, .owner-actions .btn, .owner-actions button { min-height: 44px; }
 .owner-form { display: grid; gap: 18px; }
 .owner-form label { display: grid; gap: 6px; font-weight: 600; }
