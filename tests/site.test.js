@@ -265,11 +265,11 @@ test("search engines: robots.txt, sitemap, canonical links, share previews and f
 
 test("speed: the full Sanskrit-style font loads only where Sanskrit lettering is used", async () => {
   const kriya = await call("/teachings/kriya-yoga");
-  assert.match(kriya.body, /family=Tiro\+Devanagari\+Sanskrit:ital@0;1/);
+  assert.match(kriya.body, /href="\/fonts\/sanskrit-full\.css"/);
   for (const p of ["/", "/about", "/teachings/unity"]) {
     const page = await call(p);
-    assert.doesNotMatch(page.body, /family=Tiro\+Devanagari\+Sanskrit:ital/, p);
-    assert.match(page.body, /family=Tiro\+Devanagari\+Sanskrit&text=%E0%A5%90/, `${p} still loads the ॐ glyph`);
+    assert.doesNotMatch(page.body, /\/fonts\/sanskrit-full\.css/, p);
+    assert.match(page.body, /href="\/fonts\/sanskrit-om\.css"/, `${p} still loads the ॐ glyph`);
   }
 });
 
@@ -741,7 +741,7 @@ test("Sacred Geometry tab follows Tree of Life with six pages, exact drawings, C
     assert.equal(page.status, 200, slug);
     assert.match(page.body, /<h2[^>]*>Sources<\/h2>/, `${slug} has sources`);
     assert.doesNotMatch(page.body, /\{\{(geo|tree)-/, `${slug} has no leftover placeholders`);
-    assert.doesNotMatch(page.body, /<script(?![^>]*\bsrc=)/, `${slug} has no inline script`);
+    assert.doesNotMatch(page.body, /<script(?![^>]*\b(?:src=|type="application\/ld\+json"))/, `${slug} has no inline script`);
   }
   const sym = await call("/teachings/the-symbols-of-sacred-geometry");
   assert.equal((sym.body.match(/<figure class="cross-hero sgx">/g) || []).length, 10, "ten exact drawings");
@@ -769,7 +769,7 @@ test("Philosophy pages open the Philosophers tab with the owl, six branch cards 
     assert.equal(page.status, 200, slug);
     assert.match(page.body, /<h2[^>]*>Sources<\/h2>/, `${slug} has sources`);
     assert.doesNotMatch(page.body, /\{\{philo-/, `${slug} has no leftover placeholders`);
-    assert.doesNotMatch(page.body, /<script(?![^>]*\bsrc=)/, `${slug} has no inline script`);
+    assert.doesNotMatch(page.body, /<script(?![^>]*\b(?:src=|type="application\/ld\+json"))/, `${slug} has no inline script`);
   }
   const what = await call("/teachings/what-is-philosophy");
   assert.ok(what.body.includes('src="/images/athena-owl.jpg"'), "Samadhi's owl picture");
@@ -850,7 +850,7 @@ test("Sacred Texts tab: five pages, emblems, 231 gates and history notes", async
     assert.equal(page.status, 200, slug);
     assert.match(page.body, /<h2[^>]*>Sources<\/h2>/, `${slug} has sources`);
     assert.doesNotMatch(page.body, /\{\{(text|prophet)-/, `${slug} has no leftover placeholders`);
-    assert.doesNotMatch(page.body, /<script(?![^>]*\bsrc=)/, `${slug} has no inline script`);
+    assert.doesNotMatch(page.body, /<script(?![^>]*\b(?:src=|type="application\/ld\+json"))/, `${slug} has no inline script`);
   }
   const sy = await call("/teachings/sefer-yetzirah");
   const gates = sy.body.split('class="sg-c"')[1].split("</g>")[0];
@@ -911,7 +911,7 @@ test("Start Here and Practices: where to begin, glossary, principles, breath gui
     const page = await call(`/teachings/${slug}`);
     assert.equal(page.status, 200, slug);
     assert.doesNotMatch(page.body, /\{\{(practice|start)-/, `${slug} has no leftover placeholders`);
-    assert.doesNotMatch(page.body, /<script(?![^>]*\bsrc=)/, `${slug} has no inline script`);
+    assert.doesNotMatch(page.body, /<script(?![^>]*\b(?:src=|type="application\/ld\+json"))/, `${slug} has no inline script`);
   }
   const breath = await call("/teachings/breath-of-peace");
   for (const k of ["belly", "box", "nadi", "kapal"]) assert.match(breath.body, new RegExp(`data-px-pacer="${k}"`), k);

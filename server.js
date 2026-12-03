@@ -3,6 +3,9 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { timingSafeEqual, createHash } from "node:crypto";
+import { smallCopyFile } from "./lib/responsive.js";
+// The site's own fonts (audit M1): /fonts/NAME.woff2 and the three font lists.
+const fontFile = (p) => { const m = /^\/fonts\/([a-z0-9-]+)\.(woff2|css)$/.exec(p); return m ? [`public/fonts/${m[1]}.${m[2]}`, m[2] === "css" ? "text/css; charset=utf-8" : "font/woff2"] : null; };
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -24,6 +27,7 @@ const files = {
   "/sky.js": ["public/sky.js", "text/javascript; charset=utf-8"],
   "/practice.js": ["public/practice.js", "text/javascript; charset=utf-8"],
   "/favicon.svg": ["public/favicon.svg", "image/svg+xml"],
+  "/apple-touch-icon.png": ["public/apple-touch-icon.png", "image/png"],
   "/owner.js": ["public/owner.js", "text/javascript; charset=utf-8"],
   "/images/chakras.jpg": ["public/images/chakras.jpg", "image/jpeg"],
   "/images/sanat-kumara.jpg": ["public/images/sanat-kumara.jpg", "image/jpeg"],
@@ -205,7 +209,7 @@ const security = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Cross-Origin-Opener-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
 };
 
 function samePassword(given, expected) {
@@ -297,14 +301,17 @@ export async function handle(req, res) {
   if (pathname === "/sitemap.xml") { await refresh(); return send(res, 200, sitemapXml(), "application/xml; charset=utf-8", { "Cache-Control": isPublic ? "public, max-age=3600" : "no-store" }); }
   // Samadhi's star family pictures: any /images/star-families/<name>.jpg in that folder.
   const family = /^\/images\/star-families\/([a-z0-9-]+)\.jpg$/.exec(pathname);
-  const known = files[pathname] || (family && [`public/images/star-families/${family[1]}.jpg`, "image/jpeg"]) || replacementFile(pathname);
+  const known = files[pathname] || (family && [`public/images/star-families/${family[1]}.jpg`, "image/jpeg"]) || replacementFile(pathname) || smallCopyFile(pathname) || fontFile(pathname);
   if (known) {
     const [file, type] = known;
     try {
       const body = await readFile(path.join(root, file));
       // A fingerprint of the file: a browser that already has this version gets a tiny "not changed" reply.
       const etag = `"${createHash("sha1").update(body).digest("base64url").slice(0, 16)}"`;
-      const extra = { "Cache-Control": "public, max-age=3600", ETag: etag };
+      // Audit M2: a versioned file (?v=…) never changes, so it is kept a year; pictures a day (they can be swapped
+      // under the same name), checked again cheaply with the fingerprint.
+      const cache = /[?&]v=/.test(req.url) || type === "font/woff2" ? "public, max-age=31536000, immutable" : type.startsWith("image/") ? "public, max-age=86400" : "public, max-age=3600";
+      const extra = { "Cache-Control": cache, ETag: etag };
       if (String(req.headers["if-none-match"] || "").split(/,\s*/).includes(etag)) { res.writeHead(304, { ...security, ...extra }); return res.end(); }
       return send(res, 200, body, type, extra, `${pathname}|${etag}`);
     } catch { return send(res, 404, pages.notFound(), undefined); }

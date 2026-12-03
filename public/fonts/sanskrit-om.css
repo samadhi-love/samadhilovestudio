@@ -1,0 +1,9 @@
+/* Only the sign Om from Tiro Devanagari Sanskrit, for pages that show it. */
+@font-face {
+  font-family: 'Tiro Devanagari Sanskrit';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/tiro-om.woff2) format('woff2');
+  unicode-range: U+0950;
+}
