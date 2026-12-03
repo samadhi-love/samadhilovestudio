@@ -263,6 +263,19 @@ body.owner { background: #14110c; color: #f9f6ef; font-family: Inter, system-ui,
 .ai-hit small { display: block; color: #cbbf9f; margin: 2px 0 4px; }
 .ai-hit p { margin: 0; color: #e9e1cf; }
 .warn-text { color: #ffb38a; }
+.ai-limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+.guide-log { display: flex; flex-direction: column; gap: 14px; margin: 18px 0; }
+.guide-msg { border-radius: 14px; padding: 4px 16px; line-height: 1.6; }
+.guide-you { align-self: flex-end; max-width: 85%; background: #2a2236; border: 1px solid #5a4a7a; }
+.guide-ai { background: rgba(242, 196, 109, .06); border: 1px solid #4d4027; }
+.guide-cite { display: inline-block; min-width: 1.4em; padding: 0 .3em; margin: 0 1px; border-radius: 6px; background: #4d4027; color: #f2c46d; font-size: .75em; text-align: center; text-decoration: none; vertical-align: super; line-height: 1.5; }
+.guide-sources { margin: 6px 0 10px; } .guide-sources summary { cursor: pointer; color: #f2c46d; }
+.guide-sources small, .guide-meta { color: #cbbf9f; font-size: 13px; }
+.guide-wait { color: #cbbf9f; font-style: italic; }
+.guide-error { color: #ffb38a; }
+.guide-form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border-radius: 12px; border: 1px solid #6b5a36; background: #0f0d09; color: #f9f6ef; }
+.guide-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 10px; }
+.guide-row select { margin-left: 6px; padding: 8px; border-radius: 8px; background: #0f0d09; color: #f9f6ef; border: 1px solid #6b5a36; }
 .owner-buttons .btn, .owner-actions .btn, .owner-actions button { min-height: 44px; }
 .owner-form { display: grid; gap: 18px; }
 .owner-form label { display: grid; gap: 6px; font-weight: 600; }
