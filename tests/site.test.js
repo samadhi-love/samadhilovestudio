@@ -1483,6 +1483,7 @@ test("Bija Mantras (Dec 2, 2026): the chart with the same words, the 9-times pra
   assert.ok(slugs.includes("bija-mantras") && slugs.includes("om-the-first-sound"), "both pages in the Chakras tab");
   const page = await call("/teachings/bija-mantras");
   assert.equal(page.status, 200);
+  assert.ok(page.body.includes("Bija Mantra for Chakra Purification"), "page title");
   for (const words of ["Bija Mantras for Chakra Meditation", "Soundless Sound", "OM AIM HRIM SRIM KLIM SOU HU OM", "OM AIM HRIM KLIM CHAMUNDAYE VICHE", "GLOUM", "Seat-of-the-Soul/Svadhisthana", "Base-of-the-Spine/Muladhara", "Purification", "Perfection", "Expansion", "Abundant Life"]) assert.ok(page.body.includes(words), `chart keeps: ${words}`);
   const steps = page.body.match(/class="bj-round"/g) || [];
   assert.equal(steps.length, 3, "three rounds");
