@@ -1508,3 +1508,36 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
   .bj-coin { width: 26px; height: 26px; } .bj-om { font-size: 20px; }
   .bj-corner { width: 30px; height: 30px; }
 }
+/* Coins only in the four corners, large; the Om signs flow along the edges (Samadhi, Dec 2 2026). */
+.bj-frame { padding: 66px 60px 50px; }
+.bj-corner { width: 72px; height: 72px; z-index: 1; }
+.bj-corner-tl { top: 4px; left: 4px; } .bj-corner-tr { top: 4px; right: 4px; } .bj-corner-br { bottom: 4px; right: 4px; } .bj-corner-bl { bottom: 4px; left: 4px; }
+.bj-edge-top, .bj-edge-bottom { left: 80px; right: 80px; height: 48px; }
+.bj-edge-left, .bj-edge-right { top: 80px; bottom: 80px; width: 48px; }
+.bj-om { font-size: 28px; }
+.bj-flow { gap: 18px; }
+@media (max-width: 640px) {
+  .bj-frame { padding: 50px 38px 40px; }
+  .bj-corner { width: 52px; height: 52px; }
+  .bj-edge-top, .bj-edge-bottom { left: 58px; right: 58px; height: 36px; }
+  .bj-edge-left, .bj-edge-right { top: 58px; bottom: 58px; width: 34px; }
+  .bj-om { font-size: 22px; } .bj-flow { gap: 12px; }
+}
+/* 6 Om signs per line with a coin between each 3, flowing slowly; big coins in the corners (Samadhi, Dec 2 2026). */
+.bj-flow { gap: 0; }
+.bj-edge-top .bj-flow, .bj-edge-bottom .bj-flow { width: 200%; height: 100%; }
+.bj-edge-left .bj-flow, .bj-edge-right .bj-flow { height: 200%; width: 100%; }
+.bj-set { flex: 1 1 50%; display: flex; align-items: center; justify-content: space-around; }
+.bj-edge-left .bj-set, .bj-edge-right .bj-set { flex-direction: column; }
+.bj-coin { width: 40px; height: 40px; }
+.bj-om { font-size: 30px; }
+@media (max-width: 640px) { .bj-coin { width: 30px; height: 30px; } .bj-om { font-size: 22px; } }
+/* Border: 6 Om coins on each line, each spinning slowly like a coin; spinning coins in the corners (Samadhi, Dec 2 2026). */
+.bj-set { width: 100%; height: 100%; display: flex; align-items: center; justify-content: space-around; perspective: 400px; }
+.bj-edge-left .bj-set, .bj-edge-right .bj-set { flex-direction: column; }
+@keyframes bj-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+.bj-coin, .bj-corner { animation: bj-spin 6s linear infinite; }
+.bj-coin { width: 40px; height: 40px; }
+@media (max-width: 640px) { .bj-coin { width: 30px; height: 30px; } }
+@media (prefers-reduced-motion: reduce) { .bj-coin, .bj-corner { animation: none !important; } }
+.bj-coin, .bj-corner { border-radius: 50%; box-shadow: 0 0 0 2.5px #e2b54a, 0 0 0 4px #8a6412, 0 0 8px rgba(255, 200, 80, .55); }

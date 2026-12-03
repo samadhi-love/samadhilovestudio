@@ -1490,7 +1490,7 @@ test("Bija Mantras (Dec 2, 2026): the chart with the same words, the 9-times pra
   const round1 = [...page.body.matchAll(/data-round="1"[^>]*>[\s\S]*?class="bj-step-m">([^<]+)</g)].map((m) => m[1]);
   assert.deepEqual(round1, ["AUM", "OM NAMAHA", "OM HAM NAMAHA", "OM YAM NAMAHA", "OM RAM NAMAHA", "OM VAM NAMAHA", "OM AIM NAMAHA"], "laid out like the body: crown at the top, base at the bottom");
   assert.ok(/data-step="1"[^>]*>[\s\S]*?OM AIM NAMAHA/.test(page.body) && /start here, then go up/.test(page.body) && /Imagine the chakra/.test(page.body), "step 1 is the base, with the instruction to imagine, say the tone and go up");
-  assert.ok(page.body.includes('class="bj-frame"') && page.body.includes("om-coin.png") && /bj-om/.test(page.body), "the Om frame around the three rounds");
+  assert.ok(page.body.includes('class="bj-frame"') && page.body.includes("om-coin.png") && /bj-coin/.test(page.body), "the Om frame around the three rounds");
   const om = await call("/teachings/om-the-first-sound");
   for (const h of ["What OM is", "Its powers", "Why chant it", "When", "Where", "How"]) assert.ok(om.body.includes(h), `OM page: ${h}`);
   const root = await call("/teachings/chakra-root");
