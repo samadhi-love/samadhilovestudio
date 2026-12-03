@@ -26,6 +26,7 @@ const files = {
   "/favicon.svg": ["public/favicon.svg", "image/svg+xml"],
   "/owner.js": ["public/owner.js", "text/javascript; charset=utf-8"],
   "/images/chakras.jpg": ["public/images/chakras.jpg", "image/jpeg"],
+  "/images/sanat-kumara.jpg": ["public/images/sanat-kumara.jpg", "image/jpeg"],
   "/images/cedars-of-lebanon.jpg": ["public/images/cedars-of-lebanon.jpg", "image/jpeg"],
   "/images/jerusalem-olives.jpg": ["public/images/jerusalem-olives.jpg", "image/jpeg"],
   "/images/peace-dove.jpg": ["public/images/peace-dove.jpg", "image/jpeg"],
