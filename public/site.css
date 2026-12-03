@@ -1415,7 +1415,8 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
 .bj-head em, .bj-label em { font-weight: normal; }
 .bj-row { grid-template-areas: "orb label label label" "orb p1 p2 p3"; border-bottom: 1.5px solid #4f79c4; padding: 10px 0; position: relative; }
 .bj-row:last-of-type { border-bottom: 0; }
-.bj-orb { grid-area: orb; width: clamp(36px, 10vw, 70px); aspect-ratio: 1; border-radius: 50%; justify-self: center; box-shadow: inset 0 0 8px rgba(255, 255, 255, .6), 0 0 0 1px rgba(0, 0, 0, .08); }
+.bj-orb { grid-area: orb; width: clamp(36px, 10vw, 74px); aspect-ratio: 1; justify-self: center; }
+.bj-orb .bj-lotus { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
 .bj-row:not(:last-of-type) .bj-orb::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 3px; height: 10px; border-left: 1px solid #555; border-right: 1px solid #555; transform: translateX(-50%); }
 .bj-orb { position: relative; }
 .bj-label { grid-area: label; margin: 0; font-size: clamp(12px, 2.6vw, 16px); }
@@ -1434,15 +1435,46 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
   .bj-head p { font-size: 10.5px; }
   .bj-label { font-size: 11.5px; }
 }
-/* The practice, round by round. */
-.bj-practice { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 16px; }
-.bj-round { border: 1px solid rgba(255, 233, 168, .25); border-radius: 12px; padding: 12px 14px; background: rgba(255, 255, 255, .03); }
-.bj-round-t { margin: 0 0 8px; font-weight: bold; color: #ffe9a8; }
-.bj-steps { list-style: none; padding: 0; margin: 0; counter-reset: bj; }
-.bj-steps li { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .07); }
-.bj-steps li:last-child { border-bottom: 0; }
-.bj-dot { width: 18px; height: 18px; border-radius: 50%; }
-.bj-step-m { font-weight: bold; letter-spacing: .02em; }
-.bj-step-c { font-size: .85em; opacity: .75; }
-.bj-x { font-weight: bold; color: #ffe9a8; }
-@media (max-width: 480px) { .bj-steps li { grid-template-columns: 18px 1fr auto; } .bj-step-c { grid-column: 2; grid-row: 2; } .bj-x { grid-row: 1; grid-column: 3; } }
+/* The practice: three rounds side by side, in a frame of Om coins and ॐ flowing slowly around (clockwise). */
+.bj-frame { position: relative; margin: 20px 0; padding: 46px 46px 34px; border-radius: 16px; background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px rgba(255, 233, 168, .35); overflow: hidden; }
+.bj-edge { position: absolute; overflow: hidden; display: flex; }
+.bj-edge-top, .bj-edge-bottom { left: 38px; right: 38px; height: 36px; align-items: center; }
+.bj-edge-top { top: 0; } .bj-edge-bottom { bottom: 0; }
+.bj-edge-left, .bj-edge-right { top: 38px; bottom: 38px; width: 36px; justify-content: center; }
+.bj-edge-left { left: 0; } .bj-edge-right { right: 0; }
+.bj-flow { display: flex; align-items: center; gap: 14px; flex: none; }
+.bj-edge-left .bj-flow, .bj-edge-right .bj-flow { flex-direction: column; }
+.bj-coin { width: 22px; height: 22px; flex: none; }
+.bj-om { font-size: 20px; line-height: 1; color: #ffd76a; text-shadow: 0 0 6px rgba(255, 215, 106, .6); flex: none; }
+.bj-corner { position: absolute; width: 30px; height: 30px; }
+.bj-corner-tl { top: 3px; left: 3px; } .bj-corner-tr { top: 3px; right: 3px; } .bj-corner-br { bottom: 3px; right: 3px; } .bj-corner-bl { bottom: 3px; left: 3px; }
+@keyframes bj-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes bj-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes bj-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+@keyframes bj-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.bj-edge-top .bj-flow { animation: bj-right 90s linear infinite; }
+.bj-edge-right .bj-flow { animation: bj-down 90s linear infinite; }
+.bj-edge-bottom .bj-flow { animation: bj-left 90s linear infinite; }
+.bj-edge-left .bj-flow { animation: bj-up 90s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .bj-flow { animation: none !important; } }
+.bj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(8px, 2vw, 18px); }
+.bj-round { margin: 0 0 6px; padding-bottom: 8px; text-align: center; font-weight: bold; color: #ffe9a8; border-bottom: 1px solid rgba(255, 233, 168, .35); line-height: 1.35; }
+.bj-cell { margin: 0; display: grid; grid-template-columns: 18px 1fr auto; gap: 2px 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.bj-dot { width: 18px; height: 18px; } .bj-dot .bj-lotus { width: 18px; height: 18px; display: block; }
+.bj-step-m { font-weight: bold; letter-spacing: .02em; overflow-wrap: anywhere; }
+.bj-step-c { grid-column: 2 / 4; font-size: .8em; opacity: .7; }
+.bj-x { font-weight: bold; color: #ffe9a8; grid-row: 1; grid-column: 3; }
+.bj-read { text-align: center; margin: 12px 0 0; }
+@media (max-width: 640px) {
+  .bj-frame { padding: 34px 30px 28px; }
+  .bj-edge-top, .bj-edge-bottom { left: 28px; right: 28px; height: 26px; }
+  .bj-edge-left, .bj-edge-right { top: 28px; bottom: 28px; width: 26px; }
+  .bj-coin { width: 16px; height: 16px; } .bj-om { font-size: 15px; } .bj-flow { gap: 10px; }
+  .bj-corner { width: 22px; height: 22px; }
+  .bj-grid { gap: 0 6px; }
+  .bj-round { font-size: 11.5px; }
+  .bj-cell { grid-template-columns: 1fr auto; font-size: 11px; padding: 6px 0; }
+  .bj-dot { display: none; }
+  .bj-step-c { grid-column: 1 / 3; font-size: 10px; }
+  .bj-x { grid-column: 2; }
+}
