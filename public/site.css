@@ -1478,3 +1478,14 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
   .bj-step-c { grid-column: 1 / 3; font-size: 10px; }
   .bj-x { grid-column: 2; }
 }
+/* Practice box in soft silver grey with the chart's navy lettering (Samadhi, Dec 2 2026). */
+.bj-frame { background: linear-gradient(#e9eaee, #d9dbe1); box-shadow: 0 10px 40px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(160, 130, 60, .45); color: #1d2450; }
+.bj-frame p, .bj-frame em, .bj-frame span:not(.bj-om) { color: #1d2450 !important; }
+.bj-frame .bj-round { border-bottom-color: #4f79c4; }
+.bj-frame .bj-cell { border-bottom-color: rgba(79, 121, 196, .35); }
+.bj-frame .bj-x { color: #8a6412 !important; }
+.bj-frame .bj-step-c { color: #4a5070 !important; opacity: 1; }
+.bj-frame .bj-read { color: #4a5070 !important; }
+.bj-frame .bj-om { color: #b8860b; text-shadow: 0 0 1px rgba(120, 80, 0, .5); }
+.bj-frame span.bj-x { color: #8a6412 !important; }
+.bj-frame .bj-dot .bj-lotus { filter: drop-shadow(0 0 1px rgba(30, 40, 90, .7)); }
