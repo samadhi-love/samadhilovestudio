@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {brand,brandDescription} from "./brand";
 import { StudioErrorBoundary } from "./studio-error-boundary";
 import "./globals.css";
@@ -30,13 +30,17 @@ import "./background-chooser.css";
 import "./create-video-box.css";
 import "./singer-library.css";
 import "./cosmic-theme.css";
+import "./install-app.css";
 
 export const metadata: Metadata = {
   title: brand.name,
   description: brandDescription,
   openGraph:{title:brand.name,description:brandDescription,siteName:brand.name},
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/favicon.svg", apple: "/app-icons/apple-touch-icon.png" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Versual", statusBarStyle: "black-translucent" },
 };
+export const viewport: Viewport = { themeColor: "#1b1533" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const serverHostname=authRequestHostname(await headers(),serverStorage.STUDIO_PUBLIC_ORIGIN);

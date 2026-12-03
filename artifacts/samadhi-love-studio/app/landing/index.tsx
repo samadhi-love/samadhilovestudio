@@ -10,6 +10,7 @@ import { useCommunityResource } from "../community/client";
 import { artistHref, communityApi, songHref, type CommunityData, type Release } from "../community/data";
 import { CommunityPlayer } from "../community/player";
 import "./landing.css";
+import { InstallApp } from "../install-app";
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Orbitron:wght@500&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap";
 const phrases = brand.slogan.split(/(?<=\.)\s+/).filter(Boolean);
@@ -183,7 +184,7 @@ export function VersualLanding() {
     <header className="vl-top">
       <a href="/" className="vl-brand" aria-label={brand.name}><OrbitLogo/><span><strong>{brand.name}</strong><small>{brand.subline}</small></span></a>
       <nav className="vl-nav" aria-label="Main">
-        <a href="/community">Discover</a><a href="/creator">Create</a><a href="/radio">Radio</a><a href="/plans">Plans</a><a href="/sign-in">Sign in</a>
+        <a href="/community">Discover</a><a href="/creator">Create</a><a href="/radio">Radio</a><a href="/plans">Plans</a><a href="/sign-in">Sign in</a><InstallApp className="vl-nav-install"/>
         <a href="/creator" className="vl-btn vl-btn-outline vl-btn-sm">Start creating</a>
       </nav>
     </header>
@@ -272,7 +273,7 @@ export function VersualLanding() {
 
     <footer className="vl-foot">
       <p>© {brand.name} · {brand.slogan} · {brand.subline}</p>
-      <nav aria-label="Footer"><a href="/community">Discover</a><a href="/plans">Plans</a><a href="/sign-in">Sign in</a></nav>
+      <nav aria-label="Footer"><a href="/community">Discover</a><a href="/plans">Plans</a><a href="/sign-in">Sign in</a><InstallApp/></nav>
     </footer>
   </div>;
 }
