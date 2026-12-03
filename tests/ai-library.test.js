@@ -74,7 +74,7 @@ test("sources are read from each teaching, with their web links", () => {
 test("the knowledge map joins teachings to tabs, families, each other and their source websites", () => {
   const edges = library.graph.edges;
   assert.ok(edges.some((e) => e.from === "teaching:beyond-the-veil" && e.to === "teaching:out-of-body-travel-and-astral-projection" && e.rel === "links-to"));
-  assert.ok(edges.some((e) => e.from === "teaching:light-language" && e.to === "tab:beyond-the-veil" && e.rel === "in"));
+  assert.ok(edges.some((e) => e.from === "teaching:light-language" && e.to === "tab:light-language" && e.rel === "in"));
   assert.ok(edges.some((e) => e.from === "tab:beyond-the-veil" && e.to === "family:spiritual"));
   assert.ok(edges.some((e) => e.from === "teaching:light-language" && e.rel === "cites"));
   assert.equal(new Set(edges.map((e) => `${e.from}|${e.to}|${e.rel}`)).size, edges.length, "no connection is recorded twice");

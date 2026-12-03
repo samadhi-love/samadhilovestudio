@@ -710,7 +710,7 @@ test("Beyond the Veil sits beside The Human Story with seven pages, drawn art, s
   assert.match(home.body, /href="\/library\?tab=beyond-the-veil"/);
   const tab = await call("/library?tab=beyond-the-veil");
   assert.equal(tab.status, 200);
-  const slugs = ["beyond-the-veil", "out-of-body-travel-and-astral-projection", "near-death-experiences", "remote-viewing", "channeling", "light-language", "walking-safely-beyond-the-veil"];
+  const slugs = ["beyond-the-veil", "out-of-body-travel-and-astral-projection", "near-death-experiences", "remote-viewing", "channeling", "walking-safely-beyond-the-veil"];
   for (const slug of slugs) {
     assert.ok(tab.body.includes(`/teachings/${slug}`), `tab links ${slug}`);
     const page = await call(`/teachings/${slug}`);
@@ -726,6 +726,25 @@ test("Beyond the Veil sits beside The Human Story with seven pages, drawn art, s
   for (const fact of ["344", "18%", "2,060", "never something to seek"]) assert.ok(nde.body.includes(fact), fact);
   const ll = await call("/teachings/light-language");
   for (const fact of ["Acts 2:4", "Hildegard", "Newberg", "Samadhi&#39;s view|Samadhi's view"]) assert.match(ll.body, new RegExp(fact));
+});
+
+test("Light Language has its own two tabs in The Soul and the Divine: the teaching, and the videos with activation", async () => {
+  const { libraryFamilies } = await import("../lib/content.js");
+  const fam = libraryFamilies.find((f) => f.id === "spiritual");
+  assert.ok(fam.tabs.indexOf("light-language") === fam.tabs.indexOf("beyond-the-veil") + 1);
+  assert.ok(fam.tabs.indexOf("light-language-videos") === fam.tabs.indexOf("light-language") + 1);
+  const tab = await call("/library?tab=light-language");
+  assert.ok(tab.body.includes("/teachings/light-language"));
+  const vtab = await call("/library?tab=light-language-videos");
+  assert.ok(vtab.body.includes("/teachings/light-language-healing-videos"));
+  const ll = await call("/teachings/light-language");
+  assert.ok(ll.body.includes("/teachings/light-language-healing-videos"));
+  assert.doesNotMatch(ll.body, /youtube-nocookie/);
+  const v = await call("/teachings/light-language-healing-videos");
+  assert.equal(v.status, 200);
+  assert.equal((v.body.match(/youtube-nocookie\.com\/embed\//g) || []).length, 11, "5 healing + 6 activation videos");
+  assert.match(v.body, /Listen many times and repeat/);
+  assert.doesNotMatch(v.body, /\{\{veil-/);
 });
 
 test("Sacred Geometry tab follows Tree of Life with six pages, exact drawings, CSS toggles and gentle history notes", async () => {
@@ -1312,7 +1331,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   assert.equal(before.slugs.length, 275);
   const now = categories.flatMap((c) => c.items.map((i) => i.slug));
   // Pages added after the reorganization (on purpose) may join; none of the 275 may ever be lost.
-  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara"];
+  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara", "light-language-healing-videos"];
   assert.equal(now.length, 275 + ADDED_SINCE.length, "the 275 teachings plus the pages added since");
   assert.deepEqual([...now].filter((s) => !ADDED_SINCE.includes(s)).sort(), before.slugs, "the very same 275 teachings, none lost");
   // Every teaching shows up in a tab of the Library, and every page still opens at its old address.
