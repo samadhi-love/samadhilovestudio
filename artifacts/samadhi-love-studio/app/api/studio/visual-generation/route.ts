@@ -7,14 +7,18 @@ import { privateHeaders, readStudio } from "../store";
 import { readBoundedText, recoverableRoute } from "../request-errors";
 import { resolveElevenLabsKey } from "../elevenlabs/vault";
 import { visualFailure, visualJson, visualPayload, visualPlan, visualProvider } from "./provider";
-import { providerMediaRequest } from "../../../server/ai-provider";
+import { providerMediaRequest, falRequest, falMediaRequest } from "../../../server/ai-provider";
+import { falKey } from "../../../server/music-engine";
+import { falQueueApp, falVisualEndpoint, falVisualFailure, falVisualOutput, falVisualPayload, visualRoute, type VisualService } from "./fal-visual";
 import { CreditError, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "../../../credits/account-ledger";
 import { visualPrices, type Operation } from "../../../credits/data";
 
 export const dynamic = "force-dynamic";
 type StoredJob = VisualJob & { providerId?:string; reference?:string; references?:string[]; audio?:string; touchedAt?:number;
   /** "studio": paid with Studio credits through the Studio's own ElevenLabs key (credits held until the result arrives). */
-  funding?:"studio"|"own"; credits?:number };
+  funding?:"studio"|"own"; credits?:number;
+  /** Which service made it (smart routing, Dec 2026). Older jobs without it were made by ElevenLabs. */
+  provider?:VisualService; falApp?:string };
 
 /** Members on Studio credits use the Studio's ElevenLabs key; everyone else keeps using their own connection. */
 async function visualFunding(owner:string) {
@@ -38,7 +42,18 @@ async function settleVisual(owner:string,job:StoredJob){
 const prefix = (owner:string,song:string) => `lyric-assets/${encodeURIComponent(owner)}/${song}/`;
 const jobKey = (owner:string,song:string,id:string) => prefix(owner,song)+"visual-jobs/"+id+".json";
 const problem = (error:string,status:number) => Response.json({error},{status,headers:privateHeaders});
-const publicJob = ({providerId: _provider, reference: _reference, references: _references, audio: _audio, touchedAt: _touch, ...job}:StoredJob):VisualJob => job;
+const publicJob = ({providerId: _provider, reference: _reference, references: _references, audio: _audio, touchedAt: _touch, provider: _service, falApp: _app, ...job}:StoredJob):VisualJob => job;
+/** fal is paid by the Studio, so it is used for members on Studio credits and for the owner, never for own-key members. */
+const falAllowed=(role:string,studio:boolean)=>!!falKey()&&(studio||role==="owner");
+/** A media link from a finished fal job: fal's own storage or Google Cloud Storage, never anything else. */
+function falDownload(value:string){
+  try{const url=new URL(value);
+    if(url.protocol!=="https:"||url.username||url.password||url.port)return null;
+    if(url.hostname==="fal.media"||url.hostname.endsWith(".fal.media"))return {url:url.href,fetch:falMediaRequest};
+    if(url.hostname==="storage.googleapis.com")return {url:url.href,fetch:providerMediaRequest};
+  }catch{/* not a URL */}
+  return null;
+}
 const json = (value:unknown) => Response.json(value,{headers:privateHeaders});
 async function listJobs(owner:string,song:string) {
   const objects = await env.BUCKET!.list({prefix:prefix(owner,song)+"visual-jobs/",limit:101});
@@ -65,7 +80,7 @@ async function getVisuals(request:Request) {
   const funding = await visualFunding(access.id);
   const assets=await env.BUCKET.list({prefix:prefix(access.id,song),limit:1000,include:["customMetadata","httpMetadata"]} as R2ListOptions);
   const images=assets.objects.filter(o=>o.customMetadata?.kind==="background"&&(!o.customMetadata.generation||jobs.some(j=>j.id===o.customMetadata?.generation&&j.status==="ready"))&&visualId(o.key.slice(prefix(access.id,song).length))).map(o=>({id:o.key.slice(prefix(access.id,song).length),label:jobs.find(j=>j.asset===o.key.slice(prefix(access.id,song).length))?.prompt.slice(0,70)??"Uploaded image · "+o.key.split("/").pop()!.slice(0,8)}));
-  return json({configured:!!key||funding.studio,jobs:jobs.map(publicJob),images,
+  return json({configured:!!key||funding.studio||falAllowed(access.role,false),jobs:jobs.map(publicJob),images,
     credits:funding.studio?{funding:"studio",balance:funding.balance,prices:visualPrices}:{funding:"own"}});
 }
 
@@ -85,7 +100,7 @@ async function postVisuals(request:Request) {
   const funding=await visualFunding(access.id);
   const managedKey=funding.studio?env.STUDIO_MANAGED_ELEVENLABS_KEY!:null;
   const needKey="Connect your own ElevenLabs key in Settings first. Visual generation needs Pro or higher and Image & Video (Flows) permission.";
-  if(input.action==="check") return managedKey?json({tier:null,eligible:true,funding:"studio"}):ownKey?json(await visualPlan(ownKey)):problem(needKey,409);
+  if(input.action==="check") return managedKey?json({tier:null,eligible:true,funding:"studio"}):falAllowed(access.role,false)?json({tier:null,eligible:true,funding:"own"}):ownKey?json(await visualPlan(ownKey)):problem(needKey,409);
   if(!visualRequestId(input.id))return problem("Use a valid generation request ID.",400);
   const recordKey=jobKey(access.id,song.id,input.id), record=await bucket.get(recordKey);
   if(input.action==="create") {
@@ -111,9 +126,14 @@ async function postVisuals(request:Request) {
     if(existing.full||existing.jobs.length>=100)return problem("This song has reached its 100-generation history limit. Reuse saved visuals or choose another project.",409);
     if(existing.jobs.filter(j=>visualActive(j)||j.status==="unknown").length>=3)return problem("Finish or recover the active visual jobs before starting another.",409);
     const key=managedKey??ownKey;
-    if(!key)return problem(needKey,409);
-    const plan=managedKey?{eligible:true}:await visualPlan(key);
-    if(plan.eligible===false)return problem("Your ElevenLabs workspace needs Pro or higher for its Image & Video API. Your music connection is unchanged.",402);
+    // Smart routing: the first service that can take this kind of creation, then its backup.
+    const services=visualRoute(mode,env.STUDIO_VISUAL_ROUTE).filter(s=>s==="fal"?falAllowed(access.role,!!managedKey):!!key);
+    if(!services.length)return problem(needKey,409);
+    if(services[0]==="elevenlabs"&&!managedKey){
+      const plan=await visualPlan(key!);
+      if(plan.eligible===false&&services.length===1)return problem("Your ElevenLabs workspace needs Pro or higher for its Image & Video API. Your music connection is unchanged.",402);
+      if(plan.eligible===false)services.shift();
+    }
     let frame:{content_base64:string;mime_type:string}|undefined;
     const ownedImage=async(id:string)=>{
       const asset=await bucket.get(prefix(access.id,song.id)+id), mime=asset?.httpMetadata?.contentType??"";
@@ -160,17 +180,39 @@ async function postVisuals(request:Request) {
     // This immutable receipt must exist before the paid POST. Ambiguous outcomes require recovery, never automatic resubmission.
     const claim=await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagDoesNotMatch:"*"},httpMetadata:{contentType:"application/json"}});
     if(!claim){if(held)await settleVisual(access.id,{...job,status:"failed"});return problem("This generation was already submitted. Refresh its status.",409);}
-    try {
-      const response=await visualProvider(key,mode==="image"?"image":"video",undefined,visualPayload(mode,job.prompt,job.format,frame,referenceImages,sung));
-      if(!response.ok) {
-        const status=response.status;await response.body?.cancel();
-        job.status=[400,401,402,403,404,422,429].includes(status)?"failed":"unknown";job.error=visualFailure(status);
-      } else {
+    // Each service is tried once. A clear "no" before acceptance moves on to the backup; anything unclear stops,
+    // so a paid request is never sent twice. Credits were held once above and settle once below.
+    for(const [index,service] of services.entries()){
+      job.provider=service;
+      const last=index===services.length-1;
+      try {
+        if(service==="fal"){
+          const endpoint=falVisualEndpoint(mode,referenceImages.length>0);
+          const response=await falRequest(falKey(),"/"+endpoint,{method:"POST",body:JSON.stringify(falVisualPayload(mode,job.prompt,job.format,frame,referenceImages,sung)),signal:AbortSignal.timeout(45_000)});
+          if(!response.ok){
+            const status=response.status;await response.body?.cancel();
+            if([400,401,402,403,404,422,429].includes(status)){job.status="failed";job.error=falVisualFailure(status);if(last)break;continue;}
+            job.status="unknown";job.error=falVisualFailure(status);break;
+          }
+          const body=await visualJson(response);
+          if(!visualId(body.request_id))throw new Error("Unknown provider receipt");
+          job.providerId=body.request_id;job.falApp=falQueueApp(endpoint);job.status="pending";job.error=undefined;break;
+        }
+        const response=await visualProvider(key!,mode==="image"?"image":"video",undefined,visualPayload(mode,job.prompt,job.format,frame,referenceImages,sung));
+        if(!response.ok) {
+          const status=response.status;await response.body?.cancel();
+          if([400,401,402,403,404,422,429].includes(status)){job.status="failed";job.error=visualFailure(status);if(last)break;continue;}
+          job.status="unknown";job.error=visualFailure(status);break;
+        }
         const body=await visualJson(response);
         if(!visualId(body.id)||body.status!=="pending")throw new Error("Unknown provider receipt");
-        job.providerId=body.id;job.status="pending";
+        job.providerId=body.id;job.status="pending";job.error=undefined;break;
+      } catch {
+        job.status="unknown";
+        job.error=service==="fal"?"fal.ai may have accepted the request. Check again shortly; Studio will not submit it again automatically.":"The provider may have accepted the request. Check ElevenLabs Image & Video history, then recover its generation ID here. Studio will not submit it again automatically.";
+        break;
       }
-    } catch {job.status="unknown";job.error="The provider may have accepted the request. Check ElevenLabs Image & Video history, then recover its generation ID here. Studio will not submit it again automatically.";}
+    }
     await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagMatches:claim.etag},httpMetadata:{contentType:"application/json"}});
     await settleVisual(access.id,job);
     return json({job:publicJob(job)});
@@ -179,8 +221,8 @@ async function postVisuals(request:Request) {
   let job=JSON.parse(await record.text()) as StoredJob;
   if(input.action!=="refresh"&&input.action!=="recover")return problem("Choose a supported visual action.",400);
   // A credit-paid job is checked with the Studio's key; a personal one with the member's own key.
-  const key=job.funding==="studio"?env.STUDIO_MANAGED_ELEVENLABS_KEY||null:ownKey;
-  if(!key)return problem(needKey,409);
+  const key=job.provider==="fal"?falKey()||null:job.funding==="studio"?env.STUDIO_MANAGED_ELEVENLABS_KEY||null:ownKey;
+  if(!key)return problem(job.provider==="fal"?"The Studio's fal.ai connection is missing. The owner should check FAL_KEY in Secrets.":needKey,409);
   if(job.status==="ready"||job.status==="failed")return json({job:publicJob(job)});
   if(job.status==="submitting"&&Date.now()-(job.touchedAt??0)<90000)return json({job:publicJob(job)});
   if(job.status==="importing"&&Date.now()-(job.touchedAt??0)<90000)return json({job:publicJob(job)});
@@ -193,20 +235,42 @@ async function postVisuals(request:Request) {
     await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagMatches:record.etag}});
     return json({job:publicJob(job)});
   }
-  const response=await visualProvider(key,job.mode==="image"?"image":"video",job.providerId);
-  if(!response.ok){const status=response.status;await response.body?.cancel();return problem(visualFailure(status),502);}
-  const body=await visualJson(response);
+  let body:Record<string,unknown>;
+  if(job.provider==="fal"){
+    const app=job.falApp??"";
+    if(!/^fal-ai\/(?:nano-banana|kling-video|creatify)$/.test(app))return problem("This generation's fal.ai reference is incomplete. Contact support; nothing was charged twice.",502);
+    const status=await falRequest(key,`/${app}/requests/${job.providerId}/status`,{signal:AbortSignal.timeout(30_000)});
+    if(!status.ok){await status.body?.cancel();return problem("Could not check fal.ai right now. Try again shortly.",502);}
+    const state=await visualJson(status);
+    if(state.status==="IN_QUEUE")body={id:job.providerId,status:"pending"};
+    else if(state.status==="IN_PROGRESS")body={id:job.providerId,status:"generating"};
+    else if(state.status==="COMPLETED"){
+      const output=await falRequest(key,`/${app}/requests/${job.providerId}`,{signal:AbortSignal.timeout(30_000)});
+      if(!output.ok){
+        const code=output.status;await output.body?.cancel();
+        if(code>=400&&code<500)body={id:job.providerId,status:"failed",failure_reason:code===422?"moderated":"error"};
+        else return problem("fal.ai finished, but its result could not be read yet. Check again shortly.",502);
+      } else {
+        const file=falVisualOutput(job.mode,await visualJson(output)),link=file&&falDownload(file.url);
+        body=file&&link?{id:job.providerId,status:"completed",content_mime_type:file.mime,content_url:link.url,fal:true}:{id:job.providerId,status:"failed",failure_reason:"error"};
+      }
+    } else return problem("fal.ai returned an unknown job state. Check again later.",502);
+  } else {
+    const response=await visualProvider(key,job.mode==="image"?"image":"video",job.providerId);
+    if(!response.ok){const status=response.status;await response.body?.cancel();return problem(visualFailure(status),502);}
+    body=await visualJson(response);
+  }
   if(body.id!==job.providerId)return problem("The provider returned a different generation. Retry checking status.",502);
-  if(body.status==="failed")job={...job,status:"failed",error:body.failure_reason==="moderated"?"The provider declined this visual under its content rules. Revise the prompt before starting another generation.":"ElevenLabs could not finish this visual. Check provider history and billing before starting another generation."};
+  if(body.status==="failed")job={...job,status:"failed",error:body.failure_reason==="moderated"?"The provider declined this visual under its content rules. Revise the prompt before starting another generation.":job.provider==="fal"?"fal.ai could not finish this visual. Your credits were returned; try a different description.":"ElevenLabs could not finish this visual. Check provider history and billing before starting another generation."};
   else if(body.status==="pending"||body.status==="generating")job={...job,status:body.status,error:undefined};
   else if(body.status==="completed") {
-    const mime=typeof body.content_mime_type==="string"?body.content_mime_type:"",url=visualDownloadUrl(body.content_url);
+    const mime=typeof body.content_mime_type==="string"?body.content_mime_type:"",falLink=body.fal===true&&typeof body.content_url==="string"?falDownload(body.content_url):null,url=falLink?falLink.url:visualDownloadUrl(body.content_url);
     if(!url||!(job.mode==="image"?["image/png","image/jpeg","image/webp"]:["video/mp4"]).includes(mime))return problem("The provider returned an unsupported visual format or storage host. Your paid result remains in ElevenLabs; contact support or download and upload it manually.",502);
     const lock=await bucket.put(recordKey,JSON.stringify({...job,status:"importing",touchedAt:Date.now()}),{onlyIf:{etagMatches:record.etag}});
     if(!lock)return problem("Another tab is saving this visual. Check again shortly.",409);
     const asset=prefix(access.id,song.id)+job.id,limit=(job.mode==="image"?15:120)*1024*1024;
     try {
-      const media=await providerMediaRequest(url);
+      const media=await (falLink?falLink.fetch:providerMediaRequest)(url);
       const length=Number(media.headers.get("Content-Length"));
       if(!media.ok||!media.body||!Number.isSafeInteger(length)||length<1||length>limit){await media.body?.cancel();throw new Error();}
       // R2 requires a known-length stream. This also rejects truncated or oversized provider bodies.

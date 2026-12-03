@@ -12,7 +12,7 @@ globalThis.__ace={};
 await build({stdin:{contents:`
 export {POST as create} from "./app/api/studio/create/route";
 export {GET as settings,PUT as choose} from "./app/api/studio/music-engine/route";
-export {falSongInput,generateFal,downloadFalAudio,FalRejected,writeFalLyrics,cleanFalLyrics,falLyricRequest} from "./app/server/fal-music";
+export {falSongInput,generateFal,downloadFalAudio,sniffAudioFormat,FalRejected,writeFalLyrics,cleanFalLyrics,falLyricRequest} from "./app/server/fal-music";
 export {emptyCreatorStudio} from "./app/studio-data";
 export {MusicEngineSettings} from "./app/music-engine-settings";
 export {jobExecution} from "./app/credits/production";
@@ -227,4 +227,14 @@ test("picked instruments reach the engine with what they sound like, inside the 
   // When the sound words would pass 512 characters, the plain names are sent instead (nothing dropped).
   const long={...base,prompt:"x".repeat(430),instruments:"Oud, Darbuka, Qanun"};
   const fitted=falSongInput(long).prompt;assert.ok(fitted.length<=512);assert.match(fitted,/Oud, Darbuka, Qanun/);assert.doesNotMatch(fitted,/fretless/);
+});
+
+test("ACE-Step audio is recognised by its real bytes, whatever the server label says",()=>{
+  const b=(t,extra=[])=>new Uint8Array([...Buffer.from(t,"latin1"),...extra]);
+  assert.equal(api.sniffAudioFormat(b("fLaC....")),"flac");
+  assert.equal(api.sniffAudioFormat(b("RIFF\x24\x00\x00\x00WAVEfmt ")),"wav");
+  assert.equal(api.sniffAudioFormat(b("ID3\x04\x00")),"mp3");
+  assert.equal(api.sniffAudioFormat(new Uint8Array([0xff,0xfb,0x90,0x64])),"mp3");
+  assert.equal(api.sniffAudioFormat(b("<html>not audio</html>")),null);
+  assert.equal(api.sniffAudioFormat(b("RIFF\x24\x00\x00\x00AVI LIST")),null);
 });

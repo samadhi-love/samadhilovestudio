@@ -22,14 +22,23 @@ const bucket={
 };
 const state=globalThis.__visual={id:"owner",env:{BUCKET:bucket},key:"fixture-private-key",studio:{songs:[{id:"song",title:"Celestial",audioId:"recording",audioHistory:[]}]}};
 globalThis.FixedLengthStream=class {constructor(length){let size=0;const stream=new TransformStream({transform(chunk,c){size+=chunk.length;if(size>length)throw new Error("long stream");c.enqueue(chunk);},flush(){if(size!==length)throw new Error("short stream");}});this.readable=stream.readable;this.writable=stream.writable;}};
-const mocks={env:"export const env=globalThis.__visual.env;",access:'export async function privateWorkspace(){return globalThis.__visual.id?{id:globalThis.__visual.id}:null;}',store:'export const privateHeaders={"Cache-Control":"private,no-store"};export async function readStudio(owner){return {data:owner==="owner"?globalThis.__visual.studio:null};}',vault:'export async function resolveElevenLabsKey(){return globalThis.__visual.key;}'};
+const mocks={env:"export const env=globalThis.__visual.env;",access:'export async function privateWorkspace(){return globalThis.__visual.id?{id:globalThis.__visual.id,role:globalThis.__visual.role}:null;}',store:'export const privateHeaders={"Cache-Control":"private,no-store"};export async function readStudio(owner){return {data:owner==="owner"?globalThis.__visual.studio:null};}',vault:'export async function resolveElevenLabsKey(){return globalThis.__visual.key;}'};
 await build({entryPoints:["app/api/studio/visual-generation/route.ts"],bundle:true,platform:"node",format:"esm",packages:"external",outfile:"work/visual-generation-tests/api.mjs",plugins:[{name:"visual-runtime",setup(b){b.onResolve({filter:/cloudflare:workers|studio-access$|\/store$|elevenlabs\/vault$/},a=>({path:a.path==="cloudflare:workers"?"env":a.path.endsWith("studio-access")?"access":a.path.endsWith("vault")?"vault":"store",namespace:"fixture"}));b.onLoad({filter:/.*/,namespace:"fixture"},a=>({contents:mocks[a.path],loader:"js"}));}}]});
 const route=await import(pathToFileURL(process.cwd()+"/work/visual-generation-tests/api.mjs"));
 const image=new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=","base64"));
 let providerPosts=0,providerStatus="pending",postFailure=0,networkFailure=false,downloadFailure=false,tier="pro",mime="image/png",output=image,downloadUrl="https://storage.googleapis.com/generations/provider-id?signature=private";
 const requests=[];let lastKey="";
+let falPosts=[],falStatus="IN_QUEUE",falPostFailure=0,falNetwork=false,falResultFailure=0;
 globalThis.fetch=async(input,options={})=>{
   const url=String(input);requests.push({url,...options});
+  if(url.startsWith("https://queue.fal.run/")){
+    assert.equal(new Headers(options.headers).get("Authorization"),"Key fixture-fal-key","only the Studio's fal key is sent to fal");assert.equal(options.redirect,"manual");
+    const path=new URL(url).pathname;
+    if(options.method==="POST"){falPosts.push({path,body:JSON.parse(options.body)});if(falNetwork)throw new Error("connection lost");if(falPostFailure)return Response.json({detail:"private"},{status:falPostFailure});return Response.json({request_id:"fal-req-"+falPosts.length});}
+    if(path.endsWith("/status"))return Response.json({status:falStatus});
+    if(falResultFailure)return Response.json({detail:"private"},{status:falResultFailure});
+    return Response.json(path.startsWith("/fal-ai/nano-banana/")?{images:[{url:downloadUrl,content_type:mime}],description:""}:{video:{url:downloadUrl,content_type:mime}});
+  }
   if(url.includes("user/subscription"))return Response.json({tier});
   if(url.includes("/v1/flows/")){
     lastKey=new Headers(options.headers).get("xi-api-key");assert.ok(["fixture-private-key","fixture-studio-key"].includes(lastKey),"only a known key is ever sent");assert.equal(options.redirect,"manual");
@@ -141,6 +150,53 @@ checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer
   await result(singReq({creditsAccepted:300}));checked(wallet()===100,"a 15-second singing shot holds 300 credits");
   lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();checked(!JSON.stringify(lib).includes("fixture-studio-key"),"the Studio's key is never shown");
   Object.assign(state.env,{STUDIO_CREDITS_ENABLED:"0"});state.key="fixture-private-key";
+}
+
+// Smart routing (Dec 2026): fal first for the owner and Studio-credit members, ElevenLabs as the backup.
+{
+  reset();const clearJobs=()=>{for(const k of [...objects.keys()])if(k.includes("/visual-jobs/"))objects.delete(k);};state.role="owner";state.env.FAL_KEY="fixture-fal-key";falPosts=[];falStatus="IN_QUEUE";falPostFailure=0;falNetwork=false;falResultFailure=0;
+  downloadUrl="https://v3b.fal.media/files/picture.png";
+  const pic=create();let r=await result(pic);
+  checked(r.job.status==="pending"&&falPosts.length===1&&falPosts[0].path==="/fal-ai/nano-banana"&&providerPosts===0,"pictures go to fal first, ElevenLabs is not charged");
+  checked(falPosts[0].body.aspect_ratio==="9:16"&&falPosts[0].body.prompt===pic.prompt&&!("image_urls" in falPosts[0].body),"the picture keeps the chosen shape and description");
+  await result(pic);checked(falPosts.length===1,"the same request is never sent to fal twice");
+  falStatus="IN_PROGRESS";r=await refresh(pic.id);checked(r.job.status==="generating","fal progress is shown");
+  falStatus="COMPLETED";r=await refresh(pic.id);checked(r.job.status==="ready"&&objects.has("lyric-assets/owner/song/"+pic.id),"a finished fal picture is saved privately");
+  checked(requests.some(q=>q.url==="https://queue.fal.run/fal-ai/nano-banana/requests/fal-req-1/status"),"fal status is read from the model's app");
+  checked(!JSON.stringify(r).includes("fal-req")&&!JSON.stringify(r).includes("fal.media"),"fal references stay private");
+
+  clearJobs();falPostFailure=422;const refused=create();r=await result(refused);
+  checked(r.job.status==="pending"&&providerPosts===1&&falPosts.length===2,"when fal clearly refuses, the backup (ElevenLabs) makes it");falPostFailure=0;
+  downloadUrl="https://storage.googleapis.com/generations/provider-id?signature=private";providerStatus="completed";r=await refresh(refused.id);
+  checked(r.job.status==="ready","the backup's result is saved through the ElevenLabs path");providerStatus="pending";
+
+  clearJobs();falNetwork=true;const lost=create();r=await result(lost);
+  checked(r.job.status==="unknown"&&providerPosts===1,"if fal may have accepted it, the backup is NOT started (no double charge)");falNetwork=false;
+
+  clearJobs();state.env.STUDIO_VISUAL_ROUTE="image=elevenlabs,fal";const owner=create();await result(owner);
+  checked(providerPosts===2&&falPosts.length===3,"the owner's routing setting changes the order without a rebuild");delete state.env.STUDIO_VISUAL_ROUTE;
+
+  await bucket.put("lyric-assets/owner/song/face",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});
+  clearJobs();await result(create(id(),{references:["face"]}));const withPhotos=falPosts.at(-1);
+  checked(withPhotos.path==="/fal-ai/nano-banana/edit"&&withPhotos.body.image_urls.length===1&&withPhotos.body.image_urls[0].startsWith("data:image/png;base64,"),"photos of the artist go to the photo-keeping picture model");
+
+  downloadUrl="https://v3b.fal.media/files/clip.mp4";mime="video/mp4";output=new Uint8Array([0,0,0,24,...new TextEncoder().encode("ftypisom"),0,0,0,0]);
+  clearJobs();const clip=create(id(),{mode:"animate",reference:"face",prompt:"Slow drift"});await result(clip);const anim=falPosts.at(-1);
+  checked(anim.path==="/fal-ai/kling-video/v2.5-turbo/pro/image-to-video"&&anim.body.image_url.startsWith("data:image/png;base64,")&&anim.body.duration==="5","moving clips use Kling on fal with the chosen picture");
+  falStatus="COMPLETED";r=await refresh(clip.id);
+  checked(r.job.status==="ready"&&requests.some(q=>q.url.includes("/fal-ai/kling-video/requests/")),"a finished fal clip is saved, checked under its app");
+  clearJobs();await result(create(id(),{mode:"video",prompt:"Stars over the sea",format:"wide"}));
+  checked(falPosts.at(-1).path==="/fal-ai/kling-video/v2.5-turbo/pro/text-to-video"&&falPosts.at(-1).body.aspect_ratio==="16:9","short videos use Kling text-to-video in the chosen shape");
+
+  clearJobs();falStatus="COMPLETED";falResultFailure=422;mime="image/png";output=image;const blocked=create();await result(blocked);r=await refresh(blocked.id);
+  checked(r.job.status==="failed","a result fal refuses to give is marked failed (so credits can be returned)");falResultFailure=0;
+
+  clearJobs();downloadUrl="https://evil.example/files/x.png";falStatus="COMPLETED";const odd=create();await result(odd);r=await refresh(odd.id);
+  checked(r.job.status==="failed"&&!requests.some(q=>q.url.startsWith("https://evil.example")),"fal results are only downloaded from fal's own storage");
+
+  clearJobs();state.role="creator";const before=falPosts.length;await result(create());
+  checked(falPosts.length===before&&providerPosts===3,"members on their own key are never billed to the Studio's fal account");
+  delete state.env.FAL_KEY;state.role=undefined;
 }
 
 console.log(`${checks} AI visual API checks passed. No live provider requests, user records or credits used.`);
