@@ -1489,3 +1489,8 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
 .bj-frame .bj-om { color: #b8860b; text-shadow: 0 0 1px rgba(120, 80, 0, .5); }
 .bj-frame span.bj-x { color: #8a6412 !important; }
 .bj-frame .bj-dot .bj-lotus { filter: drop-shadow(0 0 1px rgba(30, 40, 90, .7)); }
+.bj-frame .bj-read { margin: 0 0 14px; text-align: center; font-size: .98em; line-height: 1.5; }
+.bj-frame .bj-read.fine { margin: 12px 0 0; font-size: .85em; }
+.bj-frame .bj-read strong { color: #8a6412 !important; }
+.bj-frame .bj-up { margin: 8px 0 0; text-align: center; font-weight: bold; font-size: .85em; color: #8a6412 !important; }
+@media (max-width: 640px) { .bj-frame .bj-up { font-size: 10px; } .bj-frame .bj-read { font-size: 12px; } }
