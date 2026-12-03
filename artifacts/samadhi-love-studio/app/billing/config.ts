@@ -1,6 +1,6 @@
 import { legalDetails } from "./legal";
 import { serverStorage as env } from "../server/storage";
-import { plans, type Plan } from "../credits/data";
+import { plans, type Plan, type TopUp } from "../credits/data";
 export { membershipNoticeVersion } from "./config-data";
 export const stripeVersion = "2024-06-20";
 export function priceId(plan: Plan) {
@@ -14,4 +14,6 @@ export function billingReady() {
     !!env.STUDIO_MANAGED_ELEVENLABS_KEY && /^sk_(test|live)_/.test(env.STRIPE_SECRET_KEY ?? "") && /^whsec_/.test(env.STRIPE_WEBHOOK_SECRET ?? "") &&
     (["creator", "pro", "studio"] as const).every(plan => /^price_/.test(priceId(plan) ?? ""));
 }
+export function topUpPriceId(pack: TopUp) { return pack === "small" ? env.STRIPE_PRICE_TOPUP_SMALL : env.STRIPE_PRICE_TOPUP_LARGE; }
+export function topUpsReady() { return billingReady() && (["small", "large"] as const).every(pack => /^price_/.test(topUpPriceId(pack) ?? "")); }
 export function paymentMode() { return env.STRIPE_SECRET_KEY?.startsWith("sk_live_") ? "live" : "test"; }

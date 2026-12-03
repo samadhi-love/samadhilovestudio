@@ -16,7 +16,7 @@ test("production preflight confirms server cost and submits a stable reference, 
  dom.window.confirm=((message:string)=>{confirmed=message;return allow;}) as typeof confirm;
  globalThis.fetch=async(url,init)=>{if(String(url)==="/api/studio/credits")return Response.json({funding:"studio",credits:72,available:300,enabled:true});calls.push(init!);return Response.json({ok:true});};
  try{const init={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"song",duration:240})};
- await assert.rejects(productionFetch("/api/studio/create",init),/canceled/);assert.equal(calls.length,0);assert.match(confirmed,/72 SAMADHI credits/);
+ await assert.rejects(productionFetch("/api/studio/create",init),/canceled/);assert.equal(calls.length,0);assert.match(confirmed,/72 credits/);
  allow=true;await productionFetch("/api/studio/create",init);assert.equal(calls.length,1);const headers=new Headers(calls[0].headers);assert.equal(headers.get("X-Studio-Credits-Accepted"),"72");assert.match(headers.get("X-Production-Id")!,/^[a-f0-9-]{36}$/);
  globalThis.fetch=async()=>Response.json({error:"Accounting unavailable"},{status:503});await assert.rejects(productionFetch("/api/studio/create",init),/Accounting unavailable/);
  }finally{globalThis.fetch=oldFetch;dom.window.close();}

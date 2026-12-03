@@ -102,7 +102,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
   kidsSing?:()=>void;
   promptHelpers?:(apply:(seed:QuickSeed)=>void)=>ReactNode; vocalHelpers?:(apply:(seed:QuickSeed)=>void)=>ReactNode;
 }) {
-  const falActive=(engine?.owner===true||engine?.member===true)&&engine.engine==="ace-step";
+  const falActive=engine?.owner===true&&engine.engine==="ace-step";
   connected=connected||falActive;
   const [playStage,setPlayStage]=useState<"start"|"play"|"share">("start");
   const [playChoices,setPlayChoices]=useState<PlayChoices>(defaultPlayChoices),[previousChoices,setPreviousChoices]=useState<PlayChoices|null>(null);
