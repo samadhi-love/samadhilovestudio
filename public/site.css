@@ -1494,3 +1494,17 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
 .bj-frame .bj-read strong { color: #8a6412 !important; }
 .bj-frame .bj-up { margin: 8px 0 0; text-align: center; font-weight: bold; font-size: .85em; color: #8a6412 !important; }
 @media (max-width: 640px) { .bj-frame .bj-up { font-size: 10px; } .bj-frame .bj-read { font-size: 12px; } }
+/* Om coins in the border: larger and brighter so the Om reads clearly (Samadhi, Dec 2 2026). */
+.bj-frame { padding: 56px 56px 42px; }
+.bj-edge-top, .bj-edge-bottom { left: 46px; right: 46px; height: 46px; }
+.bj-edge-left, .bj-edge-right { top: 46px; bottom: 46px; width: 46px; }
+.bj-coin { width: 34px; height: 34px; filter: brightness(1.35) contrast(1.25) drop-shadow(0 0 2px rgba(255, 210, 90, .7)); }
+.bj-corner { width: 40px; height: 40px; filter: brightness(1.35) contrast(1.25); }
+.bj-om { font-size: 26px; }
+@media (max-width: 640px) {
+  .bj-frame { padding: 42px 36px 34px; }
+  .bj-edge-top, .bj-edge-bottom { left: 34px; right: 34px; height: 34px; }
+  .bj-edge-left, .bj-edge-right { top: 34px; bottom: 34px; width: 34px; }
+  .bj-coin { width: 26px; height: 26px; } .bj-om { font-size: 20px; }
+  .bj-corner { width: 30px; height: 30px; }
+}
