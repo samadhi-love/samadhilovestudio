@@ -101,7 +101,7 @@ const json = (k) => JSON.parse(readFileSync(path.join(process.env.STORE_DIR, k),
 async function waitForResearch(c) {
   for (let i = 0; i < 100; i++) {
     const s = JSON.parse((await call("/owner/ai/research/status.json", { cookie: c })).body);
-    if (!s.running) return s;
+    if (!s.running && s.task) return s; // a read caught mid-save shows no task: look again
     await new Promise((r) => setTimeout(r, 20));
   }
   throw new Error("research did not finish");
