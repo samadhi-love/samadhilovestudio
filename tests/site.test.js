@@ -1593,7 +1593,7 @@ test("search engines (Dec 4, 2026 scan): share pictures, short titles and descri
     assert.match(body, /<meta property="og:image" content="[^"]+">/, `${p} share picture`);
     const t = /<title>([^<]*)<\/title>/.exec(body)[1].replace(/&amp;/g, "&");
     assert.ok(t.length <= 70, `${p} title too long: ${t}`);
-    const d = /<meta name="description" content="([^"]*)"/.exec(body)[1];
+    const d = /<meta name="description" content="([^"]*)"/.exec(body)[1].replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
     assert.ok(d.length >= 70 && d.length <= 165, `${p} description length ${d.length}: ${d}`);
     assert.match(body, /application\/ld\+json/, `${p} structured data`);
   }
