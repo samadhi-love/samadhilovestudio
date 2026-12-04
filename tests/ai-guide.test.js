@@ -219,6 +219,10 @@ test("search by meaning updates itself when the library changes, and can be turn
   const r = await syncMeaning({ reason: "test" });
   assert.ok(r.made > 0, "new passages read by themselves");
   assert.ok(calls.voyage > before);
+  const manifest = JSON.parse(readFileSync(store("ai/library/manifest.json"), "utf8"));
+  const { currentLibrary } = await import("../lib/ai/vault.js");
+  assert.equal(manifest.version, currentLibrary().library.version, "the library's saved copy follows the site by itself");
+  assert.ok(existsSync(store(manifest.backup)), "with its dated backup");
   const status = await readAutoStatus(s);
   assert.equal(status.ok, true);
   assert.equal(status.made, r.made);
