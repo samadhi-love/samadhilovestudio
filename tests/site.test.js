@@ -1557,19 +1557,19 @@ test("Breath and the Vital Life Force (Dec 3, 2026): a new tab with four pages, 
 
 test("Dec 3, 2026 teachings: attachment, showing off, lost souls, conscious intention, and the alcohol places section", async () => {
   const want = {
-    "attachment-the-material-world-and-people": ["Be in this world as if you were a stranger", "Let there be spaces in your togetherness", "Dittmar"],
-    "showing-off-vanity-and-the-hidden-heart": ["minor shirk", "673 million", "1.05 billion tonnes", "318 million", "Krasnova"],
+    "attachment-the-material-world-and-people": ["/images/hoarding-alone.jpg", "Be in this world as if you were a stranger", "Let there be spaces in your togetherness", "Dittmar"],
+    "showing-off-vanity-and-the-hidden-heart": ["/images/feast-excess.jpg", "/images/man-without-bread.jpg", "minor shirk", "673 million", "1.05 billion tonnes", "318 million", "Krasnova"],
     "helping-lost-souls-home": ["Edith Fiore", "Sahih Muslim 1631", "never fail to bring relief", "doctor or mental-health professional first"],
     "the-power-of-conscious-intention": ["I AM THAT I AM", "Gollwitzer", "Kross", "does not override"],
     "alcohol-spirit-against-spirit": ["Places of drinking and the company we bring home", "Sigalovada", "light is always stronger"],
-    "greed-wanting-more-than-we-need": ["Selfish gain"],
+    "greed-wanting-more-than-we-need": ["Selfish gain", "/images/greed-gold.jpg"],
     "the-body-as-a-sacred-vessel": ["Sahih al-Bukhari 5199", "Leviticus Rabbah 34:3", "Middle Way"],
     "healing-through-presence": ["Lieberman", "Kuyken", "hatred ceases by love"],
     "boundaries-and-spiritual-protection": ["Compassionate people are boundaried people", "Proverbs 4:23"],
     "sound-healing-frequencies-and-tools": ["528 Hz", "ISO 16", "Goldsby", "not scientifically proven", "Didgeridoo", "/images/sound-gong.jpg", "/images/sound-crystal.jpg", "/images/sound-forks.jpg", "/images/sound-bowls.jpg"],
     "unity": ["Unity in diversity", "Truth is one"],
     "service-love-in-action": ["Service without ego", "We wish for no reward nor thanks"],
-    "we-are-visitors-on-this-planet": ["sojourners", "Sahih Muslim 2742", "written for a film script in 1971", "/images/breath-ocean.jpg"],
+    "we-are-visitors-on-this-planet": ["sojourners", "Sahih Muslim 2742", "written for a film script in 1971", "/images/breath-ocean.jpg", "/images/river-litter.jpg", "/images/sea-plastic.jpg", "/images/forest-cut.jpg"],
   };
   for (const [slug, phrases] of Object.entries(want)) {
     const page = await call(`/teachings/${slug}`);

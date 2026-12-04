@@ -91,17 +91,33 @@
 "small": "evil-live-plaque.w800.webp",
 "w": 1600
 },
+"feast-excess.jpg": {
+"small": "feast-excess.w800.webp",
+"w": 1600
+},
 "flute-bow-lotus.jpg": {
 "small": "flute-bow-lotus.w800.webp",
+"w": 1600
+},
+"forest-cut.jpg": {
+"small": "forest-cut.w800.webp",
 "w": 1600
 },
 "gods-love-plaque.jpg": {
 "small": "gods-love-plaque.w800.webp",
 "w": 1600
 },
+"greed-gold.jpg": {
+"small": "greed-gold.w800.webp",
+"w": 1600
+},
 "hero-scroll.jpg": {
 "small": "hero-scroll.w800.webp",
 "w": 1792
+},
+"hoarding-alone.jpg": {
+"small": "hoarding-alone.w800.webp",
+"w": 1600
 },
 "holy-land-map.jpg": {
 "small": "holy-land-map.w800.webp",
@@ -155,6 +171,10 @@
 "small": "love-tableau.w800.webp",
 "w": 1792
 },
+"man-without-bread.jpg": {
+"small": "man-without-bread.w800.webp",
+"w": 1600
+},
 "mary-lily.jpg": {
 "small": "mary-lily.w800.webp",
 "w": 1600
@@ -179,6 +199,10 @@
 "small": "prophets-lights.w800.webp",
 "w": 1600
 },
+"river-litter.jpg": {
+"small": "river-litter.w800.webp",
+"w": 1600
+},
 "rose-cross.jpg": {
 "small": "rose-cross.w800.webp",
 "w": 1200
@@ -197,6 +221,10 @@
 },
 "scroll-of-light.jpg": {
 "small": "scroll-of-light.w800.webp",
+"w": 1600
+},
+"sea-plastic.jpg": {
+"small": "sea-plastic.w800.webp",
 "w": 1600
 },
 "seven-heavens.jpg": {
