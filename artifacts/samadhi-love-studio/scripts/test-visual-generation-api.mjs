@@ -115,7 +115,8 @@ checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:sin
 {const singing=create(id(),{mode:"sing",faceConsent:"permission",prompt:singPrompt,reference:"singer",audio:"chorus-voice"});const r=await result(singing);checked(r.job.status==="pending"&&r.job.mode==="sing"&&!("audio" in r.job),"singing shot accepted; its audio stays private");
  const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);const url=requests.filter(x=>x.method==="POST").at(-1).url;
  checked(sent.model_id==="creatify-aurora-2"&&sent.image?.type==="inline_base64"&&sent.audio?.mime_type==="audio/wav"&&!("prompt" in sent)&&/flows\/video/.test(url),"lip-sync model gets only the photo and the sung audio, on the video endpoint");
- await result(singing);checked(providerPosts===1,"a repeated singing request is not charged twice");checked((await post({...singing,audio:"wrong-kind"})).status===409,"same request ID cannot change its audio");}
+ await result(singing);checked(providerPosts===1,"a repeated singing request is not charged twice");checked((await post({...singing,audio:"wrong-kind"})).status===409,"same request ID cannot change its audio");
+ providerStatus="failed";const doneSinging=await refresh(singing.id);checked(doneSinging.job.status==="failed"&&!objects.has("lyric-assets/owner/song/chorus-voice"),"once the singing shot is finished, its prepared audio is deleted");providerStatus="pending";}
 
 // Studio credits (Dec 2026): members paying with credits use the Studio's key; credits are held, then kept on success or refunded on failure.
 {

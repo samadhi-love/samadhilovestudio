@@ -51,7 +51,7 @@ export function musicVideoPlan(project: LyricProject, settings: MusicVideoSettin
   const references = facesOk ? settings.references : [];
   const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: references.length > 0, look };
   const pictures: PlannedVisual[] = settings.images.length ? [] : scenes.map(scene => ({
-    key: "picture:" + scene.key, tag: sceneTag(look, scene.name), mode: "image", prompt: musicScenePrompt(scene, input),
+    key: "picture:" + scene.key, tag: sceneTag(look, scene.name), mode: "image", prompt: musicScenePrompt(scene, { ...input, note: settings.sceneNotes?.[scene.name] }),
     ...(references.length ? { references } : {}),
   }));
   const pictureStates = planStates(pictures, jobs, p.sourceAudioId);
@@ -83,14 +83,16 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
   const [description, setDescription] = useState(settings.lookId === "custom" ? settings.style : "");
   const [savedLooks, setSavedLooks] = useState<SavedLook[]>([]);
   const [rights, setRights] = useState(false), [billing, setBilling] = useState(false);
+  // Redo and edit one scene: a paid redo needs a second click that shows its price.
+  const [confirmRedo, setConfirmRedo] = useState(""), [editing, setEditing] = useState(""), [noteDraft, setNoteDraft] = useState("");
   const [consentKind, setConsentKind] = useState<"" | "me" | "permission">(""), [adultsOk, setAdultsOk] = useState(false), [notFamous, setNotFamous] = useState(false);
-  const [running, setRunning] = useState(false), [working, setWorking] = useState(false);
+  const [running, setRunning] = useState(false), [working, setWorking] = useState(false), [watching, setWatching] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
   const song = useRef(p.sourceSongId); song.current = p.sourceSongId;
   // The decoded song (voice-only when you separated it) is kept while this page is open, so each singing shot is cut quickly.
   const decoded = useRef<{ url: string; buffer: AudioBuffer } | null>(null);
   // A decoded song can take about 100 MB; let it go as soon as a batch stops (or the page closes).
-  useEffect(() => { if (!running) decoded.current = null; }, [running]);
+  useEffect(() => { if (!running && !watching) decoded.current = null; }, [running, watching]);
   const voiceUrl = p.vocalAsset ? assetUrl(p.sourceSongId, p.vocalAsset) : audioUrl;
   async function prepareSungPart(range: { start: number; end: number }) {
     if (decoded.current?.url !== voiceUrl) decoded.current = { url: voiceUrl, buffer: await decodeProjectAudio(voiceUrl) };
@@ -150,10 +152,13 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
 
   // While running: start what fits (three at a time), check progress every 8 seconds, and stop when all is made.
   useEffect(() => {
-    if (!running || !loaded || working) return;
+    if ((!running && !watching) || !loaded || working) return;
     const target = p.sourceSongId;
-    const toStart = nextToStart(plan, library.jobs, p.sourceAudioId);
+    // Watching (after a single redo or sample) only checks on what is running; it never starts the rest of the batch.
+    const toStart = running ? nextToStart(plan, library.jobs, p.sourceAudioId) : [];
     if (!toStart.length && !active.length) {
+      setWatching(false);
+      if (!running) { setNotice(failed.length ? "That one could not be made. Try again, or change its description." : "Done. Look at the new scene above."); return; }
       setRunning(false);
       setNotice(failed.length ? `${failed.length} could not be made. Press “Try the failed ones again”, or change the description.` : "Everything is made. Press “Put it in my video”.");
       return;
@@ -177,7 +182,7 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
       finally { if (alive.current) setWorking(false); }
     }, toStart.length ? 0 : 8000);
     return () => { stopped = true; window.clearTimeout(timer); };
-  }, [running, loaded, working, plan, library.jobs]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [running, watching, loaded, working, plan, library.jobs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function chooseLook(look: SavedLook & { id?: string }) {
     setBilling(false);
@@ -224,12 +229,19 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
     update({ faceConsent: { kind: consentKind, at: new Date().toISOString() } });
     setNotice(consentKind === "me" ? "Confirmed: the photos show you." : "Confirmed: the person gave you permission.");
   }
+  /** Make one item now: a scene picture again, a scene's clip again, or the first picture as a sample. */
+  async function makeOne(item: PlannedVisual, label: string) {
+    setConfirmRedo(""); setWorking(true); setError("");
+    try { mergeJob(await start(item, p.sourceSongId)); setNotice(`${label}. It appears here when it is ready; keep this page open.`); setWatching(true); }
+    catch (e) { fail(e); }
+    finally { if (alive.current) setWorking(false); }
+  }
   async function retryFailed() {
     setWorking(true); setError("");
     try {
       for (const item of failed.slice(0, Math.max(0, 3 - active.length)))
         mergeJob(await start(item, p.sourceSongId));
-      setRunning(true);
+      setWatching(true);
     } catch (e) { fail(e); }
     finally { if (alive.current) setWorking(false); }
   }
@@ -343,10 +355,12 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
         : <>
           <p role="status" className="lvp-note">{settings.images.length ? `${scenes.length} of your pictures` : `${readyPictures} of ${picturesNeeded} pictures ready`}{settings.clips ? ` · ${readyClips} of ${clipsNeeded} moving clips ready` : ""}{singNeeded ? ` · ${readySing} of ${singNeeded} singing shots ready` : ""}{active.length ? ` · ${active.length} being made` : ""}</p>
           {!settings.style && <p className="notice">Choose or describe a look first.</p>}
+          {!!settings.style && <label className="lvp-check"><input type="checkbox" checked={rights} disabled={locked} onChange={e => setRights(e.target.checked)}/> I have permission to send my lyrics, story and pictures to the AI service to make these.</label>}
+          {!!settings.style && readyPictures === 0 && picturesNeeded > 1 && !running && !active.length && plan[0]?.mode === "image" && states[0]?.state === "missing" &&
+            <div className="actions"><button type="button" disabled={locked || !rights} onClick={() => void makeOne(plan[0], "Making one sample picture")}>Make 1 sample picture first{studioCredits ? ` · ${studioCredits.prices.picture} credits` : ""}</button><span className="muted">See the look before paying for every scene.</span></div>}
           {(missingPictures > 0 || missingClips > 0 || missingSing > 0) && settings.style && <>
             {studioCredits ? <p className="mv-cost"><strong>{creditsNeeded} credits</strong> for {[missingPictures && `${missingPictures} picture${missingPictures === 1 ? "" : "s"}`, missingClips && `${missingClips} moving clip${missingClips === 1 ? "" : "s"}`, missingSing && `${missingSing} singing shot${missingSing === 1 ? "" : "s"} (${Math.ceil(singSeconds)} seconds of singing)`].filter(Boolean).join(", ")}. You have {studioCredits.balance} credits. Credits are only kept for what is actually made; anything that fails is refunded.{settings.clips && !settings.images.length ? " Clips are made after their pictures are ready." : ""}</p>
             : <p className="mv-cost"><strong>Estimated cost: {cost.text}</strong> for {[missingPictures && `${missingPictures} picture${missingPictures === 1 ? "" : "s"}`, missingClips && `${missingClips} moving clip${missingClips === 1 ? "" : "s"}`, missingSing && `${missingSing} singing shot${missingSing === 1 ? "" : "s"} (${Math.ceil(singSeconds)} seconds of singing)`].filter(Boolean).join(", ")}. Billed by ElevenLabs to your own account; your ElevenLabs account shows the exact amount.{settings.clips && !settings.images.length ? " Clips are made after their pictures are ready." : ""}</p>}
-            <label className="lvp-check"><input type="checkbox" checked={rights} disabled={locked} onChange={e => setRights(e.target.checked)}/> I have permission to send my lyrics, story and pictures to ElevenLabs to make these.</label>
             <label className="lvp-check"><input type="checkbox" checked={billing} disabled={locked} onChange={e => setBilling(e.target.checked)}/> {studioCredits ? `I accept using up to ${creditsNeeded} credits.` : "I accept this paid generation."}</label>
             <div className="actions">{running
               ? <button type="button" disabled={working} onClick={() => setRunning(false)}>Pause after the ones already started</button>
@@ -358,7 +372,22 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
             const look = lookKey(settings.lookId, settings.style);
             const picture = scene.picture ?? planStates([{ key: "", tag: sceneTag(look, scene.name), mode: "image", prompt: "" }], library.jobs, p.sourceAudioId)[0].job;
             const asset = typeof picture === "string" ? picture : picture?.status === "ready" ? picture.asset : undefined;
-            return <figure key={scene.key}>{asset ? <img src={assetUrl(p.sourceSongId, asset)} alt={scene.name}/> : <div className="mv-placeholder">{typeof picture === "object" && picture ? picture.status === "failed" ? "Could not be made" : "Being made…" : "Not made yet"}</div>}<figcaption>{scene.name}</figcaption></figure>;
+            const pictureItem = plan.find(item => item.key === "picture:" + scene.key), clipItem = plan.find(item => item.key === "clip:" + scene.key);
+            const remaking = library.jobs.some(job => visualRunning(job) && (job.prompt.startsWith(sceneTag(look, scene.name)) || job.prompt.startsWith(clipTag(look, scene.name))));
+            const price = (item?: PlannedVisual) => studioCredits && item ? ` · ${visualCreditPrice(studioCredits, item.mode)} credits` : "";
+            const redoButton = (item: PlannedVisual | undefined, key: string, label: string) => item && (confirmRedo === key
+              ? <button type="button" className="small primary" disabled={locked || !rights} onClick={() => void makeOne(item, label === "Redo picture" ? `Making a new picture for ${scene.name}` : `Making a new clip for ${scene.name}`)}>Confirm{price(item)}</button>
+              : <button type="button" className="small" disabled={locked || !rights || remaking} onClick={() => setConfirmRedo(key)}>{label}</button>);
+            return <figure key={scene.key}>
+              {asset && !scene.picture && <div className="mv-scene-tools">
+                {redoButton(pictureItem, "picture:" + scene.key, "Redo picture")}
+                {settings.clips && redoButton(clipItem, "clip:" + scene.key, "Redo clip")}
+                <button type="button" className="small" disabled={locked} onClick={() => { setEditing(editing === scene.name ? "" : scene.name); setNoteDraft(settings.sceneNotes?.[scene.name] ?? ""); }}>Edit</button>
+                {remaking && <span className="muted">making a new one…</span>}
+              </div>}
+              {editing === scene.name && <div className="mv-scene-edit"><textarea rows={2} maxLength={300} value={noteDraft} placeholder="Add to this scene, e.g. dancing in the rain, close-up of hands on a guitar" onChange={e => setNoteDraft(e.target.value)}/>
+                <div className="actions"><button type="button" className="small primary" disabled={locked} onClick={() => { const notes = { ...settings.sceneNotes }; if (noteDraft.trim()) notes[scene.name] = noteDraft.trim(); else delete notes[scene.name]; update({ sceneNotes: notes }); setEditing(""); setNotice(`Saved. Press “Redo picture” on ${scene.name} to make it with your description.`); }}>Save description</button></div></div>}
+              {asset ? <img src={assetUrl(p.sourceSongId, asset)} alt={scene.name}/> : <div className="mv-placeholder">{typeof picture === "object" && picture ? picture.status === "failed" ? "Could not be made" : "Being made…" : "Not made yet"}</div>}<figcaption>{scene.name}</figcaption></figure>;
           })}</div>
           {everythingReady && <div className="actions"><button type="button" className="primary" disabled={locked} onClick={() => void putInVideo()}>Put it in my video</button></div>}
         </>}

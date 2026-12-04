@@ -41,7 +41,10 @@ function wavSeconds(bytes:Uint8Array){
 }
 /** Credits move only when the outcome is known: kept when the result is saved, returned when it fails. */
 async function settleVisual(owner:string,job:StoredJob){
-  if(job.funding!=="studio"||(job.status!=="ready"&&job.status!=="failed"))return;
+  if(job.status!=="ready"&&job.status!=="failed")return;
+  // The prepared piece of the song a singing shot used is only needed until the shot is finished; then it is deleted.
+  if(job.audio&&visualId(job.audio))try{await env.BUCKET?.delete(`lyric-assets/${encodeURIComponent(owner)}/${job.song}/${job.audio}`);}catch{/* a leftover file is harmless */}
+  if(job.funding!=="studio")return;
   try{await settleJob(owner,job.id,job.status==="failed");}catch{/* The held job stays visible in Credits & Usage for owner recovery. */}
 }
 const prefix = (owner:string,song:string) => `lyric-assets/${encodeURIComponent(owner)}/${song}/`;

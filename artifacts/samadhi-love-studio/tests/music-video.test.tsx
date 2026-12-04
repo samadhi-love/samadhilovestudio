@@ -239,3 +239,17 @@ test("faces of real people: confirmed adults only, never for stories about child
   assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, faceConsent: { kind: "me", at: "2026-12-04T12:00:00.000Z" } }), true);
   assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, faceConsent: { kind: "someone", at: "x" } }), false);
 });
+
+test("your own description for one scene goes into that scene only", async () => {
+  const { musicVideoPlan } = await import("../app/music-video-panel");
+  const settings = { ...defaultMusicVideo, kind: "music" as const, lookId: "city-night", lookName: "City Night", style: "night city", sceneNotes: { Chorus: "dancing in the rain" } };
+  const plan = musicVideoPlan(makeProject(settings), settings, []);
+  assert.match(plan.find(p => p.key === "picture:chorus")!.prompt, /In this scene: dancing in the rain\./);
+  assert.doesNotMatch(plan.find(p => p.key === "picture:verse")!.prompt, /dancing in the rain/);
+  assert.ok(plan.find(p => p.key === "picture:chorus")!.prompt.startsWith(sceneTag("city-night", "Chorus")), "same tag, so a redo replaces the old picture");
+  assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, sceneNotes: { Chorus: "x".repeat(301) } }), false);
+  assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, sceneNotes: { Chorus: "close-up of hands" } }), true);
+  const newer = job({ prompt: plan[0].prompt, createdAt: new Date(Date.now() + 1000).toISOString() });
+  const older = job({ prompt: plan[0].prompt, createdAt: new Date(Date.now() - 1000).toISOString() });
+  assert.equal(planStates([plan[0]], [older, newer], source)[0].job?.id, newer.id, "after a redo, the newest picture is used");
+});

@@ -519,6 +519,8 @@ export type MusicVideoSettings = {
   sing: string[];
   /** Who the face photos show, confirmed by the member: themselves, or an adult who gave permission (Dec 2026). */
   faceConsent?: { kind: "me" | "permission"; at: string };
+  /** Your own extra description for single scenes, by scene name ("Chorus": "dancing in the rain"). */
+  sceneNotes?: Record<string, string>;
 };
 export const defaultMusicVideo: MusicVideoSettings = { kind: "lyric", lookId: "", lookName: "", style: "", story: "", lyrics: true, clips: false, references: [], images: [], sing: [] };
 export function isMusicVideoSettings(value: unknown): value is MusicVideoSettings {
@@ -529,5 +531,7 @@ export function isMusicVideoSettings(value: unknown): value is MusicVideoSetting
     Array.isArray(v.references) && v.references.length <= 5 && v.references.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
     Array.isArray(v.images) && v.images.length <= 8 && v.images.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
     (v.sing === undefined || Array.isArray(v.sing) && v.sing.length <= 8 && v.sing.every(name => typeof name === "string" && name.length > 0 && name.length <= 60)) &&
+    (v.sceneNotes === undefined || !!v.sceneNotes && typeof v.sceneNotes === "object" && !Array.isArray(v.sceneNotes) &&
+      Object.keys(v.sceneNotes).length <= 12 && Object.entries(v.sceneNotes).every(([name, note]) => name.length > 0 && name.length <= 60 && typeof note === "string" && note.length <= 300)) &&
     (v.faceConsent === undefined || !!v.faceConsent && (v.faceConsent.kind === "me" || v.faceConsent.kind === "permission") && typeof v.faceConsent.at === "string" && !Number.isNaN(Date.parse(v.faceConsent.at)));
 }

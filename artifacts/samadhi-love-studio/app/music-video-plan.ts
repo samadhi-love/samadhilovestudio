@@ -86,6 +86,8 @@ export type ScenePlanInput = {
   withPerson?: boolean;
   /** From lookKey(). */
   look: string;
+  /** Your own extra description for this one scene. */
+  note?: string;
 };
 
 const clip = (text: string, max: number) => text.replace(/\s+/g, " ").trim().slice(0, max);
@@ -96,9 +98,10 @@ export function musicScenePrompt(part: PartScene, input: ScenePlanInput) {
   const title = clip(input.title, 80);
   const story = input.story?.trim() ? ` The video's story: ${clip(input.story, 400)}.` : "";
   const words = part.lyrics ? ` The words sung here: "${clip(part.lyrics, 260)}".` : "";
+  const note = input.note?.trim() ? ` In this scene: ${clip(input.note, 300)}.` : "";
   const person = input.withPerson ? " The main person is the same person shown in the reference photos: same face, hair, skin tone and build." : "";
   const space = input.kind === "lyric" ? " Leave calm open space where lyrics can be read." : "";
-  const prompt = `${sceneTag(input.look, part.name)} ${what} for the ${part.name.toLowerCase()}${title ? ` of the song "${title}"` : ""}.${story}${words} Look: ${clip(input.style, 300)}.${person} Photorealistic, natural light, real places and real people, cinematic composition, tasteful and modest, no text, no lettering, no logos.${space}`;
+  const prompt = `${sceneTag(input.look, part.name)} ${what} for the ${part.name.toLowerCase()}${title ? ` of the song "${title}"` : ""}.${story}${note}${words} Look: ${clip(input.style, 300)}.${person} Photorealistic, natural light, real places and real people, cinematic composition, tasteful and modest, no text, no lettering, no logos.${space}`;
   return prompt.slice(0, 1500);
 }
 
