@@ -139,10 +139,10 @@
       if (Date.now() >= endAt && i % steps.length === 0) { reset("Well done. Rest for a moment and notice how you feel."); chime(false); return; }
       const [type, secs, text, side] = steps[i % steps.length];
       phase.textContent = text;
-      if (type === "in") scale(1, secs); else if (type === "out") scale(0.45, secs);
+      if (type === "in") scale(1, secs); else if (type === "inpart") scale(0.82, secs); else if (type === "out") scale(0.45, secs);
       if (left) left.classList.toggle("on", side === "left");
       if (right) right.classList.toggle("on", side === "right");
-      chime(type === "in");
+      chime(type === "in" || type === "inpart");
       countdown(secs);
       later(() => runSteps(endAt, i + 1), secs * 1000);
     }
