@@ -1,3 +1,5 @@
+**Claude/Replit agents: read LATER.md first** (everything postponed, so nothing is forgotten).
+
 # Latest update — song lifecycle
 
 Every song now has one **⋯** menu for listening, **Shape**, video, saved vocal ideas, private sharing, public release review, downloads, duplication, project/playlist organization and soft deletion. Shape reuses the waveform/streaming editor for trim, cut, copy/paste, move, ending fade and non-destructive versions with Undo. Moved/copied captions follow the actual clip order and flag changed areas for review.
