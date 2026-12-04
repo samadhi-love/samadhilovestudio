@@ -125,7 +125,10 @@ test("the plan makes each part's picture, then its clip once the picture is read
   const withPhotos = { ...settings, images: ["my-1", "my-2", "my-3"] };
   const mine = musicVideoPlan(makeProject(withPhotos), withPhotos, []);
   assert.deepEqual(mine.map(p => [p.mode, p.reference]), [["animate", "my-1"], ["animate", "my-2"], ["animate", "my-3"]], "your own pictures are not regenerated");
-  const people = { ...settings, clips: false, references: ["me-1", "me-2"] };
+  const consent = { kind: "me" as const, at: "2026-12-04T12:00:00.000Z" };
+  const unconfirmed = { ...settings, clips: false, references: ["me-1", "me-2"] };
+  assert.equal(musicVideoPlan(makeProject(unconfirmed), unconfirmed, [])[0].references, undefined, "photos of a person are not used until you confirm whose face it is");
+  const people = { ...unconfirmed, faceConsent: consent };
   assert.deepEqual(musicVideoPlan(makeProject(people), people, [])[0].references, ["me-1", "me-2"]);
 });
 
@@ -188,7 +191,7 @@ test("singing shots join the plan after the photo exists and add their seconds t
   const project = makeProject(settings);
   let plan = musicVideoPlan(project, settings, []);
   assert.ok(!plan.some(p => p.mode === "sing"), "waits for a photo of the singer");
-  const withMe = { ...settings, references: ["me-1"] };
+  const withMe = { ...settings, references: ["me-1"], faceConsent: { kind: "me" as const, at: "2026-12-04T12:00:00.000Z" } };
   plan = musicVideoPlan(makeProject(withMe), withMe, []);
   const sing = plan.find(p => p.mode === "sing")!;
   assert.equal(sing.reference, "me-1");
@@ -215,4 +218,24 @@ test("the singing model receives only the photo and the sung audio", async () =>
   const photo = { content_base64: "AAAA", mime_type: "image/png" }, voice = { content_base64: "BBBB", mime_type: "audio/wav" };
   assert.deepEqual(visualPayload("sing", "Music video singing (x): Chorus.", "wide", photo, [], voice), {
     model_id: "creatify-aurora-2", image: { type: "inline_base64", ...photo }, audio: { type: "inline_base64", ...voice }, resolution: "720p" });
+});
+
+test("faces of real people: confirmed adults only, never for stories about children", async () => {
+  const { mentionsChildren } = await import("../app/music-video-plan");
+  const { facesAllowed, musicVideoPlan } = await import("../app/music-video-panel");
+  assert.equal(mentionsChildren("A father walks home through the village"), false);
+  assert.equal(mentionsChildren("Two kids play on the beach at sunset"), true);
+  assert.equal(mentionsChildren("a little girl dancing"), true);
+  assert.equal(mentionsChildren('Look: candles. The words sung here: "I am a child of light".'), false, "lyrics in quotes don't count");
+  assert.equal(mentionsChildren("A teenager skating"), true);
+  const base = { ...defaultMusicVideo, kind: "music" as const, lookId: "live-stage", lookName: "Live Stage", style: "concert", references: ["me-1"], sing: ["Chorus"] };
+  assert.equal(facesAllowed(base), false, "no consent yet");
+  const ok = { ...base, faceConsent: { kind: "permission" as const, at: "2026-12-04T12:00:00.000Z" } };
+  assert.equal(facesAllowed(ok), true);
+  const kids = { ...ok, story: "A mother and her children laugh in the kitchen" };
+  assert.equal(facesAllowed(kids), false);
+  const plan = musicVideoPlan(makeProject(kids), kids, []);
+  assert.ok(plan.every(p => !p.references && p.mode !== "sing"), "no faces and no singing shots for a story about children");
+  assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, faceConsent: { kind: "me", at: "2026-12-04T12:00:00.000Z" } }), true);
+  assert.equal(isMusicVideoSettings({ ...defaultMusicVideo, faceConsent: { kind: "someone", at: "x" } }), false);
 });

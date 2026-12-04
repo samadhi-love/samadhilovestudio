@@ -91,10 +91,16 @@ const probe=spawnSync("ffprobe",["-v","error","-show_entries","stream=codec_name
 reset();const changed=create();await result(changed);state.studio.songs[0].audioId="new-recording";state.studio.songs[0].audioHistory=[{audioId:"recording"}];providerStatus="completed";body=await refresh(changed.id);checked(body.job.source==="recording","old source remains pinned after replacement");state.studio.songs[0].deletedAt=new Date().toISOString();checked((await post({action:"refresh",song:"song",id:changed.id})).status===404,"deleted song jobs cannot be opened");
 // Reference photos of the artist (Dec 2026): sent as the picture model's reference images, owner-only, at most five.
 reset();await bucket.put("lyric-assets/owner/song/me-1",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});await bucket.put("lyric-assets/owner/song/me-2",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});
-{const withMe=create(id(),{references:["me-1","me-2"]});const r=await result(withMe);checked(r.job.status==="pending"&&!("references" in r.job),"reference photos accepted and kept private");const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);checked(Array.isArray(sent.images)&&sent.images.length===2&&sent.images[0].type==="inline_base64"&&sent.images[0].mime_type==="image/png","reference photos sent as the picture model's reference images");
+{const withMe=create(id(),{references:["me-1","me-2"],faceConsent:"me"});const r=await result(withMe);checked(r.job.status==="pending"&&!("references" in r.job),"reference photos accepted and kept private");const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);checked(Array.isArray(sent.images)&&sent.images.length===2&&sent.images[0].type==="inline_base64"&&sent.images[0].mime_type==="image/png","reference photos sent as the picture model's reference images");
  await result(withMe);checked(providerPosts===1,"retry with the same reference photos is not charged twice");checked((await post({...withMe,references:["me-1"]})).status===409,"same request ID cannot change its reference photos");}
-checked((await post(create(id(),{references:["a","b","c","d","e","f"]}))).status===400,"more than five reference photos rejected");checked((await post(create(id(),{references:["me-1","me-1"]}))).status===400,"repeated reference photo rejected");
-await bucket.put("lyric-assets/other/song/stranger",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});checked((await post(create(id(),{references:["stranger"]}))).status===400,"another owner's photo cannot be a reference");
+checked((await post(create(id(),{references:["a","b","c","d","e","f"]}))).status===400,"more than five reference photos rejected");
+checked((await post(create(id(),{references:["me-1"]}))).status===400&&providerPosts===1,"a photo of a person needs confirmation of whose face it is");
+checked((await post(create(id(),{references:["me-1"],faceConsent:"me",prompt:"Two kids play on the beach at sunset"}))).status===400&&providerPosts===1,"photos of real people are refused for scenes about children");
+{const quoted=await post(create(id(),{references:["me-1"],faceConsent:"me",prompt:'Candles. The words sung here: "I am a child of light".'}));checked(quoted.status===200,"lyrics in quotes are not mistaken for a story about children");
+ const stored=[...objects.entries()].filter(([k])=>k.includes("/visual-jobs/")).map(([,v])=>JSON.parse(new TextDecoder().decode(v.data))).find(j=>j.prompt.includes("child of light"));
+ checked(stored.faceConsent==="me"&&!Number.isNaN(Date.parse(stored.consentAt)),"whose face it is, and when, is recorded privately");
+ checked(!("faceConsent" in (await quoted.json()).job),"the consent record is not sent back to the page");}checked((await post(create(id(),{references:["me-1","me-1"],faceConsent:"me"}))).status===400,"repeated reference photo rejected");
+await bucket.put("lyric-assets/other/song/stranger",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});checked((await post(create(id(),{references:["stranger"],faceConsent:"me"}))).status===400,"another owner's photo cannot be a reference");
 {const before=providerPosts;await result(create(id(),{mode:"animate",reference:"me-1",references:["me-2"]}));const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);checked(providerPosts===before+1&&!("images" in sent)&&!!sent.start_frame,"moving clips ignore reference photos and use their starting picture");}
 
 // Singing shots (Dec 2026): a photo plus a prepared WAV piece of the song, sent to the lip-sync model only.
@@ -103,10 +109,10 @@ const wav=new Uint8Array(44+22050*2*2);wav.set(new TextEncoder().encode("RIFF"),
 await bucket.put("lyric-assets/owner/song/chorus-voice",wav,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"lipsync"}});
 await bucket.put("lyric-assets/owner/song/wrong-kind",wav,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"reference"}});
 const singPrompt="Music video singing (live-stage): Chorus. The singer sings the chorus of this song.";
-checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer"}))).status===400,"a singing shot needs its sung audio");
-checked((await post(create(id(),{mode:"sing",prompt:singPrompt,audio:"chorus-voice"}))).status===400,"a singing shot needs a photo");
-checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer",audio:"wrong-kind"}))).status===400,"only prepared singing audio is accepted");
-{const singing=create(id(),{mode:"sing",prompt:singPrompt,reference:"singer",audio:"chorus-voice"});const r=await result(singing);checked(r.job.status==="pending"&&r.job.mode==="sing"&&!("audio" in r.job),"singing shot accepted; its audio stays private");
+checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:singPrompt,reference:"singer"}))).status===400,"a singing shot needs its sung audio");
+checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:singPrompt,audio:"chorus-voice"}))).status===400,"a singing shot needs a photo");
+checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:singPrompt,reference:"singer",audio:"wrong-kind"}))).status===400,"only prepared singing audio is accepted");
+{const singing=create(id(),{mode:"sing",faceConsent:"permission",prompt:singPrompt,reference:"singer",audio:"chorus-voice"});const r=await result(singing);checked(r.job.status==="pending"&&r.job.mode==="sing"&&!("audio" in r.job),"singing shot accepted; its audio stays private");
  const sent=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);const url=requests.filter(x=>x.method==="POST").at(-1).url;
  checked(sent.model_id==="creatify-aurora-2"&&sent.image?.type==="inline_base64"&&sent.audio?.mime_type==="audio/wav"&&!("prompt" in sent)&&/flows\/video/.test(url),"lip-sync model gets only the photo and the sung audio, on the video endpoint");
  await result(singing);checked(providerPosts===1,"a repeated singing request is not charged twice");checked((await post({...singing,audio:"wrong-kind"})).status===409,"same request ID cannot change its audio");}
@@ -150,7 +156,7 @@ checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer
   const clip=create(id(),{mode:"animate",reference:"me",prompt:"Slow drift",creditsAccepted:100});providerStatus="pending";await result(clip);checked(wallet()===400,"a moving clip holds 100 credits");
   const half=new Uint8Array(44+22050*2*15);half.set(new TextEncoder().encode("RIFF"),0);half.set(new TextEncoder().encode("WAVE"),8);const v=new DataView(half.buffer);v.setUint16(22,1,true);v.setUint32(24,22050,true);v.setUint16(34,16,true);v.setUint32(40,22050*2*15,true);
   await bucket.put("lyric-assets/owner/song/fifteen",half,{httpMetadata:{contentType:"audio/wav"},customMetadata:{kind:"lipsync"}});
-  const singReq=extra=>create(id(),{mode:"sing",prompt:"Music video singing (k): Chorus. sings",reference:"me",audio:"fifteen",...extra});
+  const singReq=extra=>create(id(),{mode:"sing",faceConsent:"me",prompt:"Music video singing (k): Chorus. sings",reference:"me",audio:"fifteen",...extra});
   checked((await post(singReq({creditsAccepted:200}))).status===402,"singing is priced from the real audio length");
   await result(singReq({creditsAccepted:300}));checked(wallet()===100,"a 15-second singing shot holds 300 credits");
   lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();checked(!JSON.stringify(lib).includes("fixture-studio-key"),"the Studio's key is never shown");
@@ -182,7 +188,7 @@ checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer
   checked(providerPosts===2&&falPosts.length===3,"the owner's routing setting changes the order without a rebuild");delete state.env.STUDIO_VISUAL_ROUTE;
 
   await bucket.put("lyric-assets/owner/song/face",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});
-  clearJobs();await result(create(id(),{references:["face"]}));const withPhotos=falPosts.at(-1);
+  clearJobs();await result(create(id(),{references:["face"],faceConsent:"me"}));const withPhotos=falPosts.at(-1);
   checked(withPhotos.path==="/fal-ai/nano-banana/edit"&&withPhotos.body.image_urls.length===1&&withPhotos.body.image_urls[0].startsWith("data:image/png;base64,"),"photos of the artist go to the photo-keeping picture model");
 
   downloadUrl="https://v3b.fal.media/files/clip.mp4";mime="video/mp4";output=new Uint8Array([0,0,0,24,...new TextEncoder().encode("ftypisom"),0,0,0,0]);

@@ -24,13 +24,15 @@ export type CreateVisual = {
   audio?: string;
   /** When paying with Studio credits: the exact credits the member approved for this item. */
   creditsAccepted?: number;
+  /** Required for photos of a person and singing shots: the person is the member, or an adult who gave permission. */
+  faceConsent?: "me" | "permission";
 };
 
 /** Starts one paid generation. The id makes it safe to retry: the server never charges twice for the same id. */
 export async function createVisual(input: CreateVisual) {
   const response = await fetch(visualEndpoint, {
     method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-    body: JSON.stringify({ action: "create", ...input, reference: input.reference ?? "", ...(input.references?.length ? { references: input.references } : {}), ...(input.audio ? { audio: input.audio } : {}), ...(input.creditsAccepted !== undefined ? { creditsAccepted: input.creditsAccepted } : {}), billingConsent: true, rightsConsent: true }),
+    body: JSON.stringify({ action: "create", ...input, reference: input.reference ?? "", ...(input.references?.length ? { references: input.references } : {}), ...(input.audio ? { audio: input.audio } : {}), ...(input.creditsAccepted !== undefined ? { creditsAccepted: input.creditsAccepted } : {}), ...(input.faceConsent ? { faceConsent: input.faceConsent } : {}), billingConsent: true, rightsConsent: true }),
   });
   return (await readReply<{ job: VisualJob }>(response, "This picture could not start.")).job;
 }

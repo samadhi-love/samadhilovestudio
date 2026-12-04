@@ -4,7 +4,7 @@ export type ReactionCounts = Record<Reaction, number>;
 export const discoveryCategories = ["Most Loved", "Trending Songs", "New Releases", "Hidden Gems", "Inspirational Music"] as const;
 export type DiscoveryCategory = typeof discoveryCategories[number];
 export const minListenMs = 10_000;
-export const reportReasons = ["Explicit or inappropriate content", "Hateful or harassing content", "Spam or misleading content", "Other community concern"] as const;
+export const reportReasons = ["Explicit or inappropriate content", "Hateful or harassing content", "Spam or misleading content", "Uses someone's face or voice without permission", "Other community concern"] as const;
 
 export type ReleaseStats = { listens: number; reactions: ReactionCounts; shares: number };
 export type Release = {

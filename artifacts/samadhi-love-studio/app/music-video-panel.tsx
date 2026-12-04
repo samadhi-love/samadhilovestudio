@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { assetUrl, defaultMusicVideo, type MusicVideoSettings } from "./lyric-pro-data";
 import type { LyricProject } from "./lyric-video-data";
-import { decodeProjectAudio, uploadLyricAsset } from "./lyric-pro-media";
+import { decodeProjectAudio, deleteLyricAsset, uploadLyricAsset } from "./lyric-pro-media";
 import { wavAudio } from "./recording-dsp";
 import { openFootage } from "./advertising-footage";
 import { applyLookStyle } from "./creator-video-presets";
@@ -11,7 +11,7 @@ import { visualRunning, type VisualJob } from "./visual-generation-data";
 import { createVisual, loadVisualLibrary, refreshVisual, visualCreditPrice, type VisualLibrary } from "./visual-api";
 import {
   clipTag, describedLook, lookKey, maxSingSeconds, monoClip, musicClipPrompt, musicScenePrompt, musicVideoCost, nextToStart, planStates,
-  realisticLookById, realisticLooks, sceneTag, singPrompt, singRange, singTag, type PlannedVisual, type RealisticLook,
+  mentionsChildren, realisticLookById, realisticLooks, sceneTag, singPrompt, singRange, singTag, type PlannedVisual, type RealisticLook,
 } from "./music-video-plan";
 
 type Scene = PartScene & { picture?: string };
@@ -37,15 +37,22 @@ export function musicVideoScenes(project: LyricProject, settings: MusicVideoSett
   return [{ key: "song", name: "Song", lyrics: words }];
 }
 
+/** Real faces (your photos, singing shots) need your confirmation, and are never used for scenes about children. */
+export function facesAllowed(settings: MusicVideoSettings) {
+  return !!settings.faceConsent && !mentionsChildren(`${settings.story} ${settings.style}`);
+}
+
 /** Everything still to make, in order: each scene's picture first, then (if chosen) its moving clip. */
 export function musicVideoPlan(project: LyricProject, settings: MusicVideoSettings, jobs: VisualJob[], title = ""): PlannedVisual[] {
   const p = project.pro!;
   const look = lookKey(settings.lookId, settings.style);
   const scenes = musicVideoScenes(project, settings);
-  const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: settings.references.length > 0, look };
+  const facesOk = facesAllowed(settings);
+  const references = facesOk ? settings.references : [];
+  const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: references.length > 0, look };
   const pictures: PlannedVisual[] = settings.images.length ? [] : scenes.map(scene => ({
     key: "picture:" + scene.key, tag: sceneTag(look, scene.name), mode: "image", prompt: musicScenePrompt(scene, input),
-    ...(settings.references.length ? { references: settings.references } : {}),
+    ...(references.length ? { references } : {}),
   }));
   const pictureStates = planStates(pictures, jobs, p.sourceAudioId);
   const pictureOf = (i: number) => scenes[i].picture ?? (pictureStates[i]?.state === "ready" ? pictureStates[i].job?.asset : undefined);
@@ -56,10 +63,10 @@ export function musicVideoPlan(project: LyricProject, settings: MusicVideoSettin
   });
   // Singing shots: your first photo (or the part's picture) sings the first time that part is sung.
   const sings: PlannedVisual[] = [];
-  if (!settings.images.length) for (const name of settings.sing ?? []) {
+  if (!settings.images.length && facesOk) for (const name of settings.sing ?? []) {
     const i = scenes.findIndex(scene => scene.name === name);
     if (i < 0) continue;
-    const photo = settings.references[0] ?? pictureOf(i);
+    const photo = references[0] ?? pictureOf(i);
     const firstWords = project.cues.find(cue => cue.text.trim())?.time ?? p.range.start;
     const range = singRange(p.sections, name, firstWords, p.duration);
     if (photo && range) sings.push({ key: "sing:" + scenes[i].key, tag: singTag(look, name), mode: "sing", prompt: singPrompt(name, look), reference: photo, audioRange: range });
@@ -76,6 +83,7 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
   const [description, setDescription] = useState(settings.lookId === "custom" ? settings.style : "");
   const [savedLooks, setSavedLooks] = useState<SavedLook[]>([]);
   const [rights, setRights] = useState(false), [billing, setBilling] = useState(false);
+  const [consentKind, setConsentKind] = useState<"" | "me" | "permission">(""), [adultsOk, setAdultsOk] = useState(false), [notFamous, setNotFamous] = useState(false);
   const [running, setRunning] = useState(false), [working, setWorking] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
   const song = useRef(p.sourceSongId); song.current = p.sourceSongId;
@@ -96,7 +104,8 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
     const sung = item.mode === "sing" && item.audioRange ? await prepareSungPart(item.audioRange) : undefined;
     const studio = library.credits?.funding === "studio";
     return createVisual({ song: target, source: p.sourceAudioId, id: crypto.randomUUID(), mode: item.mode, prompt: item.prompt, format: project.format, reference: item.reference, references: item.references,
-      audio: sung?.asset, ...(studio ? { creditsAccepted: visualCreditPrice(library.credits, item.mode, sung?.seconds) } : {}) });
+      audio: sung?.asset, ...(studio ? { creditsAccepted: visualCreditPrice(library.credits, item.mode, sung?.seconds) } : {}),
+      ...((item.references?.length || item.mode === "sing") && settings.faceConsent ? { faceConsent: settings.faceConsent.kind } : {}) });
   }
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -137,6 +146,7 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
   const shortOfCredits = !!studioCredits && creditsNeeded > studioCredits.balance;
   const everythingReady = readyPictures >= scenes.length && (!settings.clips || readyClips >= scenes.length) && readySing >= singNeeded && !!settings.style;
   const singableParts = settings.images.length ? [] : scenes.map(scene => scene.name);
+  const childrenStory = mentionsChildren(`${settings.story} ${settings.style}`);
 
   // While running: start what fits (three at a time), check progress every 8 seconds, and stop when all is made.
   useEffect(() => {
@@ -202,6 +212,17 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
       setNotice(field === "images" ? `${added.length} picture${added.length === 1 ? "" : "s"} added.` : `${added.length} photo${added.length === 1 ? "" : "s"} of you added. New pictures will keep the same person.`);
     } catch (e) { fail(e); }
     finally { if (alive.current) setWorking(false); }
+  }
+  /** Take a photo off the list, then delete the file itself (the server keeps it if the video still uses it). */
+  async function removePhoto(field: "images" | "references", id: string) {
+    update({ [field]: settings[field].filter(x => x !== id) } as Partial<MusicVideoSettings>);
+    try { const gone = await deleteLyricAsset(p.sourceSongId, id); setNotice(gone ? "Photo removed and deleted." : "Photo removed. It is still used in your video, so the file was kept."); }
+    catch (e) { fail(e); }
+  }
+  function confirmFaces() {
+    if (!consentKind || !adultsOk || !notFamous) return;
+    update({ faceConsent: { kind: consentKind, at: new Date().toISOString() } });
+    setNotice(consentKind === "me" ? "Confirmed: the photos show you." : "Confirmed: the person gave you permission.");
   }
   async function retryFailed() {
     setWorking(true); setError("");
@@ -278,25 +299,36 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
         <label className={`mv-upload${settings.images.length ? " active" : ""}`}>🖼️ From my pictures<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden disabled={locked || settings.images.length >= 8} onChange={e => { const files = e.target.files; void addPictures(files, "images"); e.target.value = ""; }}/></label>
       </div>
       {settings.images.length ? <><div className="mv-thumbs">{settings.images.map((id, i) =>
-        <figure key={id}><img src={assetUrl(p.sourceSongId, id)} alt={`Picture ${i + 1}`}/><button type="button" className="text-button" disabled={locked} onClick={() => update({ images: settings.images.filter(x => x !== id) })}>Remove</button></figure>)}</div>
+        <figure key={id}><img src={assetUrl(p.sourceSongId, id)} alt={`Picture ${i + 1}`}/><button type="button" className="text-button" disabled={locked} onClick={() => void removePhoto("images", id)}>Remove</button></figure>)}</div>
         <p className="lvp-note">{settings.images.length} of 8 pictures · they play in this order{settings.images.length < 8 ? " · add more with “From my pictures”" : ""}.</p></>
         : <><label>The story of your video <span className="muted">· optional</span><textarea rows={3} maxLength={800} value={settings.story} disabled={locked} placeholder="A man walks home through the old village at dusk, his family waiting at the door" onChange={e => { update({ story: e.target.value }); setBilling(false); }}/></label>
           <p className="lvp-note">{scenes.length} scene{scenes.length === 1 ? "" : "s"}: {scenes.map(scene => scene.name).join(", ")}. Each one is drawn from that part’s own words, your story and your look.</p>
           <div className="mv-person"><strong>Keep the same person in every scene</strong> <span className="muted">· optional</span>
             <p className="lvp-note">Add up to five clear photos of yourself (face and upper body). Every new picture will show the same person.</p>
-            <label className="mv-upload">📷 Add photos of me<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden disabled={locked || settings.references.length >= 5} onChange={e => { const files = e.target.files; void addPictures(files, "references"); e.target.value = ""; }}/></label>
+            {childrenStory ? <p className="notice">Photos of real people and singing shots are turned off because this story or look is about children. Change the story to use them.</p>
+            : !settings.faceConsent ? <div className="mv-consent" role="group" aria-label="Confirm whose face this is">
+              <p className="lvp-note">Before using anyone’s face, confirm whose it is. <a href="/membership-notice#faces" target="_blank" rel="noreferrer">Faces &amp; voices rules</a></p>
+              <label className="lvp-check"><input type="radio" name="face-consent" checked={consentKind === "me"} disabled={locked} onChange={() => setConsentKind("me")}/> The photos show me.</label>
+              <label className="lvp-check"><input type="radio" name="face-consent" checked={consentKind === "permission"} disabled={locked} onChange={() => setConsentKind("permission")}/> They show someone who gave me permission to use their face in my videos.</label>
+              <label className="lvp-check"><input type="checkbox" checked={adultsOk} disabled={locked} onChange={e => setAdultsOk(e.target.checked)}/> Everyone in the photos is 18 or older.</label>
+              <label className="lvp-check"><input type="checkbox" checked={notFamous} disabled={locked} onChange={e => setNotFamous(e.target.checked)}/> They are not a celebrity or public figure.</label>
+              <div className="actions"><button type="button" className="primary" disabled={locked || !consentKind || !adultsOk || !notFamous} onClick={confirmFaces}>Confirm</button></div>
+            </div>
+            : <p className="lvp-note">✓ {settings.faceConsent.kind === "me" ? "You confirmed the photos show you" : "You confirmed you have the person’s permission"}, all adults, not public figures. <button type="button" className="text-button" disabled={locked} onClick={() => update({ faceConsent: undefined })}>Change</button></p>}
+            {!childrenStory && !!settings.faceConsent && <label className="mv-upload">📷 Add photos of me<input type="file" accept="image/png,image/jpeg,image/webp" multiple hidden disabled={locked || settings.references.length >= 5} onChange={e => { const files = e.target.files; void addPictures(files, "references"); e.target.value = ""; }}/></label>}
             {!!settings.references.length && <div className="mv-thumbs">{settings.references.map(id =>
-              <figure key={id}><img src={assetUrl(p.sourceSongId, id)} alt="Reference photo"/><button type="button" className="text-button" disabled={locked} onClick={() => update({ references: settings.references.filter(x => x !== id) })}>Remove</button></figure>)}</div>}
+              <figure key={id}><img src={assetUrl(p.sourceSongId, id)} alt="Reference photo"/><button type="button" className="text-button" disabled={locked} onClick={() => void removePhoto("references", id)}>Remove</button></figure>)}</div>}
           </div></>}
       <label className="lvp-check"><input type="checkbox" checked={settings.clips} disabled={locked} onChange={e => { update({ clips: e.target.checked }); setBilling(false); }}/> Bring every scene to life with a 4-second moving clip (costs more)</label>
     </div>
 
     <div className="mv-step"><h4>🎤 Singing shots <span className="muted">· optional</span></h4>
       {settings.images.length ? <p className="lvp-note">Singing shots work with scenes made for each song part. Choose “From a description” to use them.</p> : <>
+        {(childrenStory || !settings.faceConsent) && <p className="notice">{childrenStory ? "Singing shots are off for stories about children." : "First confirm whose face it is in “Keep the same person in every scene” above."}</p>}
         <p className="lvp-note">Pick the parts where you appear singing. Your photo’s lips move to the words, and the shot plays every time that part comes back (up to {maxSingSeconds} seconds each).</p>
         <div className="actions" role="group" aria-label="Parts with a singing shot">{singableParts.map(name => {
           const on = (settings.sing ?? []).includes(name);
-          return <label key={name} className="lvp-check mv-sing-part"><input type="checkbox" checked={on} disabled={locked} onChange={e => { update({ sing: e.target.checked ? [...(settings.sing ?? []), name].slice(0, 8) : (settings.sing ?? []).filter(x => x !== name) }); setBilling(false); }}/> {name}</label>;
+          return <label key={name} className="lvp-check mv-sing-part"><input type="checkbox" checked={on} disabled={locked || childrenStory || !settings.faceConsent} onChange={e => { update({ sing: e.target.checked ? [...(settings.sing ?? []), name].slice(0, 8) : (settings.sing ?? []).filter(x => x !== name) }); setBilling(false); }}/> {name}</label>;
         })}</div>
         {!!(settings.sing ?? []).length && <>
           <p className="lvp-note">{settings.references.length ? "Uses your first photo above. A clear, front-facing photo works best." : "Uses that part’s picture. For the best result, add a clear, front-facing photo of yourself above."}</p>

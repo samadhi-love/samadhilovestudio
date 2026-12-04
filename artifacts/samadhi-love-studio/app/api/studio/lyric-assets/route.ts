@@ -200,6 +200,31 @@ async function getAsset(request: Request) {
     ? new Response(file.body, { status, headers })
     : problem("Project file not found.", 404);
 }
+/** Really delete a photo you removed, or a prepared singing-shot audio file (Dec 2026).
+ * Only your own uploaded photos and prepared audio; never generated results; never anything the song still uses. */
+async function deleteAsset(request: Request) {
+  const access = await privateWorkspace();
+  if (!access) return problem("Sign in to manage project media.", 401);
+  const url = new URL(request.url), songId = url.searchParams.get("song"), id = url.searchParams.get("asset");
+  if (!validId(songId) || !validId(id)) return problem("Choose a project file.", 400);
+  const bucket = env.BUCKET;
+  if (!bucket) return problem("Project media storage is unavailable.", 503);
+  const { data } = await readStudio(access.id);
+  const song = data?.songs.find((s) => s.id === songId && !s.deletedAt);
+  if (!song) return problem("Song not found in your library.", 404);
+  const key = lyricAssetKey(access.id, songId, id), info = await bucket.head(key);
+  if (!info || info.customMetadata?.song !== songId) return new Response(null, { status: 204, headers: privateHeaders });
+  const kind = info.customMetadata?.kind;
+  if ((kind !== "background" && kind !== "lipsync") || info.customMetadata?.generation)
+    return problem("Only photos you added and prepared singing audio can be deleted here.", 403);
+  // The music video's own photo lists are being edited by the person removing it; anything else that still points at the file keeps it.
+  const elsewhere = JSON.parse(JSON.stringify(song));
+  if (elsewhere.lyricVideo?.pro?.musicVideo) elsewhere.lyricVideo.pro.musicVideo = { ...elsewhere.lyricVideo.pro.musicVideo, references: [], images: [] };
+  if (JSON.stringify(elsewhere).includes(id)) return problem("This picture is still used in your video, so it was kept.", 409);
+  await bucket.delete(key);
+  return new Response(null, { status: 204, headers: privateHeaders });
+}
+export const DELETE = recoverableRoute(deleteAsset, "This file could not be deleted. Try again; nothing else changed.");
 export const GET = recoverableRoute(getAsset, "This project file could not load. Try again; saved media is preserved.");
 export const HEAD = GET;
 export const POST = recoverableRoute(saveAsset, "Project media could not save. Keep this tab open and retry; original recordings are preserved.");

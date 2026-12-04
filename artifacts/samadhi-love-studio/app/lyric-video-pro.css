@@ -1463,3 +1463,4 @@
 .lyric-video-pro .music-video-panel .mv-placeholder { display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center;padding:4px; }
 .lyric-video-pro .music-video-panel figcaption { font-size:12px;color:var(--muted); }
 .lyric-video-pro .music-video-panel .mv-cost { margin:8px 0;padding:10px 12px;border-radius:10px;background:#ebc5741a; }
+.lyric-video-pro .music-video-panel .mv-consent { margin:10px 0;padding:12px;border-radius:12px;background:#ffffff0a;border:1px solid #ebc57455; }

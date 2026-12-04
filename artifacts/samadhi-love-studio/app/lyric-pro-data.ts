@@ -517,6 +517,8 @@ export type MusicVideoSettings = {
   images: string[];
   /** Song parts (by name, e.g. "Chorus") that get a singing shot: the photo's lips move to that part. */
   sing: string[];
+  /** Who the face photos show, confirmed by the member: themselves, or an adult who gave permission (Dec 2026). */
+  faceConsent?: { kind: "me" | "permission"; at: string };
 };
 export const defaultMusicVideo: MusicVideoSettings = { kind: "lyric", lookId: "", lookName: "", style: "", story: "", lyrics: true, clips: false, references: [], images: [], sing: [] };
 export function isMusicVideoSettings(value: unknown): value is MusicVideoSettings {
@@ -526,5 +528,6 @@ export function isMusicVideoSettings(value: unknown): value is MusicVideoSetting
     text(v.style, 400) && text(v.story, 800) && typeof v.lyrics === "boolean" && typeof v.clips === "boolean" &&
     Array.isArray(v.references) && v.references.length <= 5 && v.references.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
     Array.isArray(v.images) && v.images.length <= 8 && v.images.every(id => typeof id === "string" && /^[\w-]{1,80}$/.test(id)) &&
-    (v.sing === undefined || Array.isArray(v.sing) && v.sing.length <= 8 && v.sing.every(name => typeof name === "string" && name.length > 0 && name.length <= 60));
+    (v.sing === undefined || Array.isArray(v.sing) && v.sing.length <= 8 && v.sing.every(name => typeof name === "string" && name.length > 0 && name.length <= 60)) &&
+    (v.faceConsent === undefined || !!v.faceConsent && (v.faceConsent.kind === "me" || v.faceConsent.kind === "permission") && typeof v.faceConsent.at === "string" && !Number.isNaN(Date.parse(v.faceConsent.at)));
 }

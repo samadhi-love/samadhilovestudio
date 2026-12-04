@@ -235,3 +235,10 @@ export function downloadBlob(blob: Blob, name: string) {
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+
+/** Delete a photo you removed (or prepared singing audio). Files the song still uses are kept by the server. */
+export async function deleteLyricAsset(song: string, asset: string) {
+  const response = await fetch(`/api/studio/lyric-assets?song=${encodeURIComponent(song)}&asset=${encodeURIComponent(asset)}`, { method: "DELETE", credentials: "same-origin" });
+  if (!response.ok && response.status !== 409) throw new Error("That photo could not be deleted. It is no longer used in your video.");
+  return response.status !== 409;
+}

@@ -183,3 +183,13 @@ export function nextToStart(plan: PlannedVisual[], jobs: VisualJob[], source: st
   const states = planStates(plan, jobs, source);
   return plan.filter((_, i) => states[i].state === "missing").slice(0, free);
 }
+
+/**
+ * Faces of real people are only used for adults. A story or look that is about children turns off
+ * same-person photos and singing shots. Quoted text (song lyrics and titles, e.g. "child of light") is not counted.
+ */
+export function mentionsChildren(text: string) {
+  const outsideQuotes = text.replace(/"[^"]*"/g, " ");
+  return /\b(child|children|kids?|toddlers?|infants?|bab(y|ies)|teen(ager)?s?|schoolboys?|schoolgirls?|underage|little (boy|girl)s?|my (son|daughter)|grandchild(ren)?)\b/i.test(outsideQuotes);
+}
+export type FaceConsent = { kind: "me" | "permission"; at: string };

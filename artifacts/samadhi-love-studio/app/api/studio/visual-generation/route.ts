@@ -12,11 +12,14 @@ import { falKey } from "../../../server/music-engine";
 import { falQueueApp, falVisualEndpoint, falVisualFailure, falVisualOutput, falVisualPayload, visualRoute, type VisualService } from "./fal-visual";
 import { CreditError, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "../../../credits/account-ledger";
 import { visualPrices, type Operation } from "../../../credits/data";
+import { mentionsChildren } from "../../../music-video-plan";
 
 export const dynamic = "force-dynamic";
 type StoredJob = VisualJob & { providerId?:string; reference?:string; references?:string[]; audio?:string; touchedAt?:number;
   /** "studio": paid with Studio credits through the Studio's own ElevenLabs key (credits held until the result arrives). */
   funding?:"studio"|"own"; credits?:number;
+  /** For photos of a person and singing shots: who the member confirmed the face belongs to, and when. Private record. */
+  faceConsent?:"me"|"permission"; consentAt?:string;
   /** Which service made it (smart routing, Dec 2026). Older jobs without it were made by ElevenLabs. */
   provider?:VisualService; falApp?:string };
 
@@ -44,7 +47,7 @@ async function settleVisual(owner:string,job:StoredJob){
 const prefix = (owner:string,song:string) => `lyric-assets/${encodeURIComponent(owner)}/${song}/`;
 const jobKey = (owner:string,song:string,id:string) => prefix(owner,song)+"visual-jobs/"+id+".json";
 const problem = (error:string,status:number) => Response.json({error},{status,headers:privateHeaders});
-const publicJob = ({providerId: _provider, reference: _reference, references: _references, audio: _audio, touchedAt: _touch, provider: _service, falApp: _app, ...job}:StoredJob):VisualJob => job;
+const publicJob = ({providerId: _provider, reference: _reference, references: _references, audio: _audio, touchedAt: _touch, provider: _service, falApp: _app, faceConsent: _consent, consentAt: _consentAt, ...job}:StoredJob):VisualJob => job;
 /** fal is paid by the Studio, so it is used for members on Studio credits and for the owner, never for own-key members. */
 const falAllowed=(role:string,studio:boolean)=>!!falKey()&&(studio||role==="owner");
 /** A media link from a finished fal job: fal's own storage or Google Cloud Storage, never anything else. */
@@ -129,6 +132,11 @@ async function postVisuals(request:Request) {
     const rawReferences=input.references===undefined?[]:input.references;
     if(!Array.isArray(rawReferences)||rawReferences.length>5||!rawReferences.every(visualId)||new Set(rawReferences).size!==rawReferences.length)return problem("Use up to five different reference photos from this song.",400);
     const references=mode==="image"&&rawReferences.length?rawReferences as string[]:undefined;
+    // A real person's face (reference photos or a singing shot) needs their consent, adults only, never children.
+    const usesFace=!!references?.length||mode==="sing";
+    const faceConsent=input.faceConsent==="me"||input.faceConsent==="permission"?input.faceConsent:undefined;
+    if(usesFace&&!faceConsent)return problem("Confirm that the person in the photo is you, or an adult who gave you permission to use their face.",400);
+    if(usesFace&&mentionsChildren(String(input.prompt)))return problem("Photos of real people can't be used for scenes about children. Remove the photos of the person, or change the story.",400);
     if(record) {
       const job=JSON.parse(await record.text()) as StoredJob;
       if(job.mode!==mode||job.prompt!==input.prompt.trim()||job.source!==input.source||job.format!==input.format||job.reference!==reference||JSON.stringify(job.references??[])!==JSON.stringify(references??[])||job.audio!==audioId)return problem("This request ID already belongs to another generation. Refresh the library.",409);
@@ -188,7 +196,7 @@ async function postVisuals(request:Request) {
       try{held=await reserveJob(access.id,visualOperation(mode),sungSeconds,input.id,typeof input.creditsAccepted==="number"?input.creditsAccepted:null);}
       catch(error){return problem(error instanceof CreditError?error.message:"Your credits could not be checked. Nothing was charged; try again.",error instanceof CreditError?error.status:503);}
     }
-    const job:StoredJob={...(held?{funding:"studio" as const,credits:held.credits}:{}),id:input.id,song:song.id,source:input.source,mode,prompt:input.prompt.trim(),format:input.format as VisualJob['format'],createdAt:new Date().toISOString(),status:"submitting",reference,...(references?{references}:{}),...(audioId?{audio:audioId}:{}),touchedAt:Date.now()};
+    const job:StoredJob={...(held?{funding:"studio" as const,credits:held.credits}:{}),id:input.id,song:song.id,source:input.source,mode,prompt:input.prompt.trim(),format:input.format as VisualJob['format'],createdAt:new Date().toISOString(),status:"submitting",...(usesFace?{faceConsent,consentAt:new Date().toISOString()}:{}),reference,...(references?{references}:{}),...(audioId?{audio:audioId}:{}),touchedAt:Date.now()};
     // This immutable receipt must exist before the paid POST. Ambiguous outcomes require recovery, never automatic resubmission.
     const claim=await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagDoesNotMatch:"*"},httpMetadata:{contentType:"application/json"}});
     if(!claim){if(held)await settleVisual(access.id,{...job,status:"failed"});return problem("This generation was already submitted. Refresh its status.",409);}

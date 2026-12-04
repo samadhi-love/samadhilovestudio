@@ -312,6 +312,31 @@ r = await assets.GET(
 );
 checked(r.status === 404, "cross-account derivative denied");
 state.id = "owner";
+// Removing a photo in the music video maker really deletes it (Dec 2026), but never a file the song still uses.
+{
+  const del = (asset) => assets.DELETE(request("/api/studio/lyric-assets?song=song-1&asset=" + asset, "DELETE"));
+  const putPhoto = (id, extra = {}) => bucket.put("lyric-assets/owner/song-1/" + id, new Uint8Array([137, 80, 78, 71]), { httpMetadata: { contentType: "image/png" }, customMetadata: { kind: "background", song: "song-1", ...extra } });
+  await putPhoto("removed-photo");
+  r = await del("removed-photo");
+  checked(r.status === 204 && !(await bucket.head("lyric-assets/owner/song-1/removed-photo")), "a removed photo is really deleted");
+  await putPhoto("still-used");
+  const song = state.studio.songs[0], saved = song.lyricVideo;
+  song.lyricVideo = { ...(saved ?? {}), pro: { ...(saved?.pro ?? {}), adPhotoStory: { photos: [{ asset: "still-used", name: "Verse" }] }, musicVideo: { references: ["still-used"], images: [] } } };
+  r = await del("still-used");
+  checked(r.status === 409 && !!(await bucket.head("lyric-assets/owner/song-1/still-used")), "a photo the video still shows is kept");
+  song.lyricVideo = { ...(saved ?? {}), pro: { ...(saved?.pro ?? {}), musicVideo: { references: ["still-used"], images: [] } } };
+  r = await del("still-used");
+  checked(r.status === 204, "a photo listed only in the list being edited can be deleted");
+  song.lyricVideo = saved;
+  await putPhoto("generated-scene", { generation: "job-1" });
+  r = await del("generated-scene");
+  checked(r.status === 403 && !!(await bucket.head("lyric-assets/owner/song-1/generated-scene")), "generated results are not deleted this way");
+  await putPhoto("theirs");
+  state.id = "different-user";
+  r = await del("theirs");
+  checked(r.status !== 204 || !!(await bucket.head("lyric-assets/owner/song-1/theirs")), "another account cannot delete your files");
+  state.id = "owner";
+}
 // Replace an audio source through the existing upload tool. The original remains referenced and available.
 r = await audio.POST(
   request("/api/studio/audio", "POST", "NEW-AUDIO", {
