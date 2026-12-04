@@ -64,8 +64,9 @@ async function renderProVideo(
   options: ProExportOptions,
   progress: (fraction: number) => void,
 ): Promise<ProExportResult> {
-  const { audio, start, end, intro, outro, format, resolution, signal } =
+  const { audio, start, end, intro, outro, format, signal } =
     options;
+  let { resolution } = options;
   if (
     start < 0 ||
     end <= start ||
@@ -75,8 +76,16 @@ async function renderProVideo(
     throw new Error(
       "Choose an excerpt inside the recording, up to ten minutes long.",
     );
-  const media = await import("mediabunny"),
-    size = proVideoSize(format, resolution);
+  const media = await import("mediabunny");
+  // Weaker phones often can't encode 1080p but can encode 720p: use 720p automatically instead of failing
+  // or falling back to the slow real-time recorder (Dec 2026).
+  let lighter = false;
+  if (resolution === 1080 && !(await media.canEncodeVideo("avc", { ...proVideoSize(format, 1080), frameRate: 30 }).catch(() => false))
+    && (await media.canEncodeVideo("avc", { ...proVideoSize(format, 720), frameRate: 30 }).catch(() => false))) {
+    resolution = 720;
+    lighter = true;
+  }
+  const size = proVideoSize(format, resolution);
   const [avc, aac] = await Promise.all([
     media.canEncodeVideo("avc", { ...size, frameRate: 30 }),
     media.canEncodeAudio("aac", {
@@ -263,11 +272,14 @@ async function renderProVideo(
       blob,
       extension: "mp4",
       codec,
-      engine: "WebCodecs · 30 fps · deterministic frame timing",
+      engine: lighter ? "WebCodecs · 30 fps · 720p (this device can't make 1080p)" : "WebCodecs · 30 fps · deterministic frame timing",
     };
   } catch (error) {
     await output.cancel().catch(() => {});
     await file.dispose();
+    // A 1080p export that fails partway (often memory on a phone): suggest the lighter setting.
+    if (resolution === 1080 && !signal.aborted && error instanceof Error && error.name !== "AbortError" && !/720p/.test(error.message))
+      throw new Error(`${error.message} If this keeps happening on this device, choose 720p and export again.`, { cause: error });
     throw error;
   } finally {
     signal.removeEventListener("abort", cancel);

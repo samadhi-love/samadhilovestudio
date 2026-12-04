@@ -8,12 +8,11 @@ Last updated: 4 Dec 2026.
 
 ## Waiting for Samadhi's decision
 
-- [ ] **Video export on weak phones.** Option A (free): when a phone fails to export, retry automatically at 720p
-  with simpler effects. Option B (paid): render on the server with FFmpeg (a few cents to ~20¢ per 3-minute video;
-  confirm with Replit's prices first). Claude recommends A now, B only if members still have trouble.
+- [ ] **Video export on weak phones, Option B (paid)**: render on the server with FFmpeg (a few cents to ~20¢ per
+  3-minute video; confirm with Replit's prices first). Only if members still have trouble after Option A (done 4 Dec).
 - [ ] **Rename "spiritual" music styles?** ("Spiritual Dance", "Spiritual Ambient", the "Spiritual" mood) to neutral names
   such as "Uplifting Dance" / "Ambient Calm". Offered 2 Dec; no answer yet.
-- [ ] **Website: add vowel tones** (UH, OOO, OH, AH, EYE, AYE, EEE, Jonathan Goldman's system) under the seed sounds on
+- [ ] **Website: add vowel tones** (being built 4 Dec) (UH, OOO, OH, AH, EYE, AYE, EEE, Jonathan Goldman's system) under the seed sounds on
   the Bija Mantra page. Discussed 2 and 4 Dec; not built.
 - [ ] **Website: public launch**, on hold until Samadhi says he is ready.
 - [ ] **Website: Arabic version.** Wanted, but later.
@@ -52,6 +51,9 @@ Last updated: 4 Dec 2026.
 - [ ] Publish only from one Claude at a time; pull the latest from GitHub before any change.
 
 ## Done (keep for the record)
+
+- [x] 4 Dec: Option A for weak phones: a device that can't make 1080p makes the video at 720p automatically;
+  a 1080p export that fails partway suggests 720p.
 
 - [x] 4 Dec: plan cards now say "short music video" (they promised too much before).
 - [x] 4 Dec: media audit fixes 1–8 and 10 (face consent, server batches, redo/edit/sample, caching, stuck credits, cleanup).
