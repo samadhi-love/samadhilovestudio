@@ -45,6 +45,7 @@ const files = {
   "/images/child-joy-baby.jpg": ["public/images/child-joy-baby.jpg", "image/jpeg"],
   "/images/child-joy-garden.jpg": ["public/images/child-joy-garden.jpg", "image/jpeg"],
   "/images/child-joy-family.jpg": ["public/images/child-joy-family.jpg", "image/jpeg"],
+  "/images/children-only-love.jpg": ["public/images/children-only-love.jpg", "image/jpeg"],
   "/images/sound-gong.jpg": ["public/images/sound-gong.jpg", "image/jpeg"],
   "/images/sound-forks.jpg": ["public/images/sound-forks.jpg", "image/jpeg"],
   "/images/sound-bowls.jpg": ["public/images/sound-bowls.jpg", "image/jpeg"],
