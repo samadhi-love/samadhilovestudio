@@ -5,7 +5,22 @@ import type { VideoFormat } from "./lyric-video-data";
 export const visualEndpoint = "/api/studio/visual-generation";
 /** How music video items are paid: Studio credits (with prices) or the member's own ElevenLabs account. */
 export type VisualCredits = { funding: "studio"; balance: number; prices: { picture: number; clip: number; singingPerSecond: number } } | { funding: "own" };
-export type VisualLibrary = { configured: boolean; jobs: VisualJob[]; images: { id: string; label: string }[]; credits?: VisualCredits };
+/** A music video batch the server is making (it keeps going after the page closes). */
+export type VisualBatch = { id: string; status: "running" | "done" | "stopped"; message: string; startedAt: string; updatedAt: string;
+  items: { key: string; mode: VisualMode; jobId: string | null; skipped: boolean; error: string | null }[] };
+export type VisualLibrary = { configured: boolean; jobs: VisualJob[]; images: { id: string; label: string }[]; credits?: VisualCredits; batch?: VisualBatch | null };
+export type BatchItemRequest = { key: string; mode: "image" | "animate" | "sing"; prompt: string; reference?: string; references?: string[]; audio?: string; after?: string; faceConsent?: "me" | "permission"; creditsAccepted?: number };
+
+/** Hand the approved batch to the server. */
+export async function startVisualBatch(input: { song: string; source: string; format: VideoFormat; items: BatchItemRequest[] }) {
+  const response = await fetch(visualEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+    body: JSON.stringify({ action: "batch", ...input, billingConsent: true, rightsConsent: true }) });
+  return (await readReply<{ batch: VisualBatch }>(response, "Your music video could not start.")).batch;
+}
+export async function stopVisualBatch(song: string) {
+  const response = await fetch(visualEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ action: "batch-stop", song }) });
+  return (await readReply<{ batch: VisualBatch | null }>(response, "Your music video could not be paused.")).batch;
+}
 /** The exact credits one item costs; singing is priced by the seconds of the prepared audio. */
 export function visualCreditPrice(credits: VisualCredits | undefined, mode: VisualMode, singSeconds = 0) {
   if (credits?.funding !== "studio") return 0;

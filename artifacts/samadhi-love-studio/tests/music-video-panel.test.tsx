@@ -47,3 +47,43 @@ test("redo one scene: two clicks, exactly one paid picture, the rest of the batc
     assert.ok(!creates.some(c => /Chorus|Bridge/.test(String(c.prompt))), "the missing scenes were not started without approving the batch");
   } finally { await act(async () => root.unmount()); dom.window.close(); }
 });
+
+test("Start hands one approved batch to the server, with the exact credits for each item", async () => {
+  const dom = new JSDOM('<div id="root"></div>', { url: "https://studio.test/" });
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, localStorage: dom.window.localStorage, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.defineProperty(globalThis, "navigator", { value: dom.window.navigator, configurable: true });
+  const { defaultMusicVideo, newProSettings } = await import("../app/lyric-pro-data");
+  const { freshSong } = await import("../app/studio-data");
+  const song = freshSong("mv-song-2", "Coming Home", 0);
+  const project = { theme: "cosmic", format: "wide", motion: "still", cues: [{ time: 11, end: 14, text: "Walking the old road" }], pro: newProSettings(song, 100) } as never as import("../app/lyric-video-data").LyricProject;
+  const p = project.pro!;
+  p.range = { start: 0, end: 100 };
+  p.sections = [{ id: "a", name: "Verse", time: 10, end: 30 }, { id: "b", name: "Chorus", time: 30, end: 60 }] as typeof p.sections;
+  p.musicVideo = { ...defaultMusicVideo, kind: "music", lookId: "city-night", lookName: "City Night", style: "night city", clips: true };
+  const posts: Record<string, unknown>[] = [];
+  globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+    if (!init || init.method !== "POST") return new Response(JSON.stringify({ configured: true, jobs: [], images: [], batch: null, credits: { funding: "studio", balance: 500, prices: { picture: 10, clip: 100, singingPerSecond: 20 } } }));
+    const body = JSON.parse(String(init.body)); posts.push(body);
+    return new Response(JSON.stringify({ batch: { id: "b1", status: "running", message: "", startedAt: "", updatedAt: "", items: [] } }));
+  }) as typeof fetch;
+  const { MusicVideoPanel } = await import("../app/music-video-panel");
+  const { createRoot } = await import("react-dom/client");
+  const root = createRoot(document.getElementById("root")!);
+  const click = async (el: Element | undefined | null) => { assert.ok(el, "control exists"); await act(async () => { (el as HTMLElement).click(); }); };
+  const label = (text: RegExp) => [...document.querySelectorAll("label")].find(l => text.test(l.textContent ?? ""))?.querySelector("input");
+  try {
+    await act(async () => root.render(<MusicVideoPanel project={project} title="Coming Home" audioUrl="/song.mp3" change={() => {}} disabled={false}/>));
+    await act(async () => { await new Promise(r => setTimeout(r, 20)); });
+    assert.match(document.body.textContent!, /220 credits/, "2 pictures and 2 clips: 2×10 + 2×100");
+    await click(label(/permission to send my lyrics/));
+    await click(label(/I accept using up to 220 credits/));
+    await click([...document.querySelectorAll("button")].find(b => /Start making them · 220 credits/.test(b.textContent ?? "")));
+    await act(async () => { await new Promise(r => setTimeout(r, 20)); });
+    assert.equal(posts.length, 1, "one request");
+    assert.equal(posts[0].action, "batch", "the whole batch goes to the server; the page makes nothing itself");
+    const items = posts[0].items as { key: string; creditsAccepted: number; after?: string }[];
+    assert.deepEqual(items.map(i => [i.key, i.creditsAccepted]), [["picture:verse", 10], ["picture:chorus", 10], ["clip:verse", 100], ["clip:chorus", 100]]);
+    assert.equal(items[2].after, "picture:verse");
+    assert.match(document.body.textContent!, /You can close this page/);
+  } finally { await act(async () => root.unmount()); dom.window.close(); }
+});

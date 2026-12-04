@@ -21,6 +21,7 @@ declare namespace Cloudflare {
     STUDIO_MANAGED_MONTHLY_CREDIT_CAP?: string;
     STUDIO_MANAGED_CONCURRENCY_CAP?: string;
     STUDIO_MANAGED_VISUAL_CONCURRENCY_CAP?: string;
+    STUDIO_BATCH_PASS_MS?: string;
     /** Owner's order of services for music-video items, e.g. "image=fal,elevenlabs;sing=fal". */
     STUDIO_VISUAL_ROUTE?: string;
   }

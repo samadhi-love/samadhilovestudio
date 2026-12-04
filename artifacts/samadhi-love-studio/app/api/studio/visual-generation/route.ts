@@ -98,7 +98,10 @@ async function getVisuals(request:Request) {
   const funding = await visualFunding(access.id);
   const assets=await env.BUCKET.list({prefix:prefix(access.id,song),limit:1000,include:["customMetadata","httpMetadata"]} as R2ListOptions);
   const images=assets.objects.filter(o=>o.customMetadata?.kind==="background"&&(!o.customMetadata.generation||jobs.some(j=>j.id===o.customMetadata?.generation&&j.status==="ready"))&&visualId(o.key.slice(prefix(access.id,song).length))).map(o=>({id:o.key.slice(prefix(access.id,song).length),label:jobs.find(j=>j.asset===o.key.slice(prefix(access.id,song).length))?.prompt.slice(0,70)??"Uploaded image · "+o.key.split("/").pop()!.slice(0,8)}));
-  return json({configured:!!key||funding.studio||falAllowed(access.role,false),jobs:jobs.map(publicJob),images,
+  // A music video batch running on the server: show where it stands, and resume it if this server restarted.
+  const saved=await readBatch(access.id,song);
+  if(saved?.batch.status==="running")void driveBatch({id:access.id,role:access.role},song);
+  return json({configured:!!key||funding.studio||falAllowed(access.role,false),jobs:jobs.map(publicJob),images,batch:publicBatch(saved?.batch??null),
     credits:funding.studio?{funding:"studio",balance:funding.balance,prices:visualPrices}:{funding:"own"}});
 }
 
@@ -109,6 +112,12 @@ async function postVisuals(request:Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) return problem("Open Studio directly to generate visuals.",403);
   let input:Record<string,unknown>;
   try { input=JSON.parse(await readBoundedText(request,8000)); } catch { return problem("Check the visual request.",400); }
+  if (input?.action==="batch"||input?.action==="batch-stop") return batchAction({id:access.id,role:access.role},input);
+  return handleVisual({id:access.id,role:access.role},input);
+}
+type Member={id:string;role:string};
+/** Everything after sign-in, so the background queue can act for the member with the same rules and records. */
+async function handleVisual(access:Member,input:Record<string,unknown>):Promise<Response> {
   if (!input||!visualId(input.song)) return problem("Choose a song first.",400);
   const song=await ownedSong(access.id,input.song);
   if (!song) return problem("Song not found in your library.",404);
@@ -323,3 +332,120 @@ async function postVisuals(request:Request) {
 
 export const GET=recoverableRoute(getVisuals,"The visual library could not open. Your saved song is unchanged.");
 export const POST=recoverableRoute(postVisuals,"The visual request could not finish. Refresh its saved status before generating again.");
+
+/* ── Music video batches on the server (Dec 2026) ─────────────────────────────────────────────
+ * The member approves a whole batch once; the server then starts up to three items at a time, checks on them,
+ * starts each clip or singing shot once the picture it needs is ready, and keeps going after the page closes.
+ * Every item still goes through handleVisual, so prices, consent, limits and "never charged twice" are the same. */
+type BatchItem={key:string;mode:VisualMode;prompt:string;reference?:string;references?:string[];audio?:string;after?:string;
+  faceConsent?:"me"|"permission";creditsAccepted?:number;jobId?:string;skipped?:boolean;error?:string};
+type Batch={id:string;song:string;source:string;format:string;status:"running"|"done"|"stopped";items:BatchItem[];startedAt:string;updatedAt:string;message:string};
+const batchKey=(owner:string,song:string)=>prefix(owner,song)+"visual-batch.json";
+const publicBatch=(b:Batch|null)=>b?{id:b.id,status:b.status,message:b.message,startedAt:b.startedAt,updatedAt:b.updatedAt,
+  items:b.items.map(i=>({key:i.key,mode:i.mode,jobId:i.jobId??null,skipped:!!i.skipped,error:i.error??null}))}:null;
+async function readBatch(owner:string,song:string){
+  const object=await env.BUCKET?.get(batchKey(owner,song));
+  return object?{batch:JSON.parse(await object.text()) as Batch,etag:object.etag}:null;
+}
+async function writeBatch(owner:string,batch:Batch,etag?:string){
+  batch.updatedAt=new Date().toISOString();
+  const saved=await env.BUCKET!.put(batchKey(owner,batch.song),JSON.stringify(batch),{...(etag?{onlyIf:{etagMatches:etag}}:{}),httpMetadata:{contentType:"application/json"}});
+  return saved?saved.etag:null;
+}
+function validBatchItems(value:unknown):BatchItem[]|null{
+  if(!Array.isArray(value)||!value.length||value.length>40)return null;
+  const keys=new Set<string>(),items:BatchItem[]=[];
+  for(const raw of value){
+    const i=raw as BatchItem;
+    if(!i||typeof i.key!=="string"||!/^[\w:.-]{1,80}$/.test(i.key)||keys.has(i.key)||!["image","animate","sing"].includes(i.mode)||typeof i.prompt!=="string"||!i.prompt.trim()||i.prompt.length>1500)return null;
+    if(i.reference!==undefined&&!visualId(i.reference)||i.audio!==undefined&&!visualId(i.audio))return null;
+    if(i.references!==undefined&&(!Array.isArray(i.references)||i.references.length>5||!i.references.every(visualId)))return null;
+    if(i.after!==undefined&&!(keys.has(i.after)&&items.find(x=>x.key===i.after)?.mode==="image"))return null;
+    if(i.faceConsent!==undefined&&i.faceConsent!=="me"&&i.faceConsent!=="permission")return null;
+    if(i.creditsAccepted!==undefined&&!(Number.isInteger(i.creditsAccepted)&&i.creditsAccepted>=0&&i.creditsAccepted<=100000))return null;
+    keys.add(i.key);
+    items.push({key:i.key,mode:i.mode,prompt:i.prompt.trim(),...(i.reference?{reference:i.reference}:{}),...(i.references?{references:i.references}:{}),
+      ...(i.audio?{audio:i.audio}:{}),...(i.after?{after:i.after}:{}),...(i.faceConsent?{faceConsent:i.faceConsent}:{}),...(i.creditsAccepted!==undefined?{creditsAccepted:i.creditsAccepted}:{})});
+  }
+  return items;
+}
+async function batchAction(access:Member,input:Record<string,unknown>):Promise<Response>{
+  if(!visualId(input.song))return problem("Choose a song first.",400);
+  const song=await ownedSong(access.id,input.song);
+  if(!song)return problem("Song not found in your library.",404);
+  if(!env.BUCKET)return problem("Private visual storage is unavailable.",503);
+  const current=await readBatch(access.id,song.id);
+  if(input.action==="batch-stop"){
+    if(current&&current.batch.status==="running"){current.batch.status="stopped";current.batch.message="Paused. Scenes already started will still finish.";await writeBatch(access.id,current.batch,current.etag);}
+    return json({batch:publicBatch(current?.batch??null)});
+  }
+  if(input.billingConsent!==true||input.rightsConsent!==true)return problem("Confirm the permission and cost before starting.",400);
+  if(current?.batch.status==="running")return problem("Your music video is already being made. Pause it first to start a new batch.",409);
+  const items=validBatchItems(input.items);
+  if(!items||typeof input.source!=="string"||!visualId(input.source)||typeof input.format!=="string")return problem("Check the scenes to make.",400);
+  const batch:Batch={id:crypto.randomUUID(),song:song.id,source:input.source,format:input.format,status:"running",items,startedAt:new Date().toISOString(),updatedAt:"",message:""};
+  const saved=await writeBatch(access.id,batch,current?.etag);
+  if(!saved)return problem("Your music video changed in another tab. Reload and try again.",409);
+  void driveBatch(access,song.id);
+  return json({batch:publicBatch(batch)});
+}
+/** One pass: check on running items, start what may start (three at a time), finish the batch when nothing is left. */
+async function stepBatch(access:Member,song:string){
+  const current=await readBatch(access.id,song);
+  if(!current||current.batch.status!=="running")return current?.batch??null;
+  const {batch}=current;let etag:string|null=current.etag;
+  let jobs=(await listJobs(access.id,song)).jobs;
+  const byId=()=>new Map(jobs.map(j=>[j.id,j]));
+  for(const item of batch.items){
+    const job=item.jobId?byId().get(item.jobId):undefined;
+    if(job&&(visualActive(job)||job.status==="unknown"))await handleVisual(access,{action:"refresh",song,id:job.id}).catch(()=>null);
+  }
+  jobs=(await listJobs(access.id,song)).jobs;
+  const now=byId();
+  let running=jobs.filter(j=>visualActive(j)||j.status==="unknown"&&Date.now()-Date.parse(j.createdAt)<uncertainAfter).length;
+  for(const item of batch.items){
+    if(item.jobId||item.skipped||running>=3)continue;
+    let reference=item.reference;
+    if(item.after){
+      const dep=batch.items.find(x=>x.key===item.after),depJob=dep?.jobId?now.get(dep.jobId):undefined;
+      if(dep?.skipped||depJob?.status==="failed"){item.skipped=true;item.error="Its picture could not be made.";continue;}
+      if(depJob?.status!=="ready"||!depJob.asset)continue;
+      reference=depJob.asset;
+    }
+    item.jobId=crypto.randomUUID();
+    etag=await writeBatch(access.id,batch,etag??undefined);
+    if(!etag)return batch; // another pass is already working on this batch
+    const reply=await handleVisual(access,{action:"create",song,id:item.jobId,source:batch.source,mode:item.mode,prompt:item.prompt,format:batch.format,
+      reference:reference??"",...(item.references?{references:item.references}:{}),...(item.audio?{audio:item.audio}:{}),...(item.faceConsent?{faceConsent:item.faceConsent}:{}),
+      ...(item.creditsAccepted!==undefined?{creditsAccepted:item.creditsAccepted}:{}),billingConsent:true,rightsConsent:true});
+    if(!reply.ok){
+      const message=String((await reply.json().catch(()=>({})) as {error?:string}).error??"This scene could not start.");
+      item.skipped=true;item.error=message;
+      if(reply.status===402){batch.status="stopped";batch.message="Out of credits. Your finished scenes are saved; add credits and press Start again to make the rest.";break;}
+      continue;
+    }
+    running++;
+  }
+  if(batch.status==="running"){
+    jobs=(await listJobs(access.id,song)).jobs;
+    const later=new Map(jobs.map(j=>[j.id,j]));
+    const open=batch.items.some(i=>!i.skipped&&(!i.jobId||(()=>{const j=later.get(i.jobId!);return !j||visualActive(j)||j.status==="unknown"&&Date.now()-Date.parse(j.createdAt)<uncertainAfter;})()));
+    if(!open){batch.status="done";batch.message=batch.items.some(i=>i.skipped||i.jobId&&later.get(i.jobId)?.status==="failed")?"Finished, but some scenes could not be made. Try those again.":"Everything is made.";}
+  }
+  await writeBatch(access.id,batch,etag??undefined);
+  return batch;
+}
+const driving=new Set<string>();
+/** Keeps a batch moving in the background (every 10 seconds, up to an hour per run); opening the Studio resumes it. */
+async function driveBatch(access:Member,song:string){
+  const id=access.id+"/"+song;
+  if(driving.has(id))return;
+  driving.add(id);
+  try{
+    for(let pass=0;pass<360;pass++){
+      const batch=await stepBatch(access,song).catch(()=>null);
+      if(!batch||batch.status!=="running")break;
+      await new Promise(resolve=>setTimeout(resolve,Number(env.STUDIO_BATCH_PASS_MS)||10_000));
+    }
+  }finally{driving.delete(id);}
+}

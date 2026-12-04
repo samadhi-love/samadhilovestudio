@@ -211,4 +211,41 @@ checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:sin
   delete state.env.FAL_KEY;state.role=undefined;
 }
 
+// Music video batches on the server (Dec 2026): approved once, made three at a time, clips wait for their picture,
+// and the work keeps going without the page.
+{
+  reset();state.env.STUDIO_BATCH_PASS_MS="5";
+  const waitFor=async(test,label)=>{for(let i=0;i<400;i++){if(await test())return true;await new Promise(r=>setTimeout(r,10));}throw new Error("Timed out: "+label);};
+  const items=[{key:"picture:a",mode:"image",prompt:"Music video scene (k): A. A quiet road"},{key:"picture:b",mode:"image",prompt:"Music video scene (k): B. A harbor"},
+    {key:"clip:a",mode:"animate",prompt:"Music video clip (k): A. Slow drift",after:"picture:a"},{key:"picture:c",mode:"image",prompt:"Music video scene (k): C. A field",references:["nobody"]}];
+  const batch=extra=>({action:"batch",song:"song",source:"recording",format:"wide",items,billingConsent:true,rightsConsent:true,...extra});
+  checked((await post(batch({billingConsent:false}))).status===400&&providerPosts===0,"a batch needs the cost approved first");
+  checked((await post(batch({items:[{key:"clip:a",mode:"animate",prompt:"x",after:"picture:z"}]}))).status===400,"a clip must wait for a picture in the same batch");
+  providerStatus="pending";
+  let r=await post(batch());checked(r.status===200&&(await r.json()).batch.status==="running","the approved batch starts on the server");
+  await waitFor(()=>providerPosts===2,"two pictures start");
+  checked(providerPosts===2,"pictures start; the clip waits for its picture");
+  checked((await post(batch())).status===409,"a second batch can't start while one is running");
+  let lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
+  const third=lib.batch.items.find(i=>i.key==="picture:c");
+  checked(third.skipped&&/permission|own|photo/i.test(third.error),"an item that breaks a rule is skipped with its reason, and nothing is charged for it");
+  providerStatus="completed";
+  await waitFor(()=>providerPosts===3,"the clip starts once its picture is ready");
+  const clipPost=JSON.parse(requests.filter(x=>x.method==="POST").at(-1).body);
+  checked(!!clipPost.start_frame,"the clip starts from the finished picture");
+  providerStatus="failed";
+  await waitFor(async()=>(await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json()).batch.status==="done","the batch finishes");
+  lib=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();
+  checked(lib.batch.status==="done"&&/could not be made/.test(lib.batch.message),"the batch finishes by itself and says what could not be made");
+  checked(lib.jobs.filter(j=>j.status==="ready").length===2,"the finished pictures are saved");
+  providerStatus="pending";const before=providerPosts;
+  r=await post(batch({items:[{key:"picture:d",mode:"image",prompt:"Music video scene (k): D. Rain"},{key:"picture:e",mode:"image",prompt:"Music video scene (k): E. Snow"},{key:"picture:f",mode:"image",prompt:"Music video scene (k): F. Dawn"},{key:"picture:g",mode:"image",prompt:"Music video scene (k): G. Dusk"}]}));
+  checked(r.status===200,"a new batch can start after the last one finished");
+  await waitFor(()=>providerPosts===before+3,"three at a time");
+  checked(providerPosts===before+3,"never more than three running at once");
+  r=await post({action:"batch-stop",song:"song"});checked((await r.json()).batch.status==="stopped","pause stops new items from starting");
+  await new Promise(res=>setTimeout(res,60));checked(providerPosts===before+3,"after a pause nothing new is started");
+  delete state.env.STUDIO_BATCH_PASS_MS;
+}
+
 console.log(`${checks} AI visual API checks passed. No live provider requests, user records or credits used.`);

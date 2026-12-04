@@ -8,9 +8,9 @@ import { openFootage } from "./advertising-footage";
 import { applyLookStyle } from "./creator-video-presets";
 import { songPartsForScenes, type PartScene } from "./part-scenes";
 import { visualRunning, type VisualJob } from "./visual-generation-data";
-import { createVisual, loadVisualLibrary, refreshVisual, visualCreditPrice, type VisualLibrary } from "./visual-api";
+import { createVisual, loadVisualLibrary, refreshVisual, startVisualBatch, stopVisualBatch, visualCreditPrice, type BatchItemRequest, type VisualLibrary } from "./visual-api";
 import {
-  clipTag, describedLook, lookKey, maxSingSeconds, monoClip, musicClipPrompt, musicScenePrompt, musicVideoCost, nextToStart, planStates,
+  clipTag, describedLook, lookKey, maxSingSeconds, monoClip, musicClipPrompt, musicScenePrompt, musicVideoCost, planStates,
   mentionsChildren, realisticLookById, realisticLooks, sceneTag, singPrompt, singRange, singTag, type PlannedVisual, type RealisticLook,
 } from "./music-video-plan";
 
@@ -74,6 +74,46 @@ export function musicVideoPlan(project: LyricProject, settings: MusicVideoSettin
   return [...pictures, ...clips, ...sings];
 }
 
+/** Everything still missing, as one batch for the server: pictures first; clips and singing shots name the picture they wait for. */
+export function musicVideoBatch(project: LyricProject, settings: MusicVideoSettings, jobs: VisualJob[], title = ""): (BatchItemRequest & { audioRange?: { start: number; end: number } })[] {
+  const p = project.pro!;
+  const look = lookKey(settings.lookId, settings.style);
+  const scenes = musicVideoScenes(project, settings);
+  const facesOk = facesAllowed(settings);
+  const references = facesOk ? settings.references : [];
+  const consent = facesOk && settings.faceConsent ? settings.faceConsent.kind : undefined;
+  const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: references.length > 0, look };
+  const state = (tag: string, mode: PlannedVisual["mode"]) => planStates([{ key: "", tag, mode, prompt: "" }], jobs, p.sourceAudioId)[0];
+  const items: (BatchItemRequest & { audioRange?: { start: number; end: number } })[] = [];
+  const pictureFor = (scene: Scene) => {
+    if (scene.picture) return { reference: scene.picture };
+    const made = state(sceneTag(look, scene.name), "image");
+    if (made.state === "ready" && made.job?.asset) return { reference: made.job.asset };
+    return items.some(item => item.key === "picture:" + scene.key) ? { after: "picture:" + scene.key } : null;
+  };
+  if (!settings.images.length) for (const scene of scenes) {
+    if (state(sceneTag(look, scene.name), "image").state !== "missing") continue;
+    items.push({ key: "picture:" + scene.key, mode: "image", prompt: musicScenePrompt(scene, { ...input, note: settings.sceneNotes?.[scene.name] }),
+      ...(references.length ? { references, faceConsent: consent } : {}) });
+  }
+  if (settings.clips) for (const scene of scenes) {
+    if (state(clipTag(look, scene.name), "animate").state !== "missing") continue;
+    const picture = pictureFor(scene);
+    if (picture) items.push({ key: "clip:" + scene.key, mode: "animate", prompt: musicClipPrompt(scene, settings.style, look), ...picture });
+  }
+  if (!settings.images.length && facesOk) {
+    const firstWords = project.cues.find(cue => cue.text.trim())?.time ?? p.range.start;
+    for (const name of settings.sing ?? []) {
+      const scene = scenes.find(s => s.name === name);
+      if (!scene || state(singTag(look, name), "sing").state !== "missing") continue;
+      const range = singRange(p.sections, name, firstWords, p.duration);
+      const photo = references[0] ? { reference: references[0] } : pictureFor(scene);
+      if (range && photo) items.push({ key: "sing:" + scene.key, mode: "sing", prompt: singPrompt(name, look), ...photo, faceConsent: consent, audioRange: range });
+    }
+  }
+  return items;
+}
+
 export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: { project: LyricProject; title: string; audioUrl: string; change: (next: LyricProject) => void; disabled: boolean }) {
   const p = project.pro!;
   const settings: MusicVideoSettings = useMemo(() => ({ ...defaultMusicVideo, ...p.musicVideo }), [p.musicVideo]);
@@ -86,13 +126,13 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
   // Redo and edit one scene: a paid redo needs a second click that shows its price.
   const [confirmRedo, setConfirmRedo] = useState(""), [editing, setEditing] = useState(""), [noteDraft, setNoteDraft] = useState("");
   const [consentKind, setConsentKind] = useState<"" | "me" | "permission">(""), [adultsOk, setAdultsOk] = useState(false), [notFamous, setNotFamous] = useState(false);
-  const [running, setRunning] = useState(false), [working, setWorking] = useState(false), [watching, setWatching] = useState(false);
+  const [working, setWorking] = useState(false), [watching, setWatching] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
   const song = useRef(p.sourceSongId); song.current = p.sourceSongId;
   // The decoded song (voice-only when you separated it) is kept while this page is open, so each singing shot is cut quickly.
   const decoded = useRef<{ url: string; buffer: AudioBuffer } | null>(null);
   // A decoded song can take about 100 MB; let it go as soon as a batch stops (or the page closes).
-  useEffect(() => { if (!running && !watching) decoded.current = null; }, [running, watching]);
+  useEffect(() => () => { decoded.current = null; }, []);
   const voiceUrl = p.vocalAsset ? assetUrl(p.sourceSongId, p.vocalAsset) : audioUrl;
   async function prepareSungPart(range: { start: number; end: number }) {
     if (decoded.current?.url !== voiceUrl) decoded.current = { url: voiceUrl, buffer: await decodeProjectAudio(voiceUrl) };
@@ -123,13 +163,14 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
     if (alive.current && song.current === target) { setLibrary({ configured: !!result.configured, jobs: Array.isArray(result.jobs) ? result.jobs : [], images: Array.isArray(result.images) ? result.images : [], credits: result.credits }); setLoaded(true); }
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the song changes
-  useEffect(() => { const task = new AbortController(); setLoaded(false); setRunning(false); void reload(task.signal).catch(e => { if (!task.signal.aborted) fail(e); }); return () => task.abort(); }, [p.sourceSongId]);
+  useEffect(() => { const task = new AbortController(); setLoaded(false); void reload(task.signal).catch(e => { if (!task.signal.aborted) fail(e); }); return () => task.abort(); }, [p.sourceSongId]);
 
   const plan = useMemo(() => musicVideoPlan(project, settings, library.jobs, title), [project, settings, library.jobs, title]);
   const states = planStates(plan, library.jobs, p.sourceAudioId);
   const missing = plan.filter((_, i) => states[i].state === "missing");
   const failed = plan.filter((_, i) => states[i].state === "failed");
   const active = library.jobs.filter(job => visualRunning(job));
+  const running = library.batch?.status === "running";
   const scenes = musicVideoScenes(project, settings);
   const picturesNeeded = settings.images.length ? 0 : scenes.length;
   const clipsNeeded = settings.clips ? scenes.length : 0;
@@ -150,39 +191,57 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
   const singableParts = settings.images.length ? [] : scenes.map(scene => scene.name);
   const childrenStory = mentionsChildren(`${settings.story} ${settings.style}`);
 
-  // While running: start what fits (three at a time), check progress every 8 seconds, and stop when all is made.
+  // The server makes the batch; this page only shows progress (every 8 seconds) while it runs or while one redo finishes.
+  const batchStatus = library.batch?.status;
+  const previousBatch = useRef(batchStatus);
+  useEffect(() => {
+    if (previousBatch.current === "running" && batchStatus && batchStatus !== "running") setNotice(library.batch?.message || "Your music video batch finished.");
+    previousBatch.current = batchStatus;
+  }, [batchStatus]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if ((!running && !watching) || !loaded || working) return;
     const target = p.sourceSongId;
-    // Watching (after a single redo or sample) only checks on what is running; it never starts the rest of the batch.
-    const toStart = running ? nextToStart(plan, library.jobs, p.sourceAudioId) : [];
-    if (!toStart.length && !active.length) {
+    if (watching && !running && !active.length) {
       setWatching(false);
-      if (!running) { setNotice(failed.length ? "That one could not be made. Try again, or change its description." : "Done. Look at the new scene above."); return; }
-      setRunning(false);
-      setNotice(failed.length ? `${failed.length} could not be made. Press “Try the failed ones again”, or change the description.` : "Everything is made. Press “Put it in my video”.");
+      setNotice(failed.length ? "That one could not be made. Try again, or change its description." : "Done. Look at the new scene above.");
       return;
     }
     let stopped = false;
     const timer = window.setTimeout(async () => {
-      setWorking(true);
       try {
-        for (const item of toStart) {
-          if (stopped || song.current !== target) return;
-          mergeJob(await start(item, target));
-        }
-        for (const job of active) {
-          if (stopped || song.current !== target) return;
-          mergeJob(await refreshVisual(target, job.id));
-        }
-      } catch (e) {
-        fail(e); setRunning(false);
-        if (alive.current && library.credits?.funding === "studio") setNotice("Your finished scenes are saved. Add credits in Plan & Credits, then press Start again to make the rest.");
-      }
-      finally { if (alive.current) setWorking(false); }
-    }, toStart.length ? 0 : 8000);
+        if (running) await reload();
+        else for (const job of active) { if (stopped || song.current !== target) return; mergeJob(await refreshVisual(target, job.id)); }
+      } catch (e) { if (!stopped) fail(e); }
+    }, 8000);
     return () => { stopped = true; window.clearTimeout(timer); };
-  }, [running, watching, loaded, working, plan, library.jobs]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [running, watching, loaded, working, library.jobs, library.batch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Everything still to make, handed to the server in one approved batch: missing pictures, then clips and singing shots, which wait for their picture. */
+  async function startBatch() {
+    setWorking(true); setError("");
+    try {
+      const items = musicVideoBatch(project, settings, library.jobs, title);
+      if (!items.length) { setNotice("Everything is already made."); return; }
+      const studio = library.credits?.funding === "studio";
+      for (const item of items) {
+        let seconds = 0;
+        if (item.mode === "sing" && item.audioRange) { const sung = await prepareSungPart(item.audioRange); item.audio = sung.asset; seconds = sung.seconds; }
+        if (studio) item.creditsAccepted = visualCreditPrice(library.credits, item.mode, seconds);
+        delete item.audioRange;
+      }
+      const batch = await startVisualBatch({ song: p.sourceSongId, source: p.sourceAudioId, format: project.format, items });
+      setLibrary(old => ({ ...old, batch }));
+      decoded.current = null;
+      setNotice("Your scenes are being made on our server. You can close this page; they keep going, and appear here when you come back.");
+    } catch (e) { fail(e); }
+    finally { if (alive.current) setWorking(false); }
+  }
+  async function pauseBatch() {
+    setWorking(true);
+    try { const batch = await stopVisualBatch(p.sourceSongId); setLibrary(old => ({ ...old, batch })); setNotice("Paused. Scenes already started will still finish."); }
+    catch (e) { fail(e); }
+    finally { if (alive.current) setWorking(false); }
+  }
 
   function chooseLook(look: SavedLook & { id?: string }) {
     setBilling(false);
@@ -363,8 +422,8 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
             : <p className="mv-cost"><strong>Estimated cost: {cost.text}</strong> for {[missingPictures && `${missingPictures} picture${missingPictures === 1 ? "" : "s"}`, missingClips && `${missingClips} moving clip${missingClips === 1 ? "" : "s"}`, missingSing && `${missingSing} singing shot${missingSing === 1 ? "" : "s"} (${Math.ceil(singSeconds)} seconds of singing)`].filter(Boolean).join(", ")}. Billed by ElevenLabs to your own account; your ElevenLabs account shows the exact amount.{settings.clips && !settings.images.length ? " Clips are made after their pictures are ready." : ""}</p>}
             <label className="lvp-check"><input type="checkbox" checked={billing} disabled={locked} onChange={e => setBilling(e.target.checked)}/> {studioCredits ? `I accept using up to ${creditsNeeded} credits.` : "I accept this paid generation."}</label>
             <div className="actions">{running
-              ? <button type="button" disabled={working} onClick={() => setRunning(false)}>Pause after the ones already started</button>
-              : <button type="button" className="primary" disabled={locked || !rights || !billing || shortOfCredits} onClick={() => { setError(""); setNotice("Making your scenes. Keep this page open; they appear as they finish."); setRunning(true); }}>{studioCredits ? `Start making them · ${creditsNeeded} credits` : "Start making them · paid"}</button>}</div>
+              ? <button type="button" disabled={working} onClick={() => void pauseBatch()}>Pause (scenes already started will finish)</button>
+              : <button type="button" className="primary" disabled={locked || !rights || !billing || shortOfCredits} onClick={() => void startBatch()}>{studioCredits ? `Start making them · ${creditsNeeded} credits` : "Start making them · paid"}</button>}</div>
             {shortOfCredits && <p className="notice">You need {creditsNeeded - studioCredits!.balance} more credits for all of this. Add credits in Plan &amp; Credits, or turn off moving clips or singing shots to lower the cost.</p>}
           </>}
           {!!failed.length && !running && <div className="actions"><button type="button" disabled={locked} onClick={() => void retryFailed()}>Try the failed ones again ({failed.length})</button></div>}

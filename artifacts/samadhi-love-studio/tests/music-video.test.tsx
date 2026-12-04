@@ -253,3 +253,19 @@ test("your own description for one scene goes into that scene only", async () =>
   const older = job({ prompt: plan[0].prompt, createdAt: new Date(Date.now() - 1000).toISOString() });
   assert.equal(planStates([plan[0]], [older, newer], source)[0].job?.id, newer.id, "after a redo, the newest picture is used");
 });
+
+test("the server batch lists what is missing; clips and singing shots wait for their picture", async () => {
+  const { musicVideoBatch } = await import("../app/music-video-panel");
+  const settings = { ...defaultMusicVideo, kind: "music" as const, lookId: "live-stage", lookName: "Live Stage", style: "concert", clips: true, sing: ["Chorus"],
+    references: ["me-1"], faceConsent: { kind: "me" as const, at: "2026-12-04T12:00:00.000Z" } };
+  const project = makeProject(settings);
+  const verse = job({ prompt: sceneTag("live-stage", "Verse") + " already made", asset: "pic-verse" });
+  const items = musicVideoBatch(project, settings, [verse], "Coming Home");
+  assert.deepEqual(items.map(i => i.key), ["picture:chorus", "clip:verse", "clip:chorus", "sing:chorus"]);
+  assert.equal(items[1].reference, "pic-verse", "a clip for a finished picture starts from it");
+  assert.equal(items[2].after, "picture:chorus", "a clip for a picture still to make waits for it");
+  assert.equal(items[3].reference, "me-1", "the singing shot uses your photo");
+  assert.deepEqual(items[3].audioRange, { start: 30, end: 45 });
+  assert.equal(items[0].faceConsent, "me");
+  assert.deepEqual(musicVideoBatch(project, { ...settings, faceConsent: undefined }, [verse]).map(i => i.key), ["picture:chorus", "clip:verse", "clip:chorus"], "no faces and no singing without consent");
+});
