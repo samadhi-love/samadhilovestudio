@@ -66,11 +66,11 @@ test("each Library tab lists its teachings and each teaching has its own page", 
   }
 });
 
-test("slugs are unique and the home page shows the seven families", async () => {
+test("slugs are unique and the home page shows the eight families", async () => {
   const slugs = categories.flatMap((c) => c.items.map((i) => i.slug));
   assert.equal(new Set(slugs).size, slugs.length);
   const home = await call("/");
-  assert.match(home.body, /Seven families of knowledge/);
+  assert.match(home.body, /Eight families of knowledge/);
   assert.match(home.body, /♫ ✧ ❨ Music is for the soul ❩ ✧ ♫/);
 });
 
@@ -177,8 +177,8 @@ test("the encyclopedia sections are in the Library and in the home page families
     assert.ok(c && c.items.length >= 8, id);
   }
   const home = await call("/");
-  assert.equal((home.body.match(/<article class="card family-card stone-card">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 7);
-  const grid = home.body.slice(home.body.indexOf("Seven families of knowledge"), home.body.indexOf('<section class="quote">'));
+  assert.equal((home.body.match(/<article class="card family-card stone-card">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 8);
+  const grid = home.body.slice(home.body.indexOf("Eight families of knowledge"), home.body.indexOf('<section class="quote">'));
   for (const id of ["teachings", "mystics", "chakras", "human-story", "ages-of-the-world", "prayers"]) assert.ok(grid.includes(`/library?tab=${id}`), `home family cards link ${id}`);
   for (const tab of ["sages-and-kings", "mystics", "human-story", "chakras"]) assert.match(home.body, new RegExp(`<nav class="nav[^]*href="/library\\?tab=${tab}"`), `menu links to ${tab}`);
   const lib = await call("/library?tab=human-story");
@@ -1331,7 +1331,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   assert.equal(before.slugs.length, 275);
   const now = categories.flatMap((c) => c.items.map((i) => i.slug));
   // Pages added after the reorganization (on purpose) may join; none of the 275 may ever be lost.
-  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara", "light-language-healing-videos", "the-breath-of-life", "what-proper-breathing-does", "breath-meditation-and-consciousness", "breathwork-techniques", "the-perfect-breath", "breathing-in-nature"];
+  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara", "light-language-healing-videos", "the-breath-of-life", "what-proper-breathing-does", "breath-meditation-and-consciousness", "breathwork-techniques", "the-perfect-breath", "breathing-in-nature", "breath-and-the-psychic-body"];
   assert.equal(now.length, 275 + ADDED_SINCE.length, "the 275 teachings plus the pages added since");
   assert.deepEqual([...now].filter((s) => !ADDED_SINCE.includes(s)).sort(), before.slugs, "the very same 275 teachings, none lost");
   // Every teaching shows up in a tab of the Library, and every page still opens at its old address.
@@ -1352,8 +1352,8 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
     assert.match(lib.body, new RegExp(`href="/library\\?tab=${id}" aria-current="page"`), `old link /library?tab=${id} opens its tab`);
   }
   // Families: Start Here first, no "More", the new family between the first two.
-  assert.deepEqual(libraryFamilies.map((f) => f.id), ["start", "spiritual", "practice", "messengers", "philosophy", "sciences", "history"]);
-  assert.deepEqual(libraryFamilies.find((f) => f.id === "practice").tabs, ["practices", "breath", "yoga-kriya", "prayers", "blessing", "daily-life", "knowledge", "addiction"]);
+  assert.deepEqual(libraryFamilies.map((f) => f.id), ["start", "spiritual", "breath", "practice", "messengers", "philosophy", "sciences", "history"]);
+  assert.deepEqual(libraryFamilies.find((f) => f.id === "practice").tabs, ["practices", "yoga-kriya", "prayers", "blessing", "daily-life", "knowledge", "addiction"]);
   const grouped = categories.filter((c) => libraryFamilies.some((f) => f.tabs.includes(c.id)));
   assert.equal(grouped.length, categories.length, "every tab belongs to a family, so More is gone");
   const home = await call("/");
@@ -1528,13 +1528,17 @@ test("Sanat Kumara (Dec 2, 2026): his page in Masters & Angels with the vow, the
 });
 
 test("Breath and the Vital Life Force (Dec 3, 2026): a new tab with four pages, moving guides, care and sources", async () => {
-  const tab = categories.find((c) => c.id === "breath");
-  assert.ok(tab, "the Breath tab exists");
-  assert.deepEqual(tab.items.map((i) => i.slug), ["the-breath-of-life", "what-proper-breathing-does", "the-perfect-breath", "breath-meditation-and-consciousness", "breathwork-techniques", "breathing-in-nature"]);
+  const { libraryFamilies } = await import("../lib/content.js");
+  const fam = libraryFamilies.find((f) => f.id === "breath");
+  assert.ok(fam && fam.label === "Breathing and the Vital Life Force", "its own main section");
+  const tab = { items: fam.tabs.flatMap((id) => categories.find((c) => c.id === id).items) };
+  assert.deepEqual(tab.items.map((i) => i.slug), ["the-breath-of-life", "breath-and-the-psychic-body", "breath-meditation-and-consciousness", "what-proper-breathing-does", "the-perfect-breath", "breathwork-techniques", "breathing-in-nature"]);
+  assert.match((await call("/")).body, /Breathing and the Vital Life Force/, "on the home page and menu");
+  assert.ok((await call("/teachings/the-breath-of-life")).body.includes("God Gave Us the Breath"), "God gave us the breath");
   assert.ok((await call("/teachings/breath-meditation-and-consciousness")).body.includes("Rosicrucian"), "the Rosicrucian teaching on breath");
   const lib = await call("/library?tab=breath");
   assert.equal(lib.status, 200);
-  assert.ok(lib.body.includes("Breath and the Vital Life Force"), "tab heading");
+  assert.ok(lib.body.includes("The Breath of Life"), "tab heading");
   for (const slug of tab.items.map((i) => i.slug)) {
     const p = await call(`/teachings/${slug}`);
     assert.equal(p.status, 200, slug);

@@ -134,6 +134,7 @@ const files = {
   "/images/flute-bow-lotus.jpg": ["public/images/flute-bow-lotus.jpg", "image/jpeg"],
   "/images/sign-compass.png": ["public/images/sign-compass.png", "image/png"],
   "/images/sign-lotus.png": ["public/images/sign-lotus.png", "image/png"],
+  "/images/sign-breath.png": ["public/images/sign-breath.png", "image/png"],
   "/images/sign-laurel.png": ["public/images/sign-laurel.png", "image/png"],
   "/images/sign-flower.png": ["public/images/sign-flower.png", "image/png"],
   "/images/sign-temple.png": ["public/images/sign-temple.png", "image/png"],
