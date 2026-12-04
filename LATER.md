@@ -13,8 +13,6 @@ Last updated: 4 Dec 2026.
   confirm with Replit's prices first). Claude recommends A now, B only if members still have trouble.
 - [ ] **Rename "spiritual" music styles?** ("Spiritual Dance", "Spiritual Ambient", the "Spiritual" mood) to neutral names
   such as "Uplifting Dance" / "Ambient Calm". Offered 2 Dec; no answer yet.
-- [ ] **Website: add vowel tones** (UH, OOO, OH, AH, EYE, AYE, EEE, Jonathan Goldman's system) under the seed sounds on
-  the Bija Mantra page. Discussed 2 and 4 Dec; not built.
 - [ ] **Website: public launch**, on hold until Samadhi says he is ready.
 - [ ] **Website: Arabic version.** Wanted, but later.
 
@@ -52,6 +50,8 @@ Last updated: 4 Dec 2026.
 - [ ] Publish only from one Claude at a time; pull the latest from GitHub before any change.
 
 ## Done (keep for the record)
+
+- [x] 4 Dec: Website: vowel tones (UH, OOO, OH, AH, EYE, AYE, EEE, Jonathan Goldman) added under the seed sounds on the Bija Mantra page.
 
 - [x] 4 Dec: plan cards now say "short music video" (they promised too much before).
 - [x] 4 Dec: media audit fixes 1–8 and 10 (face consent, server batches, redo/edit/sample, caching, stuck credits, cleanup).
