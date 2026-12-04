@@ -208,3 +208,27 @@ test("the guide page loads its script from the site (allowed by the site's secur
   const home = await call("/");
   assert.doesNotMatch(home.body, /guide\.js|\/owner\/guide/);
 });
+
+test("search by meaning updates itself when the library changes, and can be turned off", async () => {
+  const { syncMeaning, readAutoStatus } = await import("../lib/ai/autosync.js");
+  const { getStore } = await import("../lib/store.js");
+  const { unlinkSync } = await import("node:fs");
+  const s = await getStore();
+  for (const f of ["ai/library/vectors.json", "ai/library/vectors.bin"]) { try { unlinkSync(store(f)); } catch {} }
+  const before = calls.voyage;
+  const r = await syncMeaning({ reason: "test" });
+  assert.ok(r.made > 0, "new passages read by themselves");
+  assert.ok(calls.voyage > before);
+  const status = await readAutoStatus(s);
+  assert.equal(status.ok, true);
+  assert.equal(status.made, r.made);
+  const again = await syncMeaning({ reason: "test" });
+  assert.equal(again.skipped, "up to date", "nothing is paid for twice");
+  process.env.AUTO_MEANING = "off";
+  for (const f of ["ai/library/vectors.json", "ai/library/vectors.bin"]) { try { unlinkSync(store(f)); } catch {} }
+  assert.equal((await syncMeaning()).skipped, "off");
+  delete process.env.AUTO_MEANING;
+  await syncMeaning();
+  const c = await signIn();
+  assert.match((await call("/owner/ai", { cookie: c })).body, /Automatic updates: on/);
+});

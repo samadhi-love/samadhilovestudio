@@ -1,6 +1,7 @@
 // SAMADHI LOVE website. Plain Node.js, no outside packages.
 // Private preview: every page asks for a password until SITE_PUBLIC is set to "true".
 import http from "node:http";
+import { startAutoMeaning } from "./lib/ai/autosync.js";
 import { readFile } from "node:fs/promises";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { smallCopyFile } from "./lib/responsive.js";
@@ -393,5 +394,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   })
     // A broken or half-sent request gets a plain "bad request", never a crash.
     .on("clientError", (err, socket) => { if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n"); else socket.destroy(); })
-    .listen(port, "0.0.0.0", () => console.log(`SAMADHI LOVE website on port ${port} (${isPublic ? "public" : "private preview"})`));
+    .listen(port, "0.0.0.0", () => {
+      console.log(`SAMADHI LOVE website on port ${port} (${isPublic ? "public" : "private preview"})`);
+      startAutoMeaning(); // new teachings, posts and approved knowledge get search by meaning by themselves
+    });
 }
