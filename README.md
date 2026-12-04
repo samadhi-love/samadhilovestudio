@@ -1,3 +1,5 @@
+**Claude: read [LATER.md](LATER.md) first** — everything postponed for the website and the Studio, so nothing is forgotten.
+
 # SAMADHI LOVE website
 
 Wisdom, light and music for the awakening soul. A separate app from Versual Studio.
