@@ -1064,7 +1064,7 @@ test("Gap-filling teachings: Soul's Journey, Mystery Schools, Spirit in Daily Li
   const { libraryFamilies } = await import("../lib/content.js");
   const ids = categories.map((c) => c.id);
   for (const id of ["souls-journey", "mystery-schools", "daily-life"]) assert.ok(ids.includes(id), id);
-  assert.equal(categories.find((c) => c.id === "souls-journey").items.length, 9); // 7, plus Death and Continuity and The Tibetan Book of the Dead (Nov 2026)
+  assert.equal(categories.find((c) => c.id === "souls-journey").items.length, 10); // 7, plus Death and Continuity and The Tibetan Book of the Dead (Nov 2026), plus Helping Lost Souls Home (Dec 2026)
   const fam = Object.fromEntries(libraryFamilies.map((f) => [f.id, f.tabs]));
   assert.ok(fam.spiritual.includes("souls-journey") && fam.practice.includes("daily-life") && fam.sciences.includes("mystery-schools"));
   const added = { practices: ["sacred-sound-mantra-and-frequency", "the-power-of-silence", "fasting-across-the-traditions"], "beyond-the-veil": ["dreams-the-language-of-the-soul"], teachings: ["the-divine-feminine", "grace-surrender-and-humility"], "sacred-geometry": ["numerology-the-meaning-of-numbers"], start: ["the-path-of-study"] };
@@ -1103,10 +1103,10 @@ test("The Power of Words: in The Heart and the Ego, Bava Metzia 58b, no swear wo
   assert.match(page.body, /Stage 10 of 12: The Heart and Daily Life/);
 });
 
-test("The Heart and the Ego: one course of 15 lessons gathered from four tabs, addresses unchanged", async () => {
+test("The Heart and the Ego: one course of 17 lessons gathered from four tabs, addresses unchanged", async () => {
   const { libraryFamilies } = await import("../lib/content.js");
   const heart = categories.find((c) => c.id === "heart-and-ego");
-  assert.deepEqual(heart.items.map((i) => i.slug), ["the-ego-the-veil-and-the-teacher", "fear-ego-and-grief", "give-your-soul-only-to-god", "the-idols-of-today", "greed-wanting-more-than-we-need", "envy-and-jealousy", "competition-and-rivalry", "hate-and-bad-wishes", "black-magic-and-the-law-of-return", "the-power-of-words", "on-judgment", "the-mirror-seeing-god-in-every-face", "the-golden-rule", "the-power-of-forgiveness", "charity-sharing-our-blessings"]);
+  assert.deepEqual(heart.items.map((i) => i.slug), ["the-ego-the-veil-and-the-teacher", "fear-ego-and-grief", "give-your-soul-only-to-god", "the-idols-of-today", "greed-wanting-more-than-we-need", "attachment-the-material-world-and-people", "showing-off-vanity-and-the-hidden-heart", "envy-and-jealousy", "competition-and-rivalry", "hate-and-bad-wishes", "black-magic-and-the-law-of-return", "the-power-of-words", "on-judgment", "the-mirror-seeing-god-in-every-face", "the-golden-rule", "the-power-of-forgiveness", "charity-sharing-our-blessings"]);
   assert.ok(libraryFamilies.find((f) => f.id === "spiritual").tabs.includes("heart-and-ego"));
   const all = categories.flatMap((c) => c.items.map((i) => i.slug));
   for (const s of heart.items.map((i) => i.slug)) assert.equal(all.filter((x) => x === s).length, 1, `${s} appears once`);
@@ -1331,7 +1331,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   assert.equal(before.slugs.length, 275);
   const now = categories.flatMap((c) => c.items.map((i) => i.slug));
   // Pages added after the reorganization (on purpose) may join; none of the 275 may ever be lost.
-  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara", "light-language-healing-videos", "the-breath-of-life", "what-proper-breathing-does", "breath-meditation-and-consciousness", "breathwork-techniques", "the-perfect-breath", "breathing-in-nature", "breath-and-the-psychic-body", "the-vital-life-force", "conscious-breathing", "all-creation-breathes"];
+  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara", "light-language-healing-videos", "the-breath-of-life", "what-proper-breathing-does", "breath-meditation-and-consciousness", "breathwork-techniques", "the-perfect-breath", "breathing-in-nature", "breath-and-the-psychic-body", "the-vital-life-force", "conscious-breathing", "all-creation-breathes", "attachment-the-material-world-and-people", "showing-off-vanity-and-the-hidden-heart", "helping-lost-souls-home", "the-power-of-conscious-intention", "we-are-visitors-on-this-planet", "the-body-as-a-sacred-vessel", "healing-through-presence", "boundaries-and-spiritual-protection", "sound-healing-frequencies-and-tools"];
   assert.equal(now.length, 275 + ADDED_SINCE.length, "the 275 teachings plus the pages added since");
   assert.deepEqual([...now].filter((s) => !ADDED_SINCE.includes(s)).sort(), before.slugs, "the very same 275 teachings, none lost");
   // Every teaching shows up in a tab of the Library, and every page still opens at its old address.
@@ -1554,3 +1554,29 @@ test("Breath and the Vital Life Force (Dec 3, 2026): a new tab with four pages, 
   for (const k of ["belly", "coherent", "sigh", "relax478", "box", "nadi", "kapal"]) assert.ok(t.body.includes(`data-px-pacer="${k}"`), `guide: ${k}`);
   assert.ok(t.body.includes("A word of care") && /never practise them in or near water/i.test(t.body), "care and the water warning");
 });
+
+test("Dec 3, 2026 teachings: attachment, showing off, lost souls, conscious intention, and the alcohol places section", async () => {
+  const want = {
+    "attachment-the-material-world-and-people": ["Be in this world as if you were a stranger", "Let there be spaces in your togetherness", "Dittmar"],
+    "showing-off-vanity-and-the-hidden-heart": ["minor shirk", "673 million", "1.05 billion tonnes", "318 million", "Krasnova"],
+    "helping-lost-souls-home": ["Edith Fiore", "Sahih Muslim 1631", "never fail to bring relief", "doctor or mental-health professional first"],
+    "the-power-of-conscious-intention": ["I AM THAT I AM", "Gollwitzer", "Kross", "does not override"],
+    "alcohol-spirit-against-spirit": ["Places of drinking and the company we bring home", "Sigalovada", "light is always stronger"],
+    "greed-wanting-more-than-we-need": ["Selfish gain"],
+    "the-body-as-a-sacred-vessel": ["Sahih al-Bukhari 5199", "Leviticus Rabbah 34:3", "Middle Way"],
+    "healing-through-presence": ["Lieberman", "Kuyken", "hatred ceases by love"],
+    "boundaries-and-spiritual-protection": ["Compassionate people are boundaried people", "Proverbs 4:23"],
+    "sound-healing-frequencies-and-tools": ["528 Hz", "ISO 16", "Goldsby", "not scientifically proven", "Didgeridoo", "/images/sound-gong.jpg", "/images/sound-crystal.jpg", "/images/sound-forks.jpg", "/images/sound-bowls.jpg"],
+    "unity": ["Unity in diversity", "Truth is one"],
+    "service-love-in-action": ["Service without ego", "We wish for no reward nor thanks"],
+    "we-are-visitors-on-this-planet": ["sojourners", "Sahih Muslim 2742", "written for a film script in 1971", "/images/breath-ocean.jpg"],
+  };
+  for (const [slug, phrases] of Object.entries(want)) {
+    const page = await call(`/teachings/${slug}`);
+    assert.equal(page.status, 200, slug);
+    const text = page.body.replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+    for (const p of phrases) assert.ok(text.includes(p), `${slug}: ${p}`);
+    if (!["alcohol-spirit-against-spirit", "greed-wanting-more-than-we-need", "unity"].includes(slug)) assert.match(text, /Samadhi's view/, slug);
+  }
+});
+
