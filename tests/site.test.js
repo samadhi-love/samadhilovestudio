@@ -1567,7 +1567,7 @@ test("Dec 3, 2026 teachings: attachment, showing off, lost souls, conscious inte
     "healing-through-presence": ["Lieberman", "Kuyken", "hatred ceases by love"],
     "boundaries-and-spiritual-protection": ["Compassionate people are boundaried people", "Proverbs 4:23"],
     "sound-healing-frequencies-and-tools": ["528 Hz", "ISO 16", "Goldsby", "not scientifically proven", "Didgeridoo", "/images/sound-gong.jpg", "/images/sound-crystal.jpg", "/images/sound-forks.jpg", "/images/sound-bowls.jpg"],
-    "every-child-is-a-sacred-trust": ["We do not own our children", "160,000 children", "1-800-422-4453", "1-888-773-8368", "it was not your fault", "Sunan al-Tirmidhi 1919", "/images/child-joy-baby.jpg", "/images/child-joy-garden.jpg", "/images/child-joy-family.jpg"],
+    "every-child-is-a-sacred-trust": ["We do not own our children", "160,000 children", "report it to your local authorities", "US$236 billion", "38% of detected trafficking victims", "181 million children", "Matthew 25:40", "it was not your fault", "Sunan al-Tirmidhi 1919", "/images/child-joy-baby.jpg", "/images/child-joy-garden.jpg", "/images/child-joy-family.jpg"],
     "family-and-children": ["/teachings/every-child-is-a-sacred-trust"],
     "unity": ["Unity in diversity", "Truth is one"],
     "service-love-in-action": ["Service without ego", "We wish for no reward nor thanks"],
