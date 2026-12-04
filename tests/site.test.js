@@ -250,7 +250,7 @@ test("search engines: robots.txt, sitemap, canonical links, share previews and f
   assert.match(map.body, /\/teachings\/kriya-yoga</);
   assert.doesNotMatch(map.body, /\/owner|\/choose/);
   const lib = await call("/library");
-  assert.match(lib.body, /<link rel="canonical" href="[^"]*\/library\?tab=teachings">/);
+  assert.match(lib.body, /<link rel="canonical" href="[^"]*\/library">/);
   assert.match(lib.body, /<meta property="og:url"/);
   assert.match(lib.body, /<meta name="twitter:card"/);
   const masters = await call("/masters");
@@ -925,7 +925,7 @@ test("Start Here and Practices: where to begin, glossary, principles, breath gui
   assert.match(home.body, /href="\/library\?tab=start"/);
   assert.match(home.body, /href="\/library\?tab=practices"/);
   const lib = await call("/library");
-  assert.match(lib.body, /<link rel="canonical" href="[^"]*\/library\?tab=teachings">/, "library still opens on Teachings");
+  assert.match(lib.body, /<link rel="canonical" href="[^"]*\/library">/, "library opens on Foundations, and the Foundations tab points to it");
   for (const slug of ["where-to-begin", "glossary", "principles-and-care", "practices-and-inner-work", "breath-of-peace", "trataka", "questions-to-sit-with", "sound-for-stillness"]) {
     const page = await call(`/teachings/${slug}`);
     assert.equal(page.status, 200, slug);
@@ -1582,3 +1582,24 @@ test("Dec 3, 2026 teachings: attachment, showing off, lost souls, conscious inte
   }
 });
 
+
+test("search engines (Dec 4, 2026 scan): share pictures, short titles and descriptions, noindex, structured data, last-updated dates", async () => {
+  const { sitemapPaths, contentFor } = await import("../lib/pages.js");
+  const { fingerprint, savedLastMod } = await import("../lib/lastmod.js");
+  const saved = savedLastMod();
+  for (const p of sitemapPaths()) assert.equal(saved[p] && saved[p].h, fingerprint(contentFor(p)), `${p}: run node scripts/update-lastmod.js`);
+  for (const p of ["/", "/library?tab=breath", "/teachings/every-child-is-a-sacred-trust", "/teachings/archangel-gabriel", "/about"]) {
+    const body = (await call(p)).body;
+    assert.match(body, /<meta property="og:image" content="[^"]+">/, `${p} share picture`);
+    const t = /<title>([^<]*)<\/title>/.exec(body)[1].replace(/&amp;/g, "&");
+    assert.ok(t.length <= 70, `${p} title too long: ${t}`);
+    const d = /<meta name="description" content="([^"]*)"/.exec(body)[1];
+    assert.ok(d.length >= 70 && d.length <= 165, `${p} description length ${d.length}: ${d}`);
+    assert.match(body, /application\/ld\+json/, `${p} structured data`);
+  }
+  assert.match((await call("/teachings/every-child-is-a-sacred-trust")).body, /og:image" content="[^"]*\/images\/child-joy-baby\.jpg"/);
+  assert.match((await call("/")).body, /"@type":"WebSite".*"SearchAction"/);
+  const map = (await call("/sitemap.xml")).body;
+  assert.match(map, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.doesNotMatch(map, /tab=teachings</);
+});
