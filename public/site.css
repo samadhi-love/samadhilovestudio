@@ -1579,3 +1579,5 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
 .bj-corner { width: 76px; height: 76px; }
 @media (max-width: 640px) { .bj-coin { width: 34px; height: 34px; } .bj-corner { width: 54px; height: 54px; } }
 @media (prefers-reduced-motion: reduce) { .bj-coin::before, .bj-corner::before { animation: none; } }
+/* Stage 3: room between the decision forms. */
+.ai-card form.owner-form { margin-top: 18px; }

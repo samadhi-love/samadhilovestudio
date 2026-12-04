@@ -30,6 +30,7 @@ const files = {
   "/apple-touch-icon.png": ["public/apple-touch-icon.png", "image/png"],
   "/owner.js": ["public/owner.js", "text/javascript; charset=utf-8"],
   "/guide.js": ["public/guide.js", "text/javascript; charset=utf-8"],
+  "/research.js": ["public/research.js", "text/javascript; charset=utf-8"],
   "/images/chakras.jpg": ["public/images/chakras.jpg", "image/jpeg"],
   "/images/sanat-kumara.jpg": ["public/images/sanat-kumara.jpg", "image/jpeg"],
   "/images/cedars-of-lebanon.jpg": ["public/images/cedars-of-lebanon.jpg", "image/jpeg"],
