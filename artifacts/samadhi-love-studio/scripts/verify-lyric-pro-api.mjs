@@ -303,6 +303,9 @@ r = await assets.GET(
   request("/api/studio/lyric-assets?song=song-1&asset=" + derivative.id, "GET"),
 );
 checked(r.status === 200, "private derivative reloads");
+checked(/^private, max-age=\d+, immutable$/.test(r.headers.get("Cache-Control") ?? ""), "project files may be kept by the owner's browser only (private, never-changing)");
+{const tag = r.headers.get("ETag");
+ if (tag) { const again = await assets.GET(new Request(request("/api/studio/lyric-assets?song=song-1&asset=" + derivative.id, "GET"), { headers: { "If-None-Match": tag } })); checked(again.status === 304, "an unchanged file is not sent twice"); }}
 state.id = "different-user";
 r = await assets.GET(
   request("/api/studio/lyric-assets?song=song-1&asset=" + derivative.id, "GET"),

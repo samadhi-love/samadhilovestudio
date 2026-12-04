@@ -75,3 +75,7 @@ export function applyPartScenes(project:LyricProject,jobs:VisualJob[]):LyricProj
   const story=p.adPhotoStory??{photos:[],motion:"zoom" as const,fit:"cover" as const,transition:"dissolve" as const,prompt:""};
   return {...project,pro:{...p,useTemplateBackground:false,backgroundVideo:undefined,adPhotoStory:{...story,followSections:true,photos:jobs.map(job=>({asset:job.asset!,name:job.prompt.replace(/^Song part: /,"").slice(0,100)}))}}};
 }
+
+/** Still running: in progress, or unconfirmed for less than 30 minutes (after that the Studio closes it). */
+export const visualRunning = (job: VisualJob, now = Date.now()) =>
+  visualActive(job) || (job.status === "unknown" && now - Date.parse(job.createdAt) < 30 * 60 * 1000);

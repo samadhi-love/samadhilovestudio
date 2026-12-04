@@ -2,7 +2,7 @@ import type { CaptionTemplateId } from "./lyric-caption-templates";
 import type { VideoTheme } from "./lyric-video-data";
 import type { PartScene } from "./part-scenes";
 import type { VisualJob } from "./visual-generation-data";
-import { visualActive } from "./visual-generation-data";
+import { visualRunning } from "./visual-generation-data";
 
 /**
  * Music videos and realistic looks (Samadhi, Dec 2026).
@@ -161,14 +161,15 @@ export function monoClip(channels: readonly Float32Array[], rate: number, start:
 }
 export type PlanState = "ready" | "active" | "failed" | "missing";
 
-/** Where each planned generation stands, from the song's saved generations for this recording. */
+/** Where each planned generation stands, from the song's saved generations (singing shots: this recording only). */
 export function planStates(plan: PlannedVisual[], jobs: VisualJob[], source: string) {
   return plan.map(item => {
-    const mine = jobs.filter(job => job.source === source && job.prompt.startsWith(item.tag) && (item.mode === "image" ? job.mode === "image" : item.mode === "sing" ? job.mode === "sing" : job.mode !== "image" && job.mode !== "sing"))
+    // Pictures and moving clips don't depend on the recording, so a new take keeps them; singing shots follow the exact recording.
+    const mine = jobs.filter(job => (item.mode !== "sing" || job.source === source) && job.prompt.startsWith(item.tag) && (item.mode === "image" ? job.mode === "image" : item.mode === "sing" ? job.mode === "sing" : job.mode !== "image" && job.mode !== "sing"))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const ready = mine.find(job => job.status === "ready" && !!job.asset);
     if (ready) return { state: "ready" as PlanState, job: ready };
-    const active = mine.find(job => visualActive(job) || job.status === "unknown");
+    const active = mine.find(job => visualRunning(job));
     if (active) return { state: "active" as PlanState, job: active };
     if (mine.length) return { state: "failed" as PlanState, job: mine[0] };
     return { state: "missing" as PlanState, job: undefined };
@@ -177,7 +178,7 @@ export function planStates(plan: PlannedVisual[], jobs: VisualJob[], source: str
 
 /** The provider allows three running generations per song; start only what fits, in order. Never retries failures by itself. */
 export function nextToStart(plan: PlannedVisual[], jobs: VisualJob[], source: string, maxActive = 3) {
-  const running = jobs.filter(job => visualActive(job) || job.status === "unknown").length;
+  const running = jobs.filter(job => visualRunning(job)).length;
   const free = Math.max(0, maxActive - running);
   const states = planStates(plan, jobs, source);
   return plan.filter((_, i) => states[i].state === "missing").slice(0, free);

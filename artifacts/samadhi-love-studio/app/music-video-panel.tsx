@@ -7,7 +7,7 @@ import { wavAudio } from "./recording-dsp";
 import { openFootage } from "./advertising-footage";
 import { applyLookStyle } from "./creator-video-presets";
 import { songPartsForScenes, type PartScene } from "./part-scenes";
-import { visualActive, type VisualJob } from "./visual-generation-data";
+import { visualRunning, type VisualJob } from "./visual-generation-data";
 import { createVisual, loadVisualLibrary, refreshVisual, visualCreditPrice, type VisualLibrary } from "./visual-api";
 import {
   clipTag, describedLook, lookKey, maxSingSeconds, monoClip, musicClipPrompt, musicScenePrompt, musicVideoCost, nextToStart, planStates,
@@ -81,6 +81,8 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
   const song = useRef(p.sourceSongId); song.current = p.sourceSongId;
   // The decoded song (voice-only when you separated it) is kept while this page is open, so each singing shot is cut quickly.
   const decoded = useRef<{ url: string; buffer: AudioBuffer } | null>(null);
+  // A decoded song can take about 100 MB; let it go as soon as a batch stops (or the page closes).
+  useEffect(() => { if (!running) decoded.current = null; }, [running]);
   const voiceUrl = p.vocalAsset ? assetUrl(p.sourceSongId, p.vocalAsset) : audioUrl;
   async function prepareSungPart(range: { start: number; end: number }) {
     if (decoded.current?.url !== voiceUrl) decoded.current = { url: voiceUrl, buffer: await decodeProjectAudio(voiceUrl) };
@@ -116,7 +118,7 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
   const states = planStates(plan, library.jobs, p.sourceAudioId);
   const missing = plan.filter((_, i) => states[i].state === "missing");
   const failed = plan.filter((_, i) => states[i].state === "failed");
-  const active = library.jobs.filter(job => visualActive(job) || job.status === "unknown");
+  const active = library.jobs.filter(job => visualRunning(job));
   const scenes = musicVideoScenes(project, settings);
   const picturesNeeded = settings.images.length ? 0 : scenes.length;
   const clipsNeeded = settings.clips ? scenes.length : 0;

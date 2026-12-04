@@ -138,6 +138,11 @@ checked((await post(create(id(),{mode:"sing",prompt:singPrompt,reference:"singer
   providerStatus="failed";r=await refresh(bad.id);checked(r.job.status==="failed"&&wallet()===90,"a failed picture is refunded");
   postFailure=422;const refused=create(id(),{creditsAccepted:10});r=await result(refused);checked(r.job.status==="failed"&&wallet()===90,"a request ElevenLabs refuses is refunded at once");postFailure=0;
   networkFailure=true;const lost=create(id(),{creditsAccepted:10});r=await result(lost);checked(r.job.status==="unknown"&&wallet()===80,"an uncertain request keeps its credits held until it is resolved");networkFailure=false;
+  {const k="lyric-assets/owner/song/visual-jobs/"+lost.id+".json";const rec=JSON.parse(new TextDecoder().decode(objects.get(k).data));rec.createdAt=new Date(Date.now()-31*60*1000).toISOString();await bucket.put(k,JSON.stringify(rec));
+   const listed=await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json();const closed=listed.jobs.find(j=>j.id===lost.id);
+   checked(closed.status==="failed"&&/returned/.test(closed.error)&&wallet()===90,"after 30 minutes an unconfirmed credit-paid request is closed and refunded");
+   await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"));checked(wallet()===90,"it is refunded only once");
+   sql.prepare("update credit_accounts set balance=80 where owner='owner'").run();}
   await bucket.put("lyric-assets/owner/song/me",image,{httpMetadata:{contentType:"image/png"},customMetadata:{kind:"background"}});
   sql.prepare("update credit_accounts set balance=50 where owner='owner'").run();
   checked((await post(create(id(),{mode:"animate",reference:"me",prompt:"Slow drift",creditsAccepted:100}))).status===402&&providerPosts===4,"not enough credits for a clip: nothing is sent");

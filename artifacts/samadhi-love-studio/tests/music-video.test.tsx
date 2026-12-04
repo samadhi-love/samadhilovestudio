@@ -77,7 +77,9 @@ test("only three generations run at once, and failures are never retried automat
   const states = planStates(plan, jobs, source).map(s => s.state);
   assert.deepEqual(states, ["active", "ready", "failed", "missing", "missing"]);
   assert.deepEqual(nextToStart(plan, jobs, source).map(p => p.key), ["Outro", "Intro"]);
-  assert.equal(planStates(plan, [job({ prompt: plan[0].prompt, source: "older-recording" })], source)[0].state, "missing", "pictures from another recording do not count");
+  assert.equal(planStates(plan, [job({ prompt: plan[0].prompt, source: "older-recording" })], source)[0].state, "ready", "a new take of the song keeps its paid-for pictures");
+  const singPlan = [{ key: "sing", tag: "Music video singing (k): Chorus.", mode: "sing" as const, prompt: "Music video singing (k): Chorus. x" }];
+  assert.equal(planStates(singPlan, [job({ prompt: singPlan[0].prompt, mode: "sing", source: "older-recording" })], source)[0].state, "missing", "a singing shot follows the exact recording");
 });
 
 test("music video settings are checked when saved", () => {

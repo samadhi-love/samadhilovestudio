@@ -157,7 +157,12 @@ async function getAsset(request: Request) {
       info.httpMetadata?.contentType ?? "application/octet-stream",
     "Accept-Ranges": "bytes",
     "X-Content-Type-Options": "nosniff",
+    // Each file gets a new random id when saved and is never rewritten, so the browser may keep it.
+    // Still private: only this signed-in owner's browser stores it, never a shared cache.
+    "Cache-Control": "private, max-age=31536000, immutable",
   });
+  if (info.httpEtag) headers.set("ETag", info.httpEtag);
+  if (info.httpEtag && request.headers.get("If-None-Match") === info.httpEtag) return new Response(null, { status: 304, headers });
   let offset = 0,
     length = info.size,
     status = 200;

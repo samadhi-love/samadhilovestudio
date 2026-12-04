@@ -26,6 +26,8 @@ async function visualFunding(owner:string) {
   const account=await ensureCreditAccount(owner);
   return {studio:account.funding==="studio",balance:account.balance};
 }
+/** After this long, an unconfirmed request stops counting as running (and, if paid with credits, is refunded). */
+const uncertainAfter=30*60*1000;
 const visualOperation=(mode:VisualMode):Operation=>mode==="image"?"picture":mode==="sing"?"singing":"clip";
 /** Seconds of sung audio in a prepared 16-bit WAV, read from its header. */
 function wavSeconds(bytes:Uint8Array){
@@ -76,6 +78,16 @@ async function getVisuals(request:Request) {
   if (!await ownedSong(access.id,song)) return problem("Song not found in your library.",404);
   if (!env.BUCKET) return problem("Private visual storage is unavailable.",503);
   const {jobs} = await listJobs(access.id,song);
+  // Requests paid with Studio credits that could not be confirmed for 30 minutes are closed and refunded,
+  // so credits are never stuck and the three running slots free up by themselves.
+  for(const job of jobs){
+    if(job.funding!=="studio"||!["unknown","submitting"].includes(job.status)||Date.now()-Date.parse(job.createdAt)<uncertainAfter)continue;
+    const recordKey=jobKey(access.id,song,job.id),record=await env.BUCKET.get(recordKey);
+    if(!record)continue;
+    const closed:StoredJob={...job,status:"failed",error:"This request could not be confirmed within 30 minutes, so it was closed and its credits were returned."};
+    const saved=await env.BUCKET.put(recordKey,JSON.stringify(closed),{onlyIf:{etagMatches:record.etag},httpMetadata:{contentType:"application/json"}});
+    if(saved){await settleVisual(access.id,closed);Object.assign(job,closed);}
+  }
   const key = await resolveElevenLabsKey(access.id);
   const funding = await visualFunding(access.id);
   const assets=await env.BUCKET.list({prefix:prefix(access.id,song),limit:1000,include:["customMetadata","httpMetadata"]} as R2ListOptions);
@@ -124,7 +136,7 @@ async function postVisuals(request:Request) {
     }
     const existing=await listJobs(access.id,song.id);
     if(existing.full||existing.jobs.length>=100)return problem("This song has reached its 100-generation history limit. Reuse saved visuals or choose another project.",409);
-    if(existing.jobs.filter(j=>visualActive(j)||j.status==="unknown").length>=3)return problem("Finish or recover the active visual jobs before starting another.",409);
+    if(existing.jobs.filter(j=>visualActive(j)||j.status==="unknown"&&Date.now()-Date.parse(j.createdAt)<uncertainAfter).length>=3)return problem("Finish or recover the active visual jobs before starting another.",409);
     const key=managedKey??ownKey;
     // Smart routing: the first service that can take this kind of creation, then its backup.
     const services=visualRoute(mode,env.STUDIO_VISUAL_ROUTE).filter(s=>s==="fal"?falAllowed(access.role,!!managedKey):!!key);
