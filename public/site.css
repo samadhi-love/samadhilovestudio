@@ -1680,3 +1680,6 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
 .nav-guide-link { display: block; margin: 8px 0 4px; color: #f2c46d; font-weight: 600; }
 .cm-songs-note { margin: 0 0 12px; }
 .inline-form { display: inline-block; margin-left: 8px; }
+
+/* Spiritual AI: research schedule (Stage 5) */
+.ai-runs { padding-left: 18px; } .ai-runs li { margin: 8px 0; } .ai-runs small { color: #cbbf9f; }

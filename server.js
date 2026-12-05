@@ -2,6 +2,8 @@
 // Private preview: every page asks for a password until SITE_PUBLIC is set to "true".
 import http from "node:http";
 import { startAutoMeaning, nudgeAutoMeaning } from "./lib/ai/autosync.js";
+import { catchUpSoon } from "./lib/ai/schedule.js";
+import { getStore as getAiStore } from "./lib/store.js";
 import { readFile } from "node:fs/promises";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { smallCopyFile } from "./lib/responsive.js";
@@ -317,6 +319,7 @@ function send(res, status, body, type = "text/html; charset=utf-8", extra = {}, 
 export async function handle(req, res) {
   if (process.env.DATABASE_URL && !process.env.STORE_DIR) scheduleAudioUploadCleanup();
   nudgeAutoMeaning(); // automatic library and search-by-meaning updates, however the site was started
+  catchUpSoon(getAiStore); // research that was due while the site slept (the daily Replit job is the main runner)
   res.acceptEncoding = req.headers["accept-encoding"];
   const url = new URL(req.url, "http://localhost");
   const pathname = url.pathname.replace(/\/+$/, "") || "/";

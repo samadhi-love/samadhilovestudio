@@ -16,6 +16,12 @@ Last updated: 4 Dec 2026 (evening).
 - [ ] **Website: public launch**, on hold until Samadhi says he is ready.
 - [ ] **Website: Arabic version.** Wanted, but later.
 
+## On hold (not to be built unless Samadhi says so)
+
+- [ ] **Versual Book, the music-only social platform** (5 Dec 2026). Put on hold by Samadhi: he does not think it will
+  work for now. Revisit only if things change, a brilliant new angle appears, or it could become part of a bigger
+  platform later (possibly one that buys Versual out). Do not build or plan it until then.
+
 ## Studio: to build
 
 - [ ] **Wake the Studio when a picture or clip finishes (webhooks)**, so music video batches also continue while
