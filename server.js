@@ -12,6 +12,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { pages, sitemapXml, robotsTxt, setRequest, sharePage, libraryTabRedirect } from "./lib/pages.js";
 import { handleSongSharing } from "./lib/song-sharing.js";
+import { handleVisitorGuide, syncGuideSwitch } from "./lib/ai/visitor-guide.js";
+import { guideOpen } from "./lib/pages.js";
 import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js";
 import { readBody, parseForm, one } from "./lib/forms.js";
 import { refreshSongs } from "./lib/songs.js";
@@ -321,7 +323,7 @@ export async function handle(req, res) {
   setRequest(origin, pathname === "/" ? "/" : pathname);
   if (pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) return send(res, 200, robotsTxt(isPublic), "text/plain; charset=utf-8", { "Cache-Control": "public, max-age=3600" });
   const isOwner = pathname === "/owner" || pathname.startsWith("/owner/");
-  const isShare = pathname === "/community/share" || pathname === "/music/share";
+  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname === "/guide/ask";
   const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && (isOwner || isShare));
   if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner || isShare ? "GET, HEAD, POST" : "GET, HEAD" });
 
@@ -330,6 +332,11 @@ export async function handle(req, res) {
   if (gate === "wait") return send(res, 429, "Too many wrong passwords. Please wait 15 minutes and try again.", "text/plain; charset=utf-8", { "Retry-After": "900", "Cache-Control": "no-store" });
   if (gate === "ask") return send(res, 401, pages.askPassword(), undefined, { "WWW-Authenticate": 'Basic realm="SAMADHI LOVE private preview", charset="UTF-8"', "Cache-Control": "no-store" });
   if (pathname === "/music/share" || pathname === "/music/share/thanks") return handleSongSharing(req, res, pathname, send);
+  if (pathname === "/guide/ask") {
+    if (req.method !== "POST") return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "POST" });
+    return handleVisitorGuide(req, res, send, { open: guideOpen });
+  }
+  if (pathname === "/guide" || pathname === "/search") await syncGuideSwitch();
   if (pathname === "/library") {
     const redirect = libraryTabRedirect(url.searchParams);
     if (redirect) return send(res, 302, "", "text/plain; charset=utf-8", { Location: redirect, "Cache-Control": "no-store" });

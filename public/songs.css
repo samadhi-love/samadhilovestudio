@@ -249,3 +249,11 @@ body.songs-has-player .preview-flag { bottom: calc(var(--songs-player-height, 10
 .mod-actions button { min-height: 44px; padding: 8px 20px; border-radius: 99px; font: inherit; cursor: pointer; color: #fff; background: #4d4027; border: 1px solid #625437; }
 .mod-actions .approve { background: #f2c46d; color: #160f02; border-color: #f2c46d; }
 .mod-actions .danger { border-color: #a54a58; color: #ffb7c0; }
+/* Automatic words check on shared songs (owner only) */
+.mod-checks { display: grid; gap: 6px; }
+.mod-check { display: inline-block; width: fit-content; padding: 4px 10px; border-radius: 999px; font-size: .85rem; background: #2a2236; border: 1px solid #5a4a7a; color: #d9cff0; }
+.mod-check-ok { background: #17301f; border-color: #2f6b45; color: #a8e6bd; }
+.mod-check-flag { background: #3a1c1c; border-color: #8a3b3b; color: #ffc4c4; font-weight: 600; }
+.mod-word { display: inline-block; padding: 0 6px; border-radius: 6px; background: #3a1c1c; color: #ffc4c4; font-family: ui-monospace, monospace; }
+.mod-heard summary { cursor: pointer; color: #f2c46d; }
+.mod-heard p { white-space: pre-wrap; }

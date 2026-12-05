@@ -4,7 +4,7 @@ Everything Samadhi and Claude agreed to do "later", in one place, so nothing dep
 **Every Claude working on the Studio or the website: read this first, add to it when something is postponed,
 and tick items off (with the date) when they are done. Never delete an item without Samadhi's OK.**
 
-Last updated: 4 Dec 2026.
+Last updated: 4 Dec 2026 (evening).
 
 ## Waiting for Samadhi's decision
 
@@ -49,7 +49,21 @@ Last updated: 4 Dec 2026.
 - [ ] Delete the old, unused Replit copy **"samadhilovestudio"** (its last publish failed on 24 Nov; nothing live uses it).
 - [ ] Publish only from one Claude at a time; pull the latest from GitHub before any change.
 
+## Website: songs and guide (added 4 Dec, evening)
+
+- [ ] **Listening check needs `FAL_KEY` in the website's Replit Secrets** (same key the picture scripts use). Without it,
+  shared songs still get the free words check on the title and note, and the waiting list says listening is off.
+- [ ] **Upload Samadhi's own Suno songs** at /owner/songs (the Songs page is empty until then).
+- [ ] Later, if wanted: Arabic and other languages in the words check (today it reads English only).
+
 ## Done (keep for the record)
+
+- [x] 4 Dec: Songs page, book player and guest song sharing saved to GitHub (they were only on Replit).
+- [x] 4 Dec: Automatic words check on shared songs (title, name, note, and the sung words when `FAL_KEY` is set);
+  it only marks songs, Samadhi approves or rejects every one.
+- [x] 4 Dec: Community form now sends songs to the Songs page; Community stays for teachings, videos and light language.
+- [x] 4 Dec: AI guide opened to visitors at /guide and on the Search page, with the same spending limits,
+  8 questions per 10 minutes and 40 a day per visitor, and an open/close switch on the Spiritual AI page.
 
 - [x] 4 Dec: Website: vowel tones (UH, OOO, OH, AH, EYE, AYE, EEE, Jonathan Goldman) added under the seed sounds on the Bija Mantra page.
 

@@ -40,7 +40,7 @@ test("share form contract and moderation page", () => {
   const f = guestSongForm({ genres, token: "t<1" });
   for (const n of ["title", "genre", "name", "email", "note", "audio", "rights", "website", "token"]) assert.match(f, new RegExp(`name="${n}"`));
   assert.match(f, /enctype="multipart\/form-data"/); assert.match(f, /action="\/music\/share"/); assert.match(f, /value="t&lt;1"/);
-  assert.match(f, /I made this song or have the right to share it, and it contains no hateful or sexual content\./);
+  assert.match(f, /I made this song or have the right to share it, and it has no swearing, hateful, sexual or violent words\./);
   assert.doesNotMatch(f, /name="cover"|name="lyrics"/);
   assert.match(guestSongThanks(), /Thank you/);
   const m = songModerationPage({ submissions: [{ id: "s 1", title: "X", genre: "g1", name: "N", email: "n@x", note: "", created: "2024", status: "pending" }], genres });
