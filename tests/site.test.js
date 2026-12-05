@@ -1,9 +1,17 @@
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { categories } from "../lib/content.js";
+import { viewCategories, viewTabId } from "../lib/library-navigation.js";
 import { renderMarkdown } from "../lib/md.js";
 
 process.env.PREVIEW_PASSWORD = "test-preview";
+// Public rendering assertions need a fixed catalogue, not songs being uploaded
+// concurrently by another test process (or an owner using the preview).
+process.env.STORE_DIR = await mkdtemp(path.join(os.tmpdir(), "samadhi-site-tests-"));
+after(() => rm(process.env.STORE_DIR, { recursive: true, force: true }));
 delete process.env.SITE_PUBLIC;
 const { handle } = await import("../server.js");
 
@@ -54,9 +62,16 @@ test("every main page opens", async () => {
 
 test("each Library tab lists its teachings and each teaching has its own page", async () => {
   for (const c of categories) {
-    const tab = await call(`/library?tab=${c.id}`);
+    const target = viewTabId(c.id);
+    if (target !== c.id) {
+      const old = await call(`/library?tab=${c.id}`);
+      assert.equal(old.status, 302);
+      assert.equal(old.headers.Location, `/library?tab=${target}#tab-content`);
+    }
+    const tab = await call(`/library?tab=${target}`);
     assert.equal(tab.status, 200);
-    assert.match(tab.body, new RegExp(`aria-current="page"[^>]*>${c.label.replace("&", "&amp;").replace("'", "&#39;")}`));
+    const label = viewCategories(categories).find((category) => category.id === target).label;
+    assert.match(tab.body, new RegExp(`aria-current="page"[^>]*>${label.replace("&", "&amp;").replace("'", "&#39;")}`));
     for (const it of c.items) {
       assert.ok(tab.body.includes(`/teachings/${it.slug}`), it.slug);
       const page = await call(`/teachings/${it.slug}`);
@@ -177,10 +192,10 @@ test("the encyclopedia sections are in the Library and in the home page families
     assert.ok(c && c.items.length >= 8, id);
   }
   const home = await call("/");
-  assert.equal((home.body.match(/<article class="card family-card stone-card">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 8);
+  assert.equal((home.body.match(/<article class="card family-card stone-card(?: family-start)?">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 8);
   const grid = home.body.slice(home.body.indexOf("Eight families of knowledge"), home.body.indexOf('<section class="quote">'));
   for (const id of ["teachings", "mystics", "chakras", "human-story", "ages-of-the-world", "prayers"]) assert.ok(grid.includes(`/library?tab=${id}`), `home family cards link ${id}`);
-  for (const tab of ["sages-and-kings", "mystics", "human-story", "chakras"]) assert.match(home.body, new RegExp(`<nav class="nav[^]*href="/library\\?tab=${tab}"`), `menu links to ${tab}`);
+  for (const tab of ["sages-and-kings", "mystics", "human-story", "chakras"]) assert.match(home.body, new RegExp(`<nav class="nav[^]*href="/library\\?tab=${tab}#tab-content"`), `menu links to ${tab}`);
   const lib = await call("/library?tab=human-story");
   assert.match(lib.body, /Atlantis/);
   for (const slug of ["atlantis", "lemuria-and-mu", "solon-the-lawgiver", "kabir", "socrates"]) {
@@ -379,14 +394,14 @@ test("the Prayers tab holds six short prayers, shown line by line, with the Qura
   for (const t of ["رَبِّ اغْفِرْ وَارْحَمْ", "23:118", "7:23", "Ya-Sin"]) assert.ok(quran.body.includes(t), t);
   assert.match(quran.body, /<p class="arabic" dir="rtl" lang="ar">رَبِّ اغْفِرْ/);
   const med = await call("/teachings/meditation-and-prayer");
-  assert.ok(med.body.includes('href="/library?tab=prayers"'));
+  assert.ok(med.body.includes('href="/library?tab=prayers#tab-content"'));
 });
 
 test("the Great Flood tab sits beside The Human Story with its four teachings", async () => {
   const ids = categories.map((c) => c.id);
   assert.equal(ids.indexOf("great-flood"), ids.indexOf("human-story") + 2, "after The Human Story and Beyond the Veil");
   const home = await call("/");
-  assert.match(home.body, /<nav class="nav[^]*href="\/library\?tab=great-flood"/, "in the menu");
+  assert.match(home.body, /<nav class="nav[^]*href="\/library\?tab=great-flood#tab-content"/, "in the menu");
   const lib = await call("/library?tab=great-flood");
   assert.equal(lib.status, 200);
   for (const t of ["One Memory, Many Peoples", "The Flood Stories of the World", "When the Ice Melted", "The Great Civilizations and the Fall"]) assert.ok(lib.body.includes(t), t);
@@ -440,7 +455,9 @@ test("home presents the original artwork as a framed triptych with a portrait-fi
   assert.match(css, /grid-template-areas:\s*"left centre right"/);
   assert.match(css, /grid-template-areas:\s*"centre centre"\s*"left right"/);
   assert.match(css, /\.triptych-centre \.art-frame\s*\{[^}]*max-width:\s*1792px/);
-  assert.doesNotMatch(css, /mask-image:|--hero-extra/, "retire the feathered overlapping montage");
+  assert.doesNotMatch(css, /--hero-extra/, "retire the overlapping montage");
+  const triptychRules = [...css.matchAll(/[^{}]*(?:\.hero-triptych|\.triptych-[a-z-]+)[^{}]*\{[^{}]*\}/g)].map((m) => m[0]).join("\n");
+  assert.doesNotMatch(triptychRules, /mask-image:/, "the original triptych stays framed; only the separately approved hero portrait is feathered");
   assert.match(css, /@keyframes triptych-rise/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[^]*?\.triptych-panel,\s*\.teachings-art-banner\s*\{\s*animation:\s*none/);
   for (const url of ["/gallery", "/library?tab=teachings", "/library?tab=prayers", "/library?tab=ages-of-the-world"]) {
@@ -602,7 +619,7 @@ test("Knowledge & Insight tab: food, compassion, processed food and the sacred s
   const ids = categories.map((c) => c.id);
   assert.equal(ids.indexOf("knowledge"), ids.indexOf("teachings") + 1, "right beside Teachings");
   const home = await call("/");
-  assert.match(home.body, /<nav class="nav[^]*href="\/library\?tab=knowledge"/, "in the menu");
+  assert.match(home.body, /<nav class="nav[^]*href="\/library\?tab=knowledge#tab-content"/, "in the menu");
   const lib = await call("/library?tab=knowledge");
   assert.equal(lib.status, 200);
   for (const t of ["Food Is Energy", "Compassion on the Plate", "Processed Foods and Meats", "The Sacred Seed"]) assert.ok(lib.body.includes(t), t);
@@ -619,7 +636,7 @@ test("Knowledge & Insight tab: food, compassion, processed food and the sacred s
 
 test("Krishna and Shiva stand on each side of the Knowledge & Insight heading", async () => {
   const lib = await call("/library?tab=knowledge");
-  assert.match(lib.body, /<div class="tab-flank"><img class="tab-side" src="\/images\/krishna\.jpg"[^]*<h2 class="section-title"[^>]*>Knowledge &amp; Insight<\/h2>[^]*<img class="tab-side" src="\/images\/shiva\.jpg"/);
+  assert.match(lib.body, /<div class="tab-flank"><img class="tab-side" src="\/images\/krishna\.jpg"[^]*<h2[^>]*class="section-title"[^>]*>Knowledge &amp; Insight<\/h2>[^]*<img class="tab-side" src="\/images\/shiva\.jpg"/);
   const plate = await call("/teachings/compassion-on-the-plate");
   assert.match(plate.body, /<figure class="cover"><img src="\/images\/jesus-animals\.jpg"/, "the Good Shepherd picture tops Compassion on the Plate");
   for (const f of ["/images/krishna.jpg", "/images/shiva.jpg", "/images/jesus-animals.jpg"]) assert.equal((await call(f)).status, 200, f);
@@ -631,7 +648,7 @@ test("Tree of Life: its own branch after the Chakras, with the Sefirot drawing a
   const ids = categories.map((c) => c.id);
   assert.equal(ids.indexOf("tree-of-life"), ids.indexOf("chakras") + 1);
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=tree-of-life"/);
+  assert.match(home.body, /href="\/library\?tab=tree-of-life#tab-content"/);
   const tab = await call("/library?tab=tree-of-life");
   assert.equal(tab.status, 200);
   const slugs = ["the-tree-of-life", "the-ten-sefirot", "the-four-worlds", "the-breaking-of-the-vessels", "tree-of-life-in-scripture", "the-world-trees", "the-tree-in-the-western-mysteries", "living-the-tree-of-life"];
@@ -707,7 +724,7 @@ test("Beyond the Veil sits beside The Human Story with seven pages, drawn art, s
   const ids = categories.map((c) => c.id);
   assert.equal(ids.indexOf("beyond-the-veil"), ids.indexOf("human-story") + 1);
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=beyond-the-veil"/);
+  assert.match(home.body, /href="\/library\?tab=beyond-the-veil#tab-content"/);
   const tab = await call("/library?tab=beyond-the-veil");
   assert.equal(tab.status, 200);
   const slugs = ["beyond-the-veil", "out-of-body-travel-and-astral-projection", "near-death-experiences", "remote-viewing", "channeling", "walking-safely-beyond-the-veil"];
@@ -728,7 +745,7 @@ test("Beyond the Veil sits beside The Human Story with seven pages, drawn art, s
   for (const fact of ["Acts 2:4", "Hildegard", "Newberg", "Samadhi&#39;s view|Samadhi's view"]) assert.match(ll.body, new RegExp(fact));
 });
 
-test("Light Language has its own two tabs in The Soul and the Divine: the teaching, and the videos with activation", async () => {
+test("Light Language keeps both original sections in one tab and redirects the old video tab", async () => {
   const { libraryFamilies } = await import("../lib/content.js");
   const fam = libraryFamilies.find((f) => f.id === "spiritual");
   assert.ok(fam.tabs.indexOf("light-language") === fam.tabs.indexOf("beyond-the-veil") + 1);
@@ -736,7 +753,9 @@ test("Light Language has its own two tabs in The Soul and the Divine: the teachi
   const tab = await call("/library?tab=light-language");
   assert.ok(tab.body.includes("/teachings/light-language"));
   const vtab = await call("/library?tab=light-language-videos");
-  assert.ok(vtab.body.includes("/teachings/light-language-healing-videos"));
+  assert.equal(vtab.status, 302);
+  assert.equal(vtab.headers.Location, "/library?tab=light-language#tab-content");
+  assert.ok(tab.body.includes("/teachings/light-language-healing-videos"));
   const ll = await call("/teachings/light-language");
   assert.ok(ll.body.includes("/teachings/light-language-healing-videos"));
   assert.doesNotMatch(ll.body, /youtube-nocookie/);
@@ -751,7 +770,7 @@ test("Sacred Geometry tab follows Tree of Life with six pages, exact drawings, C
   const ids = categories.map((c) => c.id);
   assert.equal(ids.indexOf("sacred-geometry"), ids.indexOf("tree-of-life") + 1);
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=sacred-geometry"/);
+  assert.match(home.body, /href="\/library\?tab=sacred-geometry#tab-content"/);
   const slugs = ["sacred-geometry", "the-symbols-of-sacred-geometry", "the-five-platonic-solids", "the-golden-ratio-and-fibonacci", "sacred-geometry-in-architecture", "sacred-geometry-what-history-records"];
   const tab = await call("/library?tab=sacred-geometry");
   for (const slug of slugs) {
@@ -804,7 +823,7 @@ test("Philosophy pages open the Philosophers tab with the owl, six branch cards 
 
 test("Philosophy tab: menu name The Great Philosophers, full heading", async () => {
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=philosophers"[^>]*>The Great Philosophers</);
+  assert.match(home.body, /href="\/library\?tab=philosophers#tab-content"[^>]*>The Great Philosophers</);
   const tab = await call("/library?tab=philosophers");
   assert.ok(tab.body.includes("Philosophy and the Great Philosophers"));
 });
@@ -862,7 +881,7 @@ test("Sacred Texts tab: five pages, emblems, 231 gates and history notes", async
   const ids = categories.map((c) => c.id);
   assert.equal(ids.indexOf("sacred-texts"), ids.indexOf("sacred-geometry") + 1);
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=sacred-texts"/);
+  assert.match(home.body, /href="\/library\?tab=sacred-texts#tab-content"/);
   const slugs = ["sacred-texts", "the-torah", "sefer-yetzirah", "the-zohar", "the-books-of-enoch", "sacred-texts-what-history-records"];
   for (const slug of slugs) {
     const page = await call(`/teachings/${slug}`);
@@ -885,7 +904,7 @@ test("Prophets & Teachers tab: overview with filters, golden rule strip and nine
   const ids = categories.map((c) => c.id);
   assert.equal(ids.indexOf("prophets"), ids.indexOf("masters") + 1);
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=prophets"/);
+  assert.match(home.body, /href="\/library\?tab=prophets#tab-content"/);
   const ov = await call("/teachings/prophets-and-teachers");
   assert.equal((ov.body.match(/class="pf-card /g) || []).length, 18, "eighteen cards: the ten, plus Noah, Isaac, Jacob, Joseph, Solomon, Elijah, Mary and John (Nov 2026)");
   for (const f of ["all", "abr", "dha", "per", "sik"]) assert.match(ov.body, new RegExp(`id="pf-${f}"`), f);
@@ -922,8 +941,8 @@ test("Enoch: Idris page in Prophets & Teachers and The Books of Enoch in Sacred 
 
 test("Start Here and Practices: where to begin, glossary, principles, breath guides, trataka, prompts and opt-in sound", async () => {
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=start"/);
-  assert.match(home.body, /href="\/library\?tab=practices"/);
+  assert.match(home.body, /href="\/library\?tab=start#tab-content"/);
+  assert.match(home.body, /href="\/library\?tab=practices#tab-content"/);
   const lib = await call("/library");
   assert.match(lib.body, /<link rel="canonical" href="[^"]*\/library">/, "library opens on Foundations, and the Foundations tab points to it");
   for (const slug of ["where-to-begin", "glossary", "principles-and-care", "practices-and-inner-work", "breath-of-peace", "trataka", "questions-to-sit-with", "sound-for-stillness"]) {
@@ -960,11 +979,12 @@ test("Navigation: seven top items (Community added Nov 29, 2026), Library panel 
   const top = desk.replace(/<div class="nav-panel[\s\S]*?<\/details>/g, "</details>");
   assert.deepEqual([...top.matchAll(/<summary[^>]*>([^<]+)</g)].map((m) => m[1].trim()), ["Library", "Music"]);
   assert.deepEqual([...top.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]), ["Masters &amp; Angels", "Versual Studio", "Community", "About", "Contact"]);
+  assert.match(desk, /class="nav-search-text">Search<\/span>/);
   assert.match(desk, /<a class="pill" href="\/contact">Contact<\/a>/);
   const panel = desk.match(/<div class="nav-panel nav-panel-library">[\s\S]*?<\/details>/)[0];
-  for (const c of categories) assert.ok(panel.includes(`href="/library?tab=${c.id}"`), `${c.id} reachable from the desktop menu`);
+  for (const c of categories) assert.ok(panel.includes(`href="/library?tab=${viewTabId(c.id)}#tab-content"`), `${c.id} reachable from the desktop menu`);
   const phone = home.body.match(/<details class="nav-menu">[\s\S]*?<\/nav>/)[0];
-  for (const c of categories) assert.ok(phone.includes(`href="/library?tab=${c.id}"`), `${c.id} reachable from the phone menu`);
+  for (const c of categories) assert.ok(phone.includes(`href="/library?tab=${viewTabId(c.id)}#tab-content"`), `${c.id} reachable from the phone menu`);
   assert.equal((phone.match(/<details class="nav-family">/g) || []).length >= 5, true, "families fold closed on phones");
   assert.doesNotMatch(phone, /<details class="nav-family" open/);
   const titles = [...panel.matchAll(/<p class="nav-col-title">(?:<img [^>]*>)?([^<]+)</g)].map((m) => m[1].replace("&amp;", "&"));
@@ -973,12 +993,12 @@ test("Navigation: seven top items (Community added Nov 29, 2026), Library panel 
   assert.match(music, /href="\/music">Songs</);
   const lib = await call("/library?tab=sacred-texts");
   assert.match(lib.body, /<summary class="is-current">Library/, "Library is highlighted on a tab");
-  assert.match(lib.body, /<a href="\/library\?tab=sacred-texts" aria-current="page">Sacred Texts<\/a>/);
+  assert.match(lib.body, /<a href="\/library\?tab=sacred-texts#tab-content" aria-current="page">Sacred Texts<\/a>/);
   const teach = await call("/teachings/the-zohar");
   assert.match(teach.body, /<summary class="is-current">Library/, "and on a teaching page");
   const groups = [...lib.body.matchAll(/<h2 class="tab-family-title">(?:<img [^>]*>)?<span>([^<]+)</g)].map((m) => m[1].replace("&amp;", "&"));
   assert.deepEqual(groups, libraryFamilies.map((f) => f.label));
-  const order = libraryFamilies[0].tabs.filter((id) => categories.some((c) => c.id === id)).map((id) => lib.body.indexOf(`class="tab" href="/library?tab=${id}"`));
+  const order = libraryFamilies[0].tabs.filter((id) => categories.some((c) => c.id === id)).map((id) => lib.body.indexOf(`class="tab" href="/library?tab=${id}#tab-content"`));
   assert.deepEqual([...order].sort((a, b) => a - b), order, "tabs in family order");
   const foot = home.body.match(/<nav aria-label="Footer">([\s\S]*?)<\/nav>/)[1];
   assert.deepEqual([...foot.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ["Library of Light", "Masters &amp; Angels", "Music", "Versual Studio", "Community", "About", "My Vision", "Contact", "Picture credits", "Privacy", "Terms"]);
@@ -992,7 +1012,7 @@ test("Sacred Lands: four peaceful pages in History & Origins, a map with no mode
   const { libraryFamilies } = await import("../lib/content.js");
   assert.ok(libraryFamilies.find((f) => f.id === "history").tabs.includes("sacred-lands"));
   const home = await call("/");
-  assert.match(home.body, /href="\/library\?tab=sacred-lands"/);
+  assert.match(home.body, /href="\/library\?tab=sacred-lands#tab-content"/);
   for (const slug of ["the-holy-land-and-lebanon", "jerusalem-city-of-peace", "lebanon-in-scripture", "peace-in-the-land-of-god"]) {
     const page = await call(`/teachings/${slug}`);
     assert.equal(page.status, 200, slug);
@@ -1229,7 +1249,7 @@ test("Samadhi's promise on every page, his sayings at the end of each tab, and o
   assert.match(terms.body, /<h2>Personal beliefs<\/h2>/);
   assert.match(terms.body, /No violence, sexual content or hatred is published here\./);
   assert.ok(terms.body.includes(`By using ${site.address} you agree`));
-  const order = groupByFamily(categories).flatMap((g) => g.cats.map((c) => c.id));
+  const order = groupByFamily(viewCategories(categories)).flatMap((g) => g.cats.map((c) => c.id));
   let last = "";
   for (const id of order) {
     const tab = await call(`/library?tab=${id}`);
@@ -1337,7 +1357,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   // Every teaching shows up in a tab of the Library, and every page still opens at its old address.
   const listed = new Set();
   for (const c of categories) {
-    const lib = await call(`/library?tab=${c.id}`);
+    const lib = await call(`/library?tab=${viewTabId(c.id)}`);
     assert.equal(lib.status, 200, c.id);
     for (const m of lib.body.matchAll(/<a class="more" href="\/teachings\/([^"]+)"/g)) listed.add(m[1]);
   }
@@ -1349,7 +1369,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   for (const id of before.tabs) {
     assert.ok(categories.some((c) => c.id === id), `tab ${id} kept`);
     const lib = await call(`/library?tab=${id}`);
-    assert.match(lib.body, new RegExp(`href="/library\\?tab=${id}" aria-current="page"`), `old link /library?tab=${id} opens its tab`);
+    assert.match(lib.body, new RegExp(`href="/library\\?tab=${id}#tab-content" aria-current="page"`), `old link /library?tab=${id} opens its tab`);
   }
   // Families: Start Here first, no "More", the new family between the first two.
   assert.deepEqual(libraryFamilies.map((f) => f.id), ["start", "spiritual", "breath", "practice", "messengers", "philosophy", "sciences", "history"]);
@@ -1360,8 +1380,8 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   assert.doesNotMatch(home.body, /nav-col-title">(?:<img [^>]*>)?More</);
   const navStart = home.body.search(/nav-col-title">(?:<img [^>]*>)?Start Here/), navSoul = home.body.search(/nav-col-title">(?:<img [^>]*>)?The Soul and the Divine/);
   assert.ok(navStart > 0 && navStart < navSoul, "Start Here first in the menu");
-  assert.match(home.body, /href="\/library\?tab=start"><svg[\s\S]*?<\/svg>New here\? Start Here/);
-  const cards = [...home.body.matchAll(/<article class="card family-card stone-card">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map((m) => m[1].replace("&amp;", "&"));
+  assert.match(home.body, /href="\/library\?tab=start#tab-content"><svg[\s\S]*?<\/svg>New here\? Start Here/);
+  const cards = [...home.body.matchAll(/<article class="card family-card stone-card(?: family-start)?">[\s\S]*?<h3>([^<]+)<\/h3>/g)].map((m) => m[1].replace("&amp;", "&"));
   assert.equal(cards[0], "Start Here");
   // Moves.
   const tabOf = (slug) => categories.find((c) => c.items.some((i) => i.slug === slug)).id;

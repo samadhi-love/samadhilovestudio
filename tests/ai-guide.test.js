@@ -12,6 +12,9 @@ process.env.OWNER_PASSWORD = "owner-test-password";
 process.env.STORE_DIR = mkdtempSync(path.join(tmpdir(), "sl-guide-"));
 process.env.ANTHROPIC_API_KEY = "test-anthropic";
 process.env.VOYAGE_API_KEY = "test-voyage";
+// This file tests automatic updates with stand-ins, independently of the workspace's
+// deliberate AUTO_MEANING=off safety setting. Do not inherit that runtime flag.
+process.env.AUTO_MEANING = "on";
 delete process.env.SITE_PUBLIC;
 
 // ---- Stand-ins for the two services ----

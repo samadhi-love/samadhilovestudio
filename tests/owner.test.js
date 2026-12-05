@@ -178,9 +178,19 @@ test("social links saved on the owner page show in the footer; bad links are ref
 test("the backup export downloads everything as one file", async () => {
   const cookie = await signIn();
   const res = await call("/owner/export", { cookie });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers["Content-Type"], "application/json; charset=utf-8");
+  assert.equal(res.headers["Cache-Control"], "no-store");
+  assert.equal(res.headers["X-Robots-Tag"], "noindex, nofollow");
   assert.match(res.headers["Content-Disposition"], /attachment/);
   const data = JSON.parse(res.body);
   assert.ok(data.posts.length >= 3);
+  assert.deepEqual(data.songs, []);
+  assert.deepEqual(data.genres.map((genre) => genre.id), ["meditation", "healing", "devotional", "uplifting"]);
+  assert.equal(data.links.Instagram, "https://instagram.com/samadhilove");
+  assert.ok(Number.isFinite(Date.parse(data.exported)));
+  assert.ok(data.site);
+  assert.match(data.note, /App Storage/);
 });
 
 test("media paths cannot be used to read other files", async () => {
