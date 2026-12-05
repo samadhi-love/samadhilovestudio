@@ -4,7 +4,7 @@ Everything Samadhi and Claude agreed to do "later", in one place, so nothing dep
 **Every Claude working on the Studio or the website: read this first, add to it when something is postponed,
 and tick items off (with the date) when they are done. Never delete an item without Samadhi's OK.**
 
-Last updated: 4 Dec 2026.
+Last updated: 5 Dec 2026.
 
 ## Waiting for Samadhi's decision
 
@@ -15,6 +15,12 @@ Last updated: 4 Dec 2026.
   such as "Uplifting Dance" / "Ambient Calm". Offered 2 Dec; no answer yet.
 - [ ] **Website: public launch**, on hold until Samadhi says he is ready.
 - [ ] **Website: Arabic version.** Wanted, but later.
+
+## On hold (not to be built unless Samadhi says so)
+
+- [ ] **Versual Book, the music-only social platform** (5 Dec 2026). Put on hold by Samadhi: he does not think it will
+  work for now. Revisit only if things change, a brilliant new angle appears, or it could become part of a bigger
+  platform later (possibly one that buys Versual out). Do not build or plan it until then.
 
 ## Studio: to build
 
