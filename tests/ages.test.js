@@ -26,7 +26,7 @@ test("the Ages of the World Library tab follows Great Flood and contains the sev
     "The Astrological Ages", "Stone, Bronze and Iron in History", "The Golden Age to Come",
   ]);
   const html = render("/library?tab=ages-of-the-world");
-  assert.match(html, /class="tab" href="\/library\?tab=ages-of-the-world" aria-current="page"/);
+  assert.match(html, /class="tab" href="\/library\?tab=ages-of-the-world#tab-content" aria-current="page"/);
   let previous = -1;
   for (const slug of slugs) {
     const at = html.indexOf(`class="more" href="/teachings/${slug}"`);
@@ -44,11 +44,11 @@ test("every new teaching renders with working Previous and Next links and appear
     assert.ok(findTeaching(item.slug));
     const html = render("/teachings/" + item.slug);
     assert.equal(html?.match(/<h1\b[^>]*>([^]*?)<\/h1>/)?.[1], escapeHtml(item.title), item.slug);
-    assert.ok(html.includes('href="/library?tab=ages-of-the-world"'), "back to its tab");
+    assert.ok(html.includes('href="/library?tab=ages-of-the-world#tab-content"'), "back to its tab");
     const more = html.match(/<nav class="next"[^]*?<\/nav>/)?.[0] || "";
     if (i > 0) assert.ok(more.includes(`href="/teachings/${slugs[i - 1]}"`), "previous");
     if (i < slugs.length - 1) assert.ok(more.includes(`href="/teachings/${slugs[i + 1]}"`), "next");
-    else assert.ok(more.includes('href="/library?tab=ages-of-the-world"'), "last returns to tab");
+    else assert.ok(more.includes('href="/library?tab=ages-of-the-world#tab-content"'), "last returns to tab");
     assert.ok(sitemapXml().includes(`/teachings/${item.slug}</loc>`), "sitemap");
   }
 });

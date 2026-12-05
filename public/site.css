@@ -82,6 +82,13 @@ section { padding: 72px 0; }
 .center { text-align: center; }
 
 /* Library tabs */
+#tab-content, #posts-content { scroll-margin-top: 16px; }
+.library-chooser { margin-bottom: 26px; }
+.library-chooser > summary { cursor: pointer; list-style: none; display: flex; width: fit-content; max-width: 100%; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+.library-chooser > summary::-webkit-details-marker { display: none; }
+.library-chooser > summary .nav-chev { flex-shrink: 0; }
+.library-chooser[open] > summary .nav-chev { transform: rotate(180deg); }
+.library-chooser > .lib-frame { margin-top: 16px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .tab { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 600; text-decoration: none; color: var(--ink); border: 1px solid rgba(249, 246, 239,0.35); }
 .tab:hover { color: var(--ink-strong); border-color: var(--ink-strong); }
@@ -984,6 +991,21 @@ body.tk-open { overflow: hidden; }
 
 /* Home: SAMADHI LOVE written on Samadhi's candlelit scroll */
 .hero-text { padding-top: 40px; }
+.hero-with-portrait { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
+.hero-copy { min-width: 0; }
+.hero-portrait { width: 100%; max-width: 300px; margin: 0 auto; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.hero-portrait img {
+  display: block; width: 100%; height: auto; background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+@media (min-width: 1100px) {
+  .hero-with-portrait { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "portrait copy"; gap: 32px; }
+  .hero-with-portrait > .hero-copy { grid-area: copy; }
+  .hero-with-portrait > .hero-portrait { grid-area: portrait; }
+}
 .hero-scroll { position: relative; margin: 0; max-width: 1000px; container-type: inline-size; }
 .hero-scroll img { width: 100%; height: auto; display: block; border-radius: 6px; box-shadow: 0 0 40px rgba(0, 0, 0, .8); }
 .hero-scroll-text { position: absolute; left: 15%; right: 25.5%; top: 25%; bottom: 23%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -1327,6 +1349,7 @@ section.quote.home-sec { padding: 26px 0 30px; }
 .family-tabs .fam-fill { flex-basis: 100%; display: flex; justify-content: center; align-items: center; padding: 10px 0 0; color: #c9a24d; }
 .gs-big { width: min(130px, 100%); height: auto; aspect-ratio: 1; opacity: .55; filter: drop-shadow(0 0 6px rgba(242, 196, 109, .25)); }
 .family-card .fam-fill { flex-grow: 1; }
+.family-grid > .family-start { align-self: start; }
 
 /* The Path of Study band: text on the left, the twelve-point wheel on the right. */
 .path-band.has-wheel { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 26px; align-items: center; }
@@ -1593,3 +1616,60 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
   .family-grid > .family-card:last-child .family-tabs { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .family-grid > .family-card:last-child > .more { grid-column: 4; grid-row: 1 / span 2; align-self: center; margin: 0; white-space: nowrap; }
 }
+
+/* ---------- Site refinements (Dec 2026): one closing box, socials, Start Here, journey on, merged tabs ---------- */
+.nav-search { gap: 6px; }
+.nav-search-text { font-size: 14px; }
+.socials span.soc-label, .soc-label { color: var(--ink-soft); font-size: 14px; margin-right: 4px; }
+.soc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.soc-link { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(242,196,109,.35); color: var(--gold); text-decoration: none; transition: transform .2s ease, border-color .2s ease; }
+.soc-link:hover { transform: translateY(-2px); border-color: var(--gold); color: #ffe2a3; }
+.socials { flex-direction: column; }
+.socials-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+.foot-one { justify-content: center; padding-top: 40px; padding-bottom: 24px; }
+.foot-one nav { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+.closing-one { border: 1px solid rgba(242,196,109,.28); border-radius: 18px; background: rgba(242,196,109,.05); padding: 18px 22px 20px; }
+.closing-one .cl-sacred { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(242,196,109,.18); }
+.cl-sacred-title { font-size: 18px; margin: 0 0 6px; }
+.cl-sacred p { font-size: 14px; color: var(--ink-soft); max-width: 680px; margin: 0 auto; }
+.closing-page.closing-one { margin-top: 32px; margin-bottom: 40px; }
+.journey-on { margin-top: 36px; padding: 24px 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); }
+.journey-on-title { margin: 0 0 14px; font-size: 24px; }
+.journey-on-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.journey-on-list a { display: block; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(242,196,109,.18); text-decoration: none; transition: border-color .2s ease, transform .2s ease; }
+.journey-on-list a:hover { border-color: var(--gold); transform: translateX(3px); }
+.jo-title { display: block; font-family: var(--display); color: var(--ink-strong); }
+.jo-sum { display: block; font-size: 14px; color: var(--ink-soft); }
+.journey-on-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 18px 0 4px; }
+.jo-music { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; }
+.journey-on .soc-row { justify-content: flex-end; }
+.journey-on .path-strip { margin: 16px 0 0; }
+.journey-on .next { margin-top: 16px; padding-top: 16px; }
+.pic-hint { margin: 10px 0 4px; font-size: 13px; color: var(--ink-soft); text-align: center; }
+.start-here-panel { margin: 12px 0 36px; padding: 24px; border-radius: 20px; border: 1px solid rgba(242,196,109,.3); background: rgba(242,196,109,.05); }
+.start-welcome .eyebrow { color: var(--gold); }
+.sh-title { margin: 0 0 16px; font-size: clamp(24px, 3vw, 30px); }
+.sh-paths { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.sh-path { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.sh-path h3 { margin: 0 0 4px; font-size: 19px; }
+.sh-path p { margin: 0 0 8px; font-size: 14px; color: var(--ink-soft); }
+.sh-path ul { margin: 0; padding-left: 18px; font-size: 15px; }
+.sh-path li { margin: 4px 0; }
+.sh-study { margin: 16px 0 0; font-weight: 600; }
+.sh-items { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.sh-items-title { margin: 0 0 6px; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.sh-items ul { columns: 2 240px; margin: 0 0 10px; padding-left: 18px; }
+.sh-all { font-weight: 600; }
+.tab-section { padding: 0; }
+.tab-section + .tab-section { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+.tab-section-title { font-size: 26px; margin: 0 0 6px; }
+.tab-section-blurb { margin: 0 0 20px; color: var(--ink-soft); max-width: 680px; }
+.about-portrait { margin: 0 auto 28px; max-width: 360px; }
+.about-portrait img { width: 100%; height: auto; display: block; border-radius: 18px; border: 1px solid rgba(242,196,109,.35); }
+.about-scroll ~ .soc-row, .article + .soc-row { margin: 28px 0 8px; }
+@media (max-width: 720px) {
+  .journey-on-foot { flex-direction: column; align-items: flex-start; }
+  .journey-on .soc-row { justify-content: flex-start; }
+  .start-here-panel { padding: 18px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .soc-link, .journey-on-list a { transition: none; } }

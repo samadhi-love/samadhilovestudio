@@ -1,3 +1,10 @@
+// Native details stays operable without scripts; expose its live state explicitly when scripts run.
+document.querySelectorAll(".library-chooser").forEach((chooser) => {
+  const summary = chooser.querySelector("summary");
+  const syncExpanded = () => summary.setAttribute("aria-expanded", String(chooser.open));
+  syncExpanded();
+  chooser.addEventListener("toggle", syncExpanded);
+});
 /* Ancient backgrounds for SAMADHI LOVE: dark stone with faint engraved gold instruments
    (astrolabe, compass rose, sacred geometry, dividers and measuring rules), drawn in the browser.
    Any <canvas data-sky="scene-name"> on the page is painted once it has a size. The astrolabe's

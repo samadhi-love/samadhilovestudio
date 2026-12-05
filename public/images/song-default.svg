@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+<defs><radialGradient id="g" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#3a2c14"/><stop offset=".6" stop-color="#16120b"/><stop offset="1" stop-color="#0b0906"/></radialGradient>
+<linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#f2c46d"/><stop offset="1" stop-color="#b47a26"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#g)"/>
+<g fill="none" stroke="#f2c46d" stroke-opacity=".5" stroke-width="1.2" transform="translate(200 190)">
+<circle r="150" stroke-dasharray="2 5"/><circle r="120"/>
+<circle r="60"/><circle cx="60" r="60"/><circle cx="-60" r="60"/><circle cx="30" cy="52" r="60"/><circle cx="-30" cy="52" r="60"/><circle cx="30" cy="-52" r="60"/><circle cx="-30" cy="-52" r="60"/></g>
+<g transform="translate(200 190)" fill="url(#au)" stroke="#6b3e1e" stroke-width="1.5">
+<path d="M-18 40V-50l58-12v82" fill="none" stroke="url(#au)" stroke-width="9" stroke-linejoin="round"/>
+<ellipse cx="-34" cy="42" rx="20" ry="15" transform="rotate(-20 -34 42)"/><ellipse cx="24" cy="22" rx="20" ry="15" transform="rotate(-20 24 22)"/></g>
+<g stroke="#f2c46d" stroke-opacity=".7" stroke-width="2" stroke-linecap="round">
+<path d="M110 360v-14M130 360v-26M150 360v-18M170 360v-34M190 360v-22M210 360v-30M230 360v-16M250 360v-28M270 360v-20M290 360v-12"/></g>
+</svg>

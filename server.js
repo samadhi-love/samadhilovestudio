@@ -10,9 +10,11 @@ const fontFile = (p) => { const m = /^\/fonts\/([a-z0-9-]+)\.(woff2|css)$/.exec(
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { pages, sitemapXml, robotsTxt, setRequest, sharePage } from "./lib/pages.js";
+import { pages, sitemapXml, robotsTxt, setRequest, sharePage, libraryTabRedirect } from "./lib/pages.js";
+import { handleSongSharing } from "./lib/song-sharing.js";
 import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js";
 import { readBody, parseForm, one } from "./lib/forms.js";
+import { refreshSongs } from "./lib/songs.js";
 import { replacementFile } from "./lib/replacements.js";
 import { safeCandidatePath } from "./lib/pictures.js";
 import { retiredPlantPages } from "./lib/plantmedicine.js";
@@ -24,6 +26,7 @@ const port = Number(process.env.PORT) || 3000;
 const isPublic = process.env.SITE_PUBLIC === "true";
 
 const files = {
+  "/song-sharing.js": ["public/song-sharing.js", "text/javascript; charset=utf-8"],
   "/site.css": ["public/site.css", "text/css; charset=utf-8"],
   "/sky.js": ["public/sky.js", "text/javascript; charset=utf-8"],
   "/practice.js": ["public/practice.js", "text/javascript; charset=utf-8"],
@@ -168,6 +171,12 @@ const files = {
   "/images/wisdom-doorway-phone.jpg": ["public/images/wisdom-doorway-phone.jpg", "image/jpeg"],
   "/images/wisdom-of-the-ages.jpg": ["public/images/wisdom-of-the-ages.jpg", "image/jpeg"],
   "/images/hero-scroll.jpg": ["public/images/hero-scroll.jpg", "image/jpeg"],
+  "/images/hero-portrait.jpg": ["public/images/hero-portrait.jpg", "image/jpeg"],
+  "/images/song-default.svg": ["public/images/song-default.svg", "image/svg+xml"],
+  "/images/song-default.png": ["public/images/song-default.png", "image/png"],
+  "/songs.js": ["public/songs.js", "text/javascript; charset=utf-8"],
+  "/songs.css": ["public/songs.css", "text/css; charset=utf-8"],
+  "/owner-songs.js": ["public/owner-songs.js", "text/javascript; charset=utf-8"],
   "/images/library-desk.jpg": ["public/images/library-desk.jpg", "image/jpeg"],
   "/images/home-sound-scroll.jpg": ["public/images/home-sound-scroll.jpg", "image/jpeg"],
   "/images/home-om-book.jpg": ["public/images/home-om-book.jpg", "image/jpeg"],
@@ -312,7 +321,7 @@ export async function handle(req, res) {
   setRequest(origin, pathname === "/" ? "/" : pathname);
   if (pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) return send(res, 200, robotsTxt(isPublic), "text/plain; charset=utf-8", { "Cache-Control": "public, max-age=3600" });
   const isOwner = pathname === "/owner" || pathname.startsWith("/owner/");
-  const isShare = pathname === "/community/share";
+  const isShare = pathname === "/community/share" || pathname === "/music/share";
   const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && (isOwner || isShare));
   if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner || isShare ? "GET, HEAD, POST" : "GET, HEAD" });
 
@@ -320,6 +329,11 @@ export async function handle(req, res) {
   if (gate === "no-password") return send(res, 503, pages.locked(), undefined, { "Cache-Control": "no-store" });
   if (gate === "wait") return send(res, 429, "Too many wrong passwords. Please wait 15 minutes and try again.", "text/plain; charset=utf-8", { "Retry-After": "900", "Cache-Control": "no-store" });
   if (gate === "ask") return send(res, 401, pages.askPassword(), undefined, { "WWW-Authenticate": 'Basic realm="SAMADHI LOVE private preview", charset="UTF-8"', "Cache-Control": "no-store" });
+  if (pathname === "/music/share" || pathname === "/music/share/thanks") return handleSongSharing(req, res, pathname, send);
+  if (pathname === "/library") {
+    const redirect = libraryTabRedirect(url.searchParams);
+    if (redirect) return send(res, 302, "", "text/plain; charset=utf-8", { Location: redirect, "Cache-Control": "no-store" });
+  }
 
   if (pathname === "/studio" || pathname.startsWith("/studio/")) {
     return send(res, 302, "", "text/plain; charset=utf-8", { Location: pages.studioUrl() });
@@ -393,6 +407,7 @@ export async function handle(req, res) {
   }
 
   await refresh();
+  try { await refreshSongs(); } catch (err) { console.error("Songs are temporarily unavailable:", err.message); }
   if (pathname === "/community") await refreshCommunity();
   const page = pages.route(pathname, url.searchParams);
   if (!page) return send(res, 404, pages.notFound());
