@@ -39,6 +39,7 @@ const files = {
   "/site.css": ["public/site.css", "text/css; charset=utf-8"],
   "/sky.js": ["public/sky.js", "text/javascript; charset=utf-8"],
   "/practice.js": ["public/practice.js", "text/javascript; charset=utf-8"],
+  "/sidebook.js": ["public/sidebook.js", "text/javascript; charset=utf-8"],
   "/favicon.svg": ["public/favicon.svg", "image/svg+xml"],
   "/apple-touch-icon.png": ["public/apple-touch-icon.png", "image/png"],
   "/owner.js": ["public/owner.js", "text/javascript; charset=utf-8"],

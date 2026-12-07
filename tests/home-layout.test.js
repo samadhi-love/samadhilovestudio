@@ -50,3 +50,16 @@ test("portrait availability changes the hero layout without changing existing te
   assert.equal(triptych(portrait), triptych(original), "the three-picture row is unchanged");
   assert.doesNotMatch(homepageWithPortrait(false), /hero-with-portrait/, "removing the file restores the fallback on the next render");
 });
+
+test("Side Book: sits under Start Here, one spread per family with its tabs, and opens large", async () => {
+  const { pages } = await import("../lib/pages.js");
+  const { libraryFamilies } = await import("../lib/content.js");
+  const html = await pages.route("/", new URLSearchParams());
+  const body = typeof html === "string" ? html : html.body;
+  assert.match(body, /<div class="fam-start-col"><article class="card family-card stone-card family-start">[\s\S]*?<div class="sidebook" data-sidebook/);
+  assert.equal((body.match(/data-sb-spread="/g) || []).length, libraryFamilies.length + 1, "a contents page plus one spread per family");
+  assert.match(body, /data-sb-open/);
+  assert.match(body, /<script src="\/sidebook\.js\?v=/);
+  assert.match(body, /href="\/library\?tab=narcissism(?:#tab-content)?">Narcissism<span class="sb-n">/);
+  assert.ok(!/<article[^>]*>[^]*?data-sidebook[^]*?<\/article>/.test(body.slice(body.indexOf("fam-start-col"), body.indexOf("data-sidebook") + 20).replace(/<\/article>/, "")), "the book is not inside a card");
+});
