@@ -1605,16 +1605,17 @@ section.quote.home-sec + section.home-sec { padding-top: 16px; padding-bottom: 3
 /* Stage 3: room between the decision forms. */
 .ai-card form.owner-form { margin-top: 18px; }
 
-/* Home: the last family (History & Origins) is a wide bar under the ancient door, squaring the grid (Dec 4, 2026). */
+/* Home: History & Origins is a wide bar under the ancient door, squaring the grid (Dec 4, 2026).
+   Sacred Sciences and Mysteries is a wide bar the same way, under the Masters / Path of Study / Wisdom row (Dec 7, 2026). */
 @media (min-width: 1100px) {
-  .family-grid > .family-card:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 96px minmax(0, 1.15fr) minmax(0, 2fr) auto; grid-template-rows: auto auto; column-gap: 32px; row-gap: 6px; align-items: center; padding-top: 30px; padding-bottom: 30px; }
-  .family-grid > .family-card:last-child > .family-sign { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
-  .family-grid > .family-card:last-child > h3 { grid-column: 2; grid-row: 1; align-self: end; margin: 0; }
-  .family-grid > .family-card:last-child > p { grid-column: 2; grid-row: 2; align-self: start; margin: 0; }
-  .family-grid > .family-card:last-child > .fam-body { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
-  .family-grid > .family-card:last-child .fam-rail { display: none; }
-  .family-grid > .family-card:last-child .family-tabs { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .family-grid > .family-card:last-child > .more { grid-column: 4; grid-row: 1 / span 2; align-self: center; margin: 0; white-space: nowrap; }
+  .family-grid > .family-card.family-wide { grid-column: 1 / -1; display: grid; grid-template-columns: 96px minmax(0, 1.15fr) minmax(0, 2fr) auto; grid-template-rows: auto auto; column-gap: 32px; row-gap: 6px; align-items: center; padding-top: 30px; padding-bottom: 30px; }
+  .family-grid > .family-card.family-wide > .family-sign { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  .family-grid > .family-card.family-wide > h3 { grid-column: 2; grid-row: 1; align-self: end; margin: 0; }
+  .family-grid > .family-card.family-wide > p { grid-column: 2; grid-row: 2; align-self: start; margin: 0; }
+  .family-grid > .family-card.family-wide > .fam-body { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  .family-grid > .family-card.family-wide .fam-rail { display: none; }
+  .family-grid > .family-card.family-wide .family-tabs { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .family-grid > .family-card.family-wide > .more { grid-column: 4; grid-row: 1 / span 2; align-self: center; margin: 0; white-space: nowrap; }
 }
 
 /* ---------- Site refinements (Dec 2026): one closing box, socials, Start Here, journey on, merged tabs ---------- */
