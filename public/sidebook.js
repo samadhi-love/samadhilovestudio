@@ -117,14 +117,18 @@
     }
     stage.classList.remove("sb-full");
     place();
+    // Bring the opening into view first, so the book never rises off the top of the screen.
+    const top = grid.getBoundingClientRect().top + window.scrollY - 16;
+    const gap = Math.abs(window.scrollY - top);
+    if (gap > 8) window.scrollTo({ top, behavior: still ? "auto" : "smooth" });
+    const wait = still || gap < 8 ? 0 : Math.min(600, 200 + gap / 3);
     wrap.classList.add("sb-active");
-    if (still) { grid.classList.add("sb-gone"); stage.hidden = false; requestAnimationFrame(() => stage.classList.add("is-open")); big.querySelector("[data-sb-close]").focus(); return; }
-    crack.hidden = false;
-    grid.classList.add("sb-rumble");                       // 1. the stone trembles
-    later(() => crack.classList.add("is-lit"), 180);       // 2. a crack of gold light
-    later(() => { grid.classList.remove("sb-rumble"); grid.classList.add("sb-parting"); doors(true); crack.classList.add("is-wide"); }, 520); // 3. the doors part
-    later(() => { stage.hidden = false; requestAnimationFrame(() => stage.classList.add("is-open")); }, 900); // 4. the book rises
-    later(() => { crack.classList.add("is-done"); big.querySelector("[data-sb-close]").focus(); }, 1500);
+    if (still) { grid.classList.add("sb-gone"); stage.hidden = false; requestAnimationFrame(() => stage.classList.add("is-open")); big.querySelector("[data-sb-close]").focus({ preventScroll: true }); return; }
+    later(() => { crack.hidden = false; grid.classList.add("sb-rumble"); }, wait);   // 1. the stone trembles
+    later(() => crack.classList.add("is-lit"), wait + 180);                           // 2. a crack of gold light
+    later(() => { grid.classList.remove("sb-rumble"); grid.classList.add("sb-parting"); doors(true); crack.classList.add("is-wide"); }, wait + 520); // 3. the doors part
+    later(() => { stage.hidden = false; requestAnimationFrame(() => stage.classList.add("is-open")); }, wait + 900); // 4. the book rises
+    later(() => { crack.classList.add("is-done"); big.querySelector("[data-sb-close]").focus({ preventScroll: true }); }, wait + 1500);
   }
   function closeBook() {
     if (!open) return;
