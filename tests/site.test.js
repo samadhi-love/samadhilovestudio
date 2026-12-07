@@ -646,7 +646,9 @@ test("Krishna and Shiva stand on each side of the Knowledge & Insight heading", 
 
 test("Tree of Life: its own branch after the Chakras, with the Sefirot drawing and all eight pages", async () => {
   const ids = categories.map((c) => c.id);
-  assert.equal(ids.indexOf("tree-of-life"), ids.indexOf("chakras") + 1);
+  // The Human Aura (Dec 6 2026) sits between: Chakras, then the Aura, then the Tree of Life.
+  assert.equal(ids.indexOf("aura"), ids.indexOf("chakras") + 1);
+  assert.equal(ids.indexOf("tree-of-life"), ids.indexOf("aura") + 1);
   const home = await call("/");
   assert.match(home.body, /href="\/library\?tab=tree-of-life#tab-content"/);
   const tab = await call("/library?tab=tree-of-life");
@@ -1351,7 +1353,7 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
   assert.equal(before.slugs.length, 275);
   const now = categories.flatMap((c) => c.items.map((i) => i.slug));
   // Pages added after the reorganization (on purpose) may join; none of the 275 may ever be lost.
-  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara", "light-language-healing-videos", "the-breath-of-life", "what-proper-breathing-does", "breath-meditation-and-consciousness", "breathwork-techniques", "the-perfect-breath", "breathing-in-nature", "breath-and-the-psychic-body", "the-vital-life-force", "conscious-breathing", "all-creation-breathes", "attachment-the-material-world-and-people", "showing-off-vanity-and-the-hidden-heart", "helping-lost-souls-home", "the-power-of-conscious-intention", "we-are-visitors-on-this-planet", "the-body-as-a-sacred-vessel", "healing-through-presence", "boundaries-and-spiritual-protection", "sound-healing-frequencies-and-tools", "every-child-is-a-sacred-trust", "narcissism-the-mirror-of-narcissus", "narcissism-signs-and-faces", "narcissism-the-roots", "narcissism-how-it-works", "narcissism-in-the-worlds-traditions", "narcissism-what-the-masters-taught", "narcissism-protecting-yourself", "narcissism-healing-the-ego-within", "narcissism-the-cosmic-view"];
+  const ADDED_SINCE = ["addiction-the-empty-place-and-the-way-home", "the-ego-the-veil-and-the-teacher", "sacred-days-across-the-faiths", "prayer-beads-across-the-faiths", "pilgrimage", "sufi-whirling-and-sacred-dance", "pythagoras", "heraclitus", "hypatia-of-alexandria", "avicenna-ibn-sina", "al-ghazali", "averroes-ibn-rushd", "maimonides", "ralph-waldo-emerson", "the-baal-shem-tov", "sri-ramakrishna", "swami-vivekananda", "anandamayi-ma", "sri-aurobindo", "the-desert-fathers-and-mothers", "kahlil-gibran", "the-gnostics-and-the-lost-gospels", "the-essenes-and-the-dead-sea-scrolls", "the-egyptian-mysteries", "spiritual-alchemy", "the-tibetan-book-of-the-dead", "sacred-sites-of-the-world", "the-pyramids-of-giza", "baalbek", "stonehenge", "petra", "delphi", "angkor-wat", "machu-picchu", "forty-two-the-answer-and-the-question", "story-the-flame-and-the-wind", "story-the-two-wells", "story-the-stone-in-the-shoe", "story-the-night-the-river-spoke", "story-the-merchants-scale", "story-the-mirror-in-the-market", "story-the-elephant-in-the-dark", "story-kisa-gotami-and-the-mustard-seed", "story-the-prodigal-son", "story-rabbi-zusyas-question", "story-nachiketa-and-death", "story-a-cup-of-tea", "those-who-carried-the-word", "noah", "isaac", "jacob", "joseph", "solomon", "elijah", "mary", "john-the-baptist", "the-temple-in-jerusalem", "working-with-the-mind", "the-teaching-in-ordinary-life", "living-with-others", "what-awakening-feels-like", "why-the-body-matters", "death-and-continuity", "questions-people-ask", "the-final-revelation", "on-judgment", "plant-medicine-overview", "ayahuasca", "plant-medicine-safety", "spirit-attachment-and-addiction", "alcohol-spirit-against-spirit", "tobacco-the-sacred-plant-and-the-stolen-breath", "sexual-addiction-and-the-sacred-life-force", "food-feeding-the-body-feeding-the-soul", "gambling-the-gamblers-lament", "screens-and-games-the-scattered-mind", "protection-release-and-return", "bija-mantras", "om-the-first-sound", "sanat-kumara", "light-language-healing-videos", "the-breath-of-life", "what-proper-breathing-does", "breath-meditation-and-consciousness", "breathwork-techniques", "the-perfect-breath", "breathing-in-nature", "breath-and-the-psychic-body", "the-vital-life-force", "conscious-breathing", "all-creation-breathes", "attachment-the-material-world-and-people", "showing-off-vanity-and-the-hidden-heart", "helping-lost-souls-home", "the-power-of-conscious-intention", "we-are-visitors-on-this-planet", "the-body-as-a-sacred-vessel", "healing-through-presence", "boundaries-and-spiritual-protection", "sound-healing-frequencies-and-tools", "every-child-is-a-sacred-trust", "narcissism-the-mirror-of-narcissus", "narcissism-signs-and-faces", "narcissism-the-roots", "narcissism-how-it-works", "narcissism-in-the-worlds-traditions", "narcissism-what-the-masters-taught", "narcissism-protecting-yourself", "narcissism-healing-the-ego-within", "narcissism-the-cosmic-view", "aura-the-light-around-every-soul", "aura-the-eighteen-colours", "aura-how-the-aura-brightens", "aura-and-the-chakras", "aura-cleansing-protecting-brightening", "aura-learning-to-see-the-aura"];
   assert.equal(now.length, 275 + ADDED_SINCE.length, "the 275 teachings plus the pages added since");
   assert.deepEqual([...now].filter((s) => !ADDED_SINCE.includes(s)).sort(), before.slugs, "the very same 275 teachings, none lost");
   // Every teaching shows up in a tab of the Library, and every page still opens at its old address.
@@ -1642,4 +1644,25 @@ test("Narcissism: its own tab right after The Heart and the Ego, nine pages, car
   const names = await call("/teachings/narcissism-in-the-worlds-traditions");
   for (const w of ["Ahamkara", "Hubris", "Haumai", "Kibr", "Maan", "Superbia"]) assert.match(names.body, new RegExp(w), w);
   assert.equal((await call("/library?tab=narcissism")).status, 200);
+});
+
+test("The Human Aura: its own tab right after the Chakras, six pages, eighteen colours, drawn pictures and sources", async () => {
+  const { libraryFamilies } = await import("../lib/content.js");
+  const { AURA_COLOURS } = await import("../lib/aura.js");
+  const tabs = libraryFamilies.find((f) => f.tabs.includes("chakras")).tabs;
+  assert.equal(tabs[tabs.indexOf("chakras") + 1], "aura");
+  const tab = categories.find((c) => c.id === "aura");
+  assert.equal(tab.items.length, 6);
+  assert.equal(AURA_COLOURS.length, 18);
+  assert.equal(AURA_COLOURS[0][0], "Black");
+  for (const it of tab.items) {
+    const page = await call(`/teachings/${it.slug}`);
+    assert.equal(page.status, 200, it.slug);
+    assert.match(page.body, /Sources/, it.slug);
+    assert.match(page.body, /Carry this with you/, it.slug);
+    assert.doesNotMatch(page.body, /\{\{aura-/, it.slug);
+  }
+  const colours = await call("/teachings/aura-the-eighteen-colours");
+  assert.match(colours.body, /<svg role="img"/);
+  assert.match(colours.body, /Lilac-violet with golden stars/);
 });
