@@ -1823,3 +1823,13 @@ html.sb-lock, html.sb-lock body { overflow: hidden; }
 .roll-btn:hover, .roll-btn:focus-visible { background: #3a2c10; }
 .roll-dot { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1px solid #ffe39a; background: transparent; cursor: pointer; }
 .roll-dot[aria-current="true"] { background: #ffe39a; box-shadow: 0 0 8px rgba(255, 227, 154, .8); }
+
+/* ---------- Audit fixes (Dec 7 2026): very small phones (320px) ---------- */
+/* The Path of Study: the stage cards shrink to the screen instead of running past its edge. */
+.pw-stages { grid-template-columns: minmax(0, 1fr); }
+.pw-stage { min-width: 0; overflow-wrap: break-word; }
+/* The Library: a long tab heading (FOUNDATIONS) stays inside the screen. */
+@media (max-width: 360px) { .teachings-heading h1 { font-size: 32px; letter-spacing: .03em; overflow-wrap: break-word; } }
+.table-wrap:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; }
+/* A long tab name on its own may wrap on very small phones rather than run off the card. */
+@media (max-width: 360px) { .pw-tabs a { white-space: normal; } }
