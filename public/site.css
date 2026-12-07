@@ -1834,3 +1834,40 @@ html.sb-lock, html.sb-lock body { overflow: hidden; }
 .table-wrap:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; }
 /* A long tab name on its own may wrap on very small phones rather than run off the card. */
 @media (max-width: 360px) { .pw-tabs a { white-space: normal; } }
+
+/* ---------- Home finish (Samadhi, Dec 7 2026): one music block, and the promise beside About ---------- */
+/* Music & Versual Studio and Latest songs: one stone-and-gold frame, split by the gold Greek-key line
+   (down the middle on computers, across between them on phones and tablets). */
+.music-duo { display: grid; grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr); column-gap: 30px; align-items: stretch; overflow: hidden; }
+.music-duo.music-duo-single { grid-template-columns: minmax(0, 1fr); }
+.music-duo > .band { min-height: 0; display: block; overflow: visible; margin: 0; position: static; }
+.music-duo > .band > canvas, .music-duo > .band > .shade { border-radius: 4px; }
+.music-duo .band .wrap, .music-duo .songs-latest .wrap { padding: 0; max-width: none; width: auto; margin: 0; position: relative; }
+.music-duo .band .section-title { max-width: none !important; }
+.music-duo .songs-latest { margin: 0; padding: 0; background: none; border: 0; position: relative; }
+.music-duo .songs-latest .songs-all { margin-top: 4px; }
+.gk-divider { display: block; opacity: .7; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2212%22%20height%3D%2224%22%20viewBox%3D%220%200%2012%2024%22%3E%3Cpath%20d%3D%22M.5%200V20H11.5V4H3.5V12H7.5M.5%2020V24%22%20fill%3D%22none%22%20stroke%3D%22%23c9a24d%22%20stroke-width%3D%221.2%22/%3E%3C/svg%3E") repeat-y center top; position: relative; }
+@media (max-width: 899px) {
+  .music-duo { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+  .gk-divider { height: 12px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2012%22%3E%3Cpath%20d%3D%22M0%2011.5H20V.5H4V8.5H12V4.5M20%2011.5H24%22%20fill%3D%22none%22%20stroke%3D%22%23c9a24d%22%20stroke-width%3D%221.2%22/%3E%3C/svg%3E") repeat-x left center; }
+}
+/* About Samadhi and the promise: two matching framed boxes, side by side and the same height on computers. */
+.about-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: stretch; text-align: center; }
+.about-duo > .about-box { margin: 0; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 40px 36px 38px; }
+@media (max-width: 899px) { .about-duo { grid-template-columns: minmax(0, 1fr); } }
+.promise-box .promise { border: 0; background: none; box-shadow: none; padding: 0; margin: 0 auto; max-width: 640px; text-align: center; font-size: 19px; line-height: 1.65; color: #efe2c4; }
+.promise-box .promise-sign { font-size: 30px; }
+.promise-box .cl-sacred { margin: 22px 0 0; padding: 24px 0 0; border: 0; position: relative; }
+.promise-box .cl-sacred::before { content: ""; position: absolute; top: 0; left: 15%; right: 15%; height: 12px; opacity: .7; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2012%22%3E%3Cpath%20d%3D%22M0%2011.5H20V.5H4V8.5H12V4.5M20%2011.5H24%22%20fill%3D%22none%22%20stroke%3D%22%23c9a24d%22%20stroke-width%3D%221.2%22/%3E%3C/svg%3E") repeat-x; }
+.promise-box .cl-sacred p { font-family: "IM Fell English", Georgia, "Times New Roman", serif; font-style: italic; font-size: 17px; line-height: 1.65; color: #eadfc6; }
+@media (max-width: 700px) { .about-duo > .about-box { padding: 34px 20px 30px; } .promise-box .promise { font-size: 17.5px; } }
+/* The sky picture sits inside the frame, so the gold Greek-key lines and corner marks stay visible on top. */
+.music-duo > .band > canvas, .music-duo > .band > .shade { position: absolute; top: 30px; left: 30px; right: auto; bottom: auto; width: calc(100% - 60px); height: calc(100% - 60px); }
+.music-duo::before, .music-duo::after { z-index: 2; }
+.music-duo > .band, .music-duo > .gk-divider, .music-duo > .songs-latest { z-index: 1; }
+@media (max-width: 600px) {
+  .music-duo { padding: 38px 16px 36px; }
+  .music-duo > .band > canvas, .music-duo > .band > .shade { top: 14px; left: 14px; width: calc(100% - 28px); height: calc(100% - 28px); }
+  .music-duo .song-row { padding: 10px 10px 10px 10px; gap: 12px; }
+  .music-duo .song-row .song-title { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+}
