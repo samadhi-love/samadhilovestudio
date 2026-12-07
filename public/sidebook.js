@@ -67,7 +67,7 @@
   stage.innerHTML = `<div class="sb-light" aria-hidden="true"></div><div class="sb-big sidebook-big">
 <button type="button" class="sb-close" data-sb-close aria-label="Close the book">&times;</button>
 <div class="sb-find"><input type="search" data-sb-find placeholder="Search the book, such as chakra or Sanat Kumara" aria-label="Search every teaching in the book" autocomplete="off" spellcheck="false"></div>
-<div class="sb-book">${small.querySelector(".sb-book").innerHTML}<section class="sb-spread sb-results" data-sb-results hidden><div class="sb-page sb-left"><p class="sb-folio">Search</p><span class="sb-orn" aria-hidden="true"></span><h3 class="sb-fam" data-sb-q></h3><p class="sb-count" data-sb-qn aria-live="polite"></p></div><div class="sb-page sb-right"><p class="sb-head">Found in the book</p><ul class="sb-list sb-hits" data-sb-hits></ul></div></section></div>
+<div class="sb-book">${small.querySelector(".sb-book").innerHTML}<section class="sb-spread sb-results" data-sb-results hidden><div class="sb-page sb-left"><p class="sb-folio">Search</p><span class="sb-orn" aria-hidden="true"></span><h3 class="sb-fam" data-sb-q></h3><p class="sb-count" data-sb-qn aria-live="polite"></p>${small.hasAttribute("data-sb-guide") ? '<a class="sb-ask" data-sb-ask href="/guide">Ask the guide instead</a>' : ""}</div><div class="sb-page sb-right"><p class="sb-head">Found in the book</p><ul class="sb-list sb-hits" data-sb-hits></ul></div></section></div>
 <div class="sb-nav"><button type="button" class="sb-turn" data-sb-prev aria-label="Previous page">&#8249;</button><span class="sb-where" aria-live="polite"></span><button type="button" class="sb-turn" data-sb-next aria-label="Next page">&#8250;</button></div></div>`;
   const crack = document.createElement("div");
   crack.className = "sb-crack"; crack.setAttribute("aria-hidden", "true"); crack.hidden = true;
@@ -105,6 +105,8 @@
     const found = index.filter((t) => { const h = fold(t.title + " " + t.where); return words.every((w) => h.includes(w)); });
     big.querySelector("[data-sb-q]").textContent = `“${q}”`;
     big.querySelector("[data-sb-qn]").textContent = found.length ? `${found.length} teaching${found.length === 1 ? "" : "s"} found` : "Nothing found yet. Try another word.";
+    const ask = big.querySelector("[data-sb-ask]");
+    if (ask) { ask.href = "/guide?q=" + encodeURIComponent(q); ask.textContent = `Ask the guide about “${q}”`; }
     hits.innerHTML = "";
     for (const t of found.slice(0, 80)) {
       const li = document.createElement("li"), a = document.createElement("a"), w = document.createElement("span");
