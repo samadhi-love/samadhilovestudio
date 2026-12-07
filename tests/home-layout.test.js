@@ -60,7 +60,7 @@ test("Side Book: sits under Start Here, one spread per family with its tabs, and
   assert.equal((body.match(/data-sb-spread="/g) || []).length, libraryFamilies.length + 1, "a contents page plus one spread per family");
   assert.match(body, /data-sb-open/);
   assert.match(body, /<script src="\/sidebook\.js\?v=/);
-  assert.match(body, /href="\/library\?tab=narcissism(?:#tab-content)?">Narcissism<span class="sb-n">/);
+  assert.match(body, /href="\/library\?tab=narcissism(?:#tab-content)?">The Healing Mirror<span class="sb-n">/);
   assert.ok(!/<article[^>]*>[^]*?data-sidebook[^]*?<\/article>/.test(body.slice(body.indexOf("fam-start-col"), body.indexOf("data-sidebook") + 20).replace(/<\/article>/, "")), "the book is not inside a card");
 });
 

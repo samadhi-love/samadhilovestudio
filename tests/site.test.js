@@ -81,11 +81,11 @@ test("each Library tab lists its teachings and each teaching has its own page", 
   }
 });
 
-test("slugs are unique and the home page shows the eight families", async () => {
+test("slugs are unique and the home page shows the nine families", async () => {
   const slugs = categories.flatMap((c) => c.items.map((i) => i.slug));
   assert.equal(new Set(slugs).size, slugs.length);
   const home = await call("/");
-  assert.match(home.body, /Eight families of knowledge/);
+  assert.match(home.body, /Nine families of knowledge/);
   assert.match(home.body, /♫ ✧ ❨ Music is for the soul ❩ ✧ ♫/);
 });
 
@@ -192,8 +192,8 @@ test("the encyclopedia sections are in the Library and in the home page families
     assert.ok(c && c.items.length >= 8, id);
   }
   const home = await call("/");
-  assert.equal((home.body.match(/<article class="card family-card stone-card(?: family-start)?">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 8);
-  const grid = home.body.slice(home.body.indexOf("Eight families of knowledge"), home.body.indexOf('<section class="quote">'));
+  assert.equal((home.body.match(/<article class="card family-card stone-card(?: family-start)?">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 9);
+  const grid = home.body.slice(home.body.indexOf("Nine families of knowledge"), home.body.indexOf('<section class="quote">'));
   for (const id of ["teachings", "mystics", "chakras", "human-story", "ages-of-the-world", "prayers"]) assert.ok(grid.includes(`/library?tab=${id}`), `home family cards link ${id}`);
   for (const tab of ["sages-and-kings", "mystics", "human-story", "chakras"]) assert.match(home.body, new RegExp(`<nav class="nav[^]*href="/library\\?tab=${tab}#tab-content"`), `menu links to ${tab}`);
   const lib = await call("/library?tab=human-story");
@@ -1129,7 +1129,7 @@ test("The Heart and the Ego: one course of 18 lessons gathered from four tabs, a
   const { libraryFamilies } = await import("../lib/content.js");
   const heart = categories.find((c) => c.id === "heart-and-ego");
   assert.deepEqual(heart.items.map((i) => i.slug), ["the-ego-the-veil-and-the-teacher", "fear-ego-and-grief", "give-your-soul-only-to-god", "the-idols-of-today", "greed-wanting-more-than-we-need", "attachment-the-material-world-and-people", "showing-off-vanity-and-the-hidden-heart", "envy-and-jealousy", "competition-and-rivalry", "hate-and-bad-wishes", "guarding-the-tongue", "black-magic-and-the-law-of-return", "the-power-of-words", "on-judgment", "the-mirror-seeing-god-in-every-face", "the-golden-rule", "the-power-of-forgiveness", "charity-sharing-our-blessings"]);
-  assert.ok(libraryFamilies.find((f) => f.id === "spiritual").tabs.includes("heart-and-ego"));
+  assert.ok(libraryFamilies.find((f) => f.id === "guarding").tabs.includes("heart-and-ego"), "From Shadow to Light, in Guarding the Light");
   const all = categories.flatMap((c) => c.items.map((i) => i.slug));
   for (const s of heart.items.map((i) => i.slug)) assert.equal(all.filter((x) => x === s).length, 1, `${s} appears once`);
   for (const s of ["greed-wanting-more-than-we-need", "envy-and-jealousy", "competition-and-rivalry", "hate-and-bad-wishes", "the-golden-rule", "the-power-of-forgiveness"]) {
@@ -1374,8 +1374,8 @@ test("Library reorganization: all 275 teachings still in a tab, every old tab li
     assert.match(lib.body, new RegExp(`href="/library\\?tab=${id}#tab-content" aria-current="page"`), `old link /library?tab=${id} opens its tab`);
   }
   // Families: Start Here first, no "More", the new family between the first two.
-  assert.deepEqual(libraryFamilies.map((f) => f.id), ["start", "spiritual", "breath", "practice", "messengers", "philosophy", "sciences", "history"]);
-  assert.deepEqual(libraryFamilies.find((f) => f.id === "practice").tabs, ["practices", "yoga-kriya", "prayers", "blessing", "daily-life", "children", "knowledge", "addiction", "the-middle-way"]);
+  assert.deepEqual(libraryFamilies.map((f) => f.id), ["start", "spiritual", "breath", "practice", "guarding", "messengers", "philosophy", "sciences", "history"]);
+  assert.deepEqual(libraryFamilies.find((f) => f.id === "practice").tabs, ["practices", "yoga-kriya", "prayers", "blessing", "daily-life", "children"]);
   const grouped = categories.filter((c) => libraryFamilies.some((f) => f.tabs.includes(c.id)));
   assert.equal(grouped.length, categories.length, "every tab belongs to a family, so More is gone");
   const home = await call("/");
@@ -1502,7 +1502,7 @@ test("Addiction and the Way Home: its own tab in Practice and Daily Life, nine p
   assert.equal(tab.items.length, 9);
   assert.equal(tab.items[0].slug, "addiction-the-empty-place-and-the-way-home", "the first page moved here, same address");
   assert.ok(!categories.find((c) => c.id === "knowledge").items.some((i) => i.slug === tab.items[0].slug), "not listed twice");
-  assert.ok(libraryFamilies.find((f) => f.id === "practice").tabs.includes("addiction"));
+  assert.ok(libraryFamilies.find((f) => f.id === "guarding").tabs.includes("addiction"), "The Way Home, in Guarding the Light");
   assert.doesNotMatch(tab.items[0].body, /dietitian|habit-forming in that use/);
   for (const it of tab.items) {
     const r = await call(`/teachings/${it.slug}`);
@@ -1552,10 +1552,10 @@ test("Sanat Kumara (Dec 2, 2026): his page in Masters & Angels with the vow, the
 test("Breath and the Vital Life Force (Dec 3, 2026): a new tab with four pages, moving guides, care and sources", async () => {
   const { libraryFamilies } = await import("../lib/content.js");
   const fam = libraryFamilies.find((f) => f.id === "breath");
-  assert.ok(fam && fam.label === "Breathing and the Vital Life Force", "its own main section");
-  const tab = { items: fam.tabs.filter((id) => id !== "healing-energy").flatMap((id) => categories.find((c) => c.id === id).items) };
+  assert.ok(fam && fam.label === "Life Force, Body and Healing", "its own main section");
+  const tab = { items: fam.tabs.filter((id) => ["breath", "breath-health", "breathwork"].includes(id)).flatMap((id) => categories.find((c) => c.id === id).items) };
   assert.deepEqual(tab.items.map((i) => i.slug), ["the-vital-life-force", "the-breath-of-life", "all-creation-breathes", "breath-and-the-psychic-body", "breath-meditation-and-consciousness", "what-proper-breathing-does", "the-perfect-breath", "breathwork-techniques", "conscious-breathing", "breathing-in-nature"]);
-  assert.match((await call("/")).body, /Breathing and the Vital Life Force/, "on the home page and menu");
+  assert.match((await call("/")).body, /Life Force, Body and Healing/, "on the home page and menu");
   assert.ok((await call("/teachings/the-breath-of-life")).body.includes("God Gave Us the Breath"), "God gave us the breath");
   assert.ok((await call("/teachings/the-vital-life-force")).body.includes("five currents"), "the vital life force");
   assert.ok((await call("/teachings/conscious-breathing")).body.includes("Conscious breathing"), "conscious breathing");
@@ -1628,7 +1628,7 @@ test("search engines (Dec 4, 2026 scan): share pictures, short titles and descri
 
 test("Narcissism: its own tab right after The Heart and the Ego, nine pages, care note, sources and verified quotes", async () => {
   const { libraryFamilies } = await import("../lib/content.js");
-  const tabs = libraryFamilies.find((f) => f.id === "spiritual").tabs;
+  const tabs = libraryFamilies.find((f) => f.id === "guarding").tabs;
   assert.equal(tabs[tabs.indexOf("heart-and-ego") + 1], "narcissism");
   const tab = categories.find((c) => c.id === "narcissism");
   assert.equal(tab.items.length, 9);
@@ -1670,10 +1670,11 @@ test("The Human Aura: its own tab right after the Chakras, nine pages, eighteen 
 test("Healing from Harm and The Middle Way: their own tabs, help lines on every abuse page, Gossip among the faces of the ego", async () => {
   const { libraryFamilies } = await import("../lib/content.js");
   const harm = categories.find((c) => c.id === "healing-from-harm"), mid = categories.find((c) => c.id === "the-middle-way");
-  assert.equal(harm.items.length, 6); assert.equal(mid.items.length, 5);
-  assert.ok(libraryFamilies.find((f) => f.id === "spiritual").tabs.includes("healing-from-harm"));
-  assert.ok(libraryFamilies.find((f) => f.id === "practice").tabs.includes("the-middle-way"));
-  for (const it of harm.items) {
+  assert.equal(harm.items.length, 7); assert.equal(mid.items.length, 5);
+  assert.equal(harm.items[6].slug, "boundaries-and-spiritual-protection", "moved here from Spirit in Daily Life, same address");
+  assert.ok(libraryFamilies.find((f) => f.id === "guarding").tabs.includes("healing-from-harm"));
+  assert.ok(libraryFamilies.find((f) => f.id === "guarding").tabs.includes("the-middle-way"));
+  for (const it of harm.items.filter((i) => i.slug.startsWith("healing-from-harm-"))) {
     const page = await call(`/teachings/${it.slug}`);
     assert.equal(page.status, 200, it.slug);
     assert.match(page.body, /1-800-799-7233/, `${it.slug} shows the hotline`);
@@ -1689,9 +1690,9 @@ test("Healing from Harm and The Middle Way: their own tabs, help lines on every 
 test("Healing and Energy: its own tab after Breathwork, seven pages, Reiki's history and principles, distance Reiki, care note on every page", async () => {
   const { libraryFamilies } = await import("../lib/content.js");
   const tabs = libraryFamilies.find((f) => f.id === "breath").tabs;
-  assert.equal(tabs[tabs.indexOf("breathwork") + 1], "healing-energy");
+  assert.deepEqual(tabs, ["breath", "breath-health", "breathwork", "chakras", "aura", "healing-energy", "knowledge"]);
   const tab = categories.find((c) => c.id === "healing-energy");
-  assert.equal(tab.items.length, 7);
+  assert.equal(tab.items.length, 9, "seven pages, plus Sound Healing and Healing Through Presence moved here");
   for (const it of tab.items) {
     const page = await call(`/teachings/${it.slug}`);
     assert.equal(page.status, 200, it.slug);
