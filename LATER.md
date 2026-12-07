@@ -4,7 +4,7 @@ Everything Samadhi and Claude agreed to do "later", in one place, so nothing dep
 **Every Claude working on the Studio or the website: read this first, add to it when something is postponed,
 and tick items off (with the date) when they are done. Never delete an item without Samadhi's OK.**
 
-Last updated: 4 Dec 2026 (evening).
+Last updated: 5 Dec 2026.
 
 ## Waiting for Samadhi's decision
 

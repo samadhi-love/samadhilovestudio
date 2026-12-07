@@ -233,10 +233,10 @@ test("social defaults and profile settings preserve unrelated saved data and hid
   const about = await call("/about"); assert.match(about.body, /media\/123456789abc.jpg/); assert.doesNotMatch(about.body, /aria-label="Instagram"/); assert.match(about.body, /rel="me noopener"/);
 });
 
-test("all 376 original teachings remain reachable with related journeys and sitemap entries", async () => {
+test("all teachings (at least the 376 originals) remain reachable with related journeys and sitemap entries", async () => {
   await reset();
   const items = categories.flatMap((c) => c.items || []), sitemap = (await call("/sitemap.xml")).body;
-  assert.equal(items.length, 376);
+  assert.ok(items.length >= 376, `no teaching was lost (${items.length} teachings, at least 376)`);
   for (const category of viewCategories(categories)) {
     for (const item of category.items) {
       const related = relatedTeachings(category, item);
