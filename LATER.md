@@ -64,6 +64,7 @@ Last updated: 5 Dec 2026.
 
 ## Website: to do soon (added 6 Dec 2026)
 - [ ] **Re-audit the Library and reorganize the tabs** by what each tab is and where it belongs (Samadhi, 6 Dec 2026). Do it after the Aura and Healing and Energy tabs are in. Plan first, show Samadhi, move nothing and delete nothing without his OK.
+- [ ] **One family for the cautions, with healing names** (Samadhi, 6 Dec 2026): bring together everything that warns and heals: Narcissism, Addiction and the Way Home, the shadows in The Heart and the Ego (greed, envy and jealousy, showing off, hate, black magic), plus **abuse** and **indulgence / excess**, which have no tab of their own yet. Every family, tab and title name must be a positive, healing expression (suggested family name: "Guarding the Light"). Keep each topic whole in its own tab. New teachings needed: abuse (emotional, physical, family and partner abuse, with safety resources) and indulgence (excess and the middle way). Show Samadhi the names and plan first.
 
 ## Done (keep for the record)
 
