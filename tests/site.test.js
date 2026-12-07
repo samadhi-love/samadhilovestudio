@@ -192,7 +192,7 @@ test("the encyclopedia sections are in the Library and in the home page families
     assert.ok(c && c.items.length >= 8, id);
   }
   const home = await call("/");
-  assert.equal((home.body.match(/<article class="card family-card stone-card(?: family-start)?">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 9);
+  assert.equal((home.body.match(/<article class="card family-card stone-card(?: family-start)?(?: family-wide)?">(<canvas class="orb"|<img class="family-sign")/g) || []).length, 9);
   const grid = home.body.slice(home.body.indexOf("Nine families of knowledge"), home.body.indexOf('<section class="quote">'));
   for (const id of ["teachings", "mystics", "chakras", "human-story", "ages-of-the-world", "prayers"]) assert.ok(grid.includes(`/library?tab=${id}`), `home family cards link ${id}`);
   for (const tab of ["sages-and-kings", "mystics", "human-story", "chakras"]) assert.match(home.body, new RegExp(`<nav class="nav[^]*href="/library\\?tab=${tab}#tab-content"`), `menu links to ${tab}`);
