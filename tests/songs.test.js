@@ -122,7 +122,7 @@ test("songs can be edited, reordered and deleted without touching existing posts
   await reset();
   const previousPosts = await store.getBytes("site/posts.json");
   await upload("First");
-  await upload("Second");
+  await upload("Second", "healing");
   let [first, second] = songState().songs;
   const edited = await call("/owner/songs/save", {
     method: "POST", headers: { accept: "application/json" },
@@ -138,6 +138,13 @@ test("songs can be edited, reordered and deleted without touching existing posts
   assert.equal(moved.status, 303);
   assert.deepEqual(songState().songs.map((s) => s.id), [second.id, first.id]);
   const music = await call("/music");
+  assert.match(music.headers["Cache-Control"], /no-store/);
+  assert.match(music.headers.Vary, /Cookie/);
+  assert.match(music.headers.Vary, /Accept-Encoding/);
+  assert.ok(music.body.includes(`/owner/songs/edit?id=${first.id}`), "signed-in owner gets a direct Playbook Edit link");
+  const visitorMusic = await call("/music", { auth: false });
+  assert.doesNotMatch(visitorMusic.body, /href="\/owner\/songs\/edit\?id=/, "visitors never receive owner Edit links");
+  assert.match(visitorMusic.headers["Cache-Control"], /no-store/);
   const catalogue = JSON.parse(music.body.match(/<script[^>]*id="songs-catalogue"[^>]*>([\s\S]*?)<\/script>/)[1]);
   assert.equal(catalogue.find((song) => song.id === first.id).lyrics, "Line one\n<script>not code</script>");
   assert.doesNotMatch(music.body, /<script>not code<\/script>/, "lyrics stay data until safely displayed for the selected song");

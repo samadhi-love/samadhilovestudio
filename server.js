@@ -24,7 +24,8 @@ import { refreshSongs } from "./lib/songs.js";
 import { replacementFile } from "./lib/replacements.js";
 import { safeCandidatePath } from "./lib/pictures.js";
 import { retiredPlantPages } from "./lib/plantmedicine.js";
-import { handleOwner } from "./lib/owner.js";
+import { handleOwner, signedIn } from "./lib/owner.js";
+import { handleSongStats, songCounts, visitorFor } from "./lib/song-stats.js";
 import { refresh, readMedia } from "./lib/posts.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,15 @@ const isPublic = process.env.SITE_PUBLIC === "true";
 const files = {
   "/song-sharing.js": ["public/song-sharing.js", "text/javascript; charset=utf-8"],
   "/song-upload.js": ["public/song-upload.js", "text/javascript; charset=utf-8"],
+  "/song-engagement.js": ["public/song-engagement.js", "text/javascript; charset=utf-8"],
+  "/song-queue.js": ["public/song-queue.js", "text/javascript; charset=utf-8"],
+  "/sacred-heart-disc.webp": ["public/sacred-heart-disc.webp", "image/webp"],
+  "/sacred-heart.css": ["public/sacred-heart.css", "text/css; charset=utf-8"],
+  "/song-dedication.css": ["public/song-dedication.css", "text/css; charset=utf-8"],
+  "/book-dedication.js": ["public/book-dedication.js", "text/javascript; charset=utf-8"],
+  "/four-sacred-expressions.webp": ["public/four-sacred-expressions.webp", "image/webp"],
+  "/four-sacred-expressions-share.jpg": ["public/four-sacred-expressions-share.jpg", "image/jpeg"],
+  "/fonts/great-vibes-400-normal.ttf": ["public/fonts/great-vibes-400-normal.ttf", "font/ttf"],
   "/song-cover.js": ["public/song-cover.js", "text/javascript; charset=utf-8"],
   "/song-cover.css": ["public/song-cover.css", "text/css; charset=utf-8"],
   "/site.css": ["public/site.css", "text/css; charset=utf-8"],
@@ -304,7 +314,7 @@ function send(res, status, body, type = "text/html; charset=utf-8", extra = {}, 
     const buf = Buffer.isBuffer(out) ? out : Buffer.from(String(out));
     const accept = String(res.acceptEncoding || "");
     const enc = /\bbr\b/.test(accept) ? "br" : /\bgzip\b/.test(accept) ? "gzip" : null;
-    headers.Vary = "Accept-Encoding";
+    headers.Vary = [headers.Vary, "Accept-Encoding"].filter(Boolean).join(", ");
     if (enc && buf.length > 1024) {
       const key = cacheKey && `${cacheKey}|${enc}`;
       out = key && packed.has(key) ? packed.get(key) : compress(buf, enc);
@@ -332,7 +342,7 @@ export async function handle(req, res) {
   setRequest(origin, pathname === "/" ? "/" : pathname);
   if (pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) return send(res, 200, robotsTxt(isPublic), "text/plain; charset=utf-8", { "Cache-Control": "public, max-age=3600" });
   const isOwner = pathname === "/owner" || pathname.startsWith("/owner/");
-  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname === "/guide/ask";
+  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname.startsWith("/music/api/") || pathname === "/guide/ask";
   const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && (isOwner || isShare));
   if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner || isShare ? "GET, HEAD, POST" : "GET, HEAD" });
 
@@ -340,6 +350,18 @@ export async function handle(req, res) {
   if (gate === "no-password") return send(res, 503, pages.locked(), undefined, { "Cache-Control": "no-store" });
   if (gate === "wait") return send(res, 429, "Too many wrong passwords. Please wait 15 minutes and try again.", "text/plain; charset=utf-8", { "Retry-After": "900", "Cache-Control": "no-store" });
   if (gate === "ask") return send(res, 401, pages.askPassword(), undefined, { "WWW-Authenticate": 'Basic realm="SAMADHI LOVE private preview", charset="UTF-8"', "Cache-Control": "no-store" });
+  if (pathname.startsWith("/music/api/")) return handleSongStats(req, res, pathname, send, await getAiStore());
+  if (pathname === "/music") {
+    const store = await getAiStore();
+    const music = await refreshSongs({ force: true });
+    const selected = url.searchParams.get("song") || "";
+    if (selected && !music.songs.some(s => s.id === selected)) return send(res, 404, pages.notFound(), undefined, { "Cache-Control": "no-store" });
+    const visitor = await visitorFor(req, store);
+    music.songs = await songCounts(store, music.songs, visitor.hash);
+    setRequest(origin, pathname);
+    const page = pages.route(pathname, url.searchParams, { music, owner: signedIn(req) });
+    return send(res, 200, page, undefined, { "Cache-Control": "private, no-store", "Vary": "Cookie", ...(visitor.cookie ? { "Set-Cookie": visitor.cookie } : {}) });
+  }
   if (pathname === "/music/share" || pathname === "/music/share/thanks" || pathname.startsWith("/music/share/uploads/")) return handleSongSharing(req, res, pathname, send);
   if (pathname === "/guide/ask") {
     if (req.method !== "POST") return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "POST" });

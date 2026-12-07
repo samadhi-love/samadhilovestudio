@@ -1,0 +1,46 @@
+/* The frame stays still: all press/beat motion belongs to the circular knob. */
+[data-song-like].sh-button {
+  --sh-size: 44px;
+  position: relative; display: inline-block; flex: 0 0 var(--sh-size);
+  width: var(--sh-size); height: var(--sh-size);
+  min-width: var(--sh-size); min-height: var(--sh-size); padding: 0; border: 0;
+  border-radius: 6%; vertical-align: middle; cursor: pointer;
+  background: radial-gradient(circle at 50% 46%, #2a2a33 0 40%, #0e0f15 41.5% 43%, #1b1c24 60%, #101118);
+  box-shadow: 0 0 0 1px #6b4a12, 0 4px 12px rgba(40,20,0,.35);
+}
+.bk-social [data-song-like].sh-button { --sh-size: 76px; }
+[data-song-like].sh-button:hover, [data-song-like].sh-button:active { transform: none; }
+.sh-knob {
+  position: absolute; left: 8.6%; top: 7.7%; width: 82.7%; height: 82.7%;
+  border-radius: 50%; background: url("/sacred-heart-disc.webp") center / cover;
+  box-shadow: 0 calc(var(--sh-size) * .02) calc(var(--sh-size) * .04) rgba(0,0,0,.7);
+  transition: transform .12s, filter .12s;
+}
+.sh-num {
+  position: absolute; left: 0; right: 0; top: 54%; transform: translateY(-50%);
+  text-align: center; font: 700 calc(var(--sh-size) * .24)/1 "Cormorant Garamond", Georgia, serif;
+  color: #fbf4ea; text-shadow: 0 1px 2px rgba(60,0,0,.85); pointer-events: none;
+}
+.sh-long-count .sh-num { font-size: calc(var(--sh-size) * .19); }
+.sh-button:active .sh-knob { transform: scale(.9); filter: brightness(.85); }
+.sh-button[aria-pressed="true"] .sh-knob {
+  box-shadow: 0 calc(var(--sh-size) * .02) calc(var(--sh-size) * .04) rgba(0,0,0,.7), 0 0 calc(var(--sh-size) * .12) rgba(255,200,90,.8);
+}
+.sh-button:focus-visible { outline: 3px solid #7a2e1b; outline-offset: 4px; }
+.sh-button.is-beating .sh-knob { animation: sh-beat 1.1s ease-in-out; }
+.sh-button.is-beating .sh-num { animation: sh-number 1.1s ease-out; }
+@keyframes sh-beat {
+  0% { transform: scale(1); filter: brightness(1); }
+  10% { transform: scale(.88); filter: brightness(.8); }
+  24% { transform: scale(1.05); filter: brightness(1.15); }
+  36% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.06); }
+  62% { transform: scale(.99); }
+  74% { transform: scale(1.04); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes sh-number { 0%, 29% { opacity: 1; } 30% { opacity: .15; } 75%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sh-button .sh-knob { transition: none; }
+  .sh-button.is-beating .sh-knob, .sh-button.is-beating .sh-num { animation: none; }
+}
