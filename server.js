@@ -54,6 +54,7 @@ const files = {
   "/images/river-litter.jpg": ["public/images/river-litter.jpg", "image/jpeg"],
   "/images/sea-plastic.jpg": ["public/images/sea-plastic.jpg", "image/jpeg"],
   "/images/forest-cut.jpg": ["public/images/forest-cut.jpg", "image/jpeg"],
+  "/images/aura-rainbow-egg.jpg": ["public/images/aura-rainbow-egg.jpg", "image/jpeg"],
   "/images/child-joy-baby.jpg": ["public/images/child-joy-baby.jpg", "image/jpeg"],
   "/images/child-joy-garden.jpg": ["public/images/child-joy-garden.jpg", "image/jpeg"],
   "/images/child-joy-family.jpg": ["public/images/child-joy-family.jpg", "image/jpeg"],
