@@ -207,7 +207,11 @@ else sky.start();
 (function () {
   function mark() {
     document.querySelectorAll('.table-wrap').forEach((t) => {
-      t.classList.toggle('scrolls', t.scrollWidth > t.clientWidth + 2);
+      const scrolls = t.scrollWidth > t.clientWidth + 2;
+      t.classList.toggle('scrolls', scrolls);
+      // A table that scrolls sideways can be reached and scrolled with the keyboard too (audit, Dec 2026).
+      if (scrolls) { t.setAttribute('tabindex', '0'); t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Table, scrolls sideways'); }
+      else if (t.getAttribute('aria-label') === 'Table, scrolls sideways') { t.removeAttribute('tabindex'); t.removeAttribute('role'); t.removeAttribute('aria-label'); }
       t.classList.toggle('scrolled-end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2);
     });
   }
