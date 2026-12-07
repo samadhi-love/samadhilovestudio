@@ -62,6 +62,9 @@ Last updated: 5 Dec 2026.
 - [ ] **Upload Samadhi's own Suno songs** at /owner/songs (the Songs page is empty until then).
 - [ ] Later, if wanted: Arabic and other languages in the words check (today it reads English only).
 
+## Website: to do soon (added 6 Dec 2026)
+- [ ] **Re-audit the Library and reorganize the tabs** by what each tab is and where it belongs (Samadhi, 6 Dec 2026). Do it after the Aura and Healing and Energy tabs are in. Plan first, show Samadhi, move nothing and delete nothing without his OK.
+
 ## Done (keep for the record)
 
 - [x] 4 Dec: Songs page, book player and guest song sharing saved to GitHub (they were only on Replit).
