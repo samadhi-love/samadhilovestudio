@@ -1809,3 +1809,17 @@ html.sb-lock, html.sb-lock body { overflow: hidden; }
 @media (max-width: 699px) { .sb-big .sb-items a::before { content: none; } .sb-big .sb-items { padding-left: 8px; } }
 .sb-ask { margin-top: 14px; display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid #a67c2e; color: #7a2e1b; font: 600 15px/1.3 'Cormorant Garamond', Georgia, serif; text-decoration: none; text-align: center; max-width: 90%; overflow-wrap: anywhere; }
 .sb-ask:hover, .sb-ask:focus-visible { background: rgba(166, 124, 46, .15); outline: none; }
+
+/* ---------- Picture rolls (Dec 2026): pictures rolling in one frame, back and forth ---------- */
+.roll { margin: 8px 0 28px; }
+.roll-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 14px; border: 1px solid rgba(255, 227, 154, .35); box-shadow: 0 0 28px rgba(255, 210, 120, .12); outline-offset: 4px; }
+.roll-track::-webkit-scrollbar { display: none; }
+.roll-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+.roll-slide img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; background: #07060a; }
+.roll-slide figcaption { padding: 8px 14px 12px; text-align: center; }
+.roll-nav { display: none; }
+.roll-on .roll-nav { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; }
+.roll-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 227, 154, .6); background: rgba(20, 16, 8, .85); color: #ffe39a; font-size: 26px; line-height: 1; cursor: pointer; }
+.roll-btn:hover, .roll-btn:focus-visible { background: #3a2c10; }
+.roll-dot { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1px solid #ffe39a; background: transparent; cursor: pointer; }
+.roll-dot[aria-current="true"] { background: #ffe39a; box-shadow: 0 0 8px rgba(255, 227, 154, .8); }
