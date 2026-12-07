@@ -66,7 +66,8 @@
   stage.setAttribute("aria-label", "The Book of the Library of Light");
   stage.innerHTML = `<div class="sb-light" aria-hidden="true"></div><div class="sb-big sidebook-big">
 <button type="button" class="sb-close" data-sb-close aria-label="Close the book">&times;</button>
-<div class="sb-book">${small.querySelector(".sb-book").innerHTML}</div>
+<div class="sb-find"><input type="search" data-sb-find placeholder="Search the book, such as chakra or Sanat Kumara" aria-label="Search every teaching in the book" autocomplete="off" spellcheck="false"></div>
+<div class="sb-book">${small.querySelector(".sb-book").innerHTML}<section class="sb-spread sb-results" data-sb-results hidden><div class="sb-page sb-left"><p class="sb-folio">Search</p><span class="sb-orn" aria-hidden="true"></span><h3 class="sb-fam" data-sb-q></h3><p class="sb-count" data-sb-qn aria-live="polite"></p></div><div class="sb-page sb-right"><p class="sb-head">Found in the book</p><ul class="sb-list sb-hits" data-sb-hits></ul></div></section></div>
 <div class="sb-nav"><button type="button" class="sb-turn" data-sb-prev aria-label="Previous page">&#8249;</button><span class="sb-where" aria-live="polite"></span><button type="button" class="sb-turn" data-sb-next aria-label="Next page">&#8250;</button></div></div>`;
   const crack = document.createElement("div");
   crack.className = "sb-crack"; crack.setAttribute("aria-hidden", "true"); crack.hidden = true;
@@ -78,6 +79,48 @@
     const name = big.querySelectorAll("[data-sb-spread]")[i].querySelector(".sb-fam");
     where.textContent = i === 0 ? "Contents" : `${i} of ${big.querySelectorAll("[data-sb-spread]").length - 1}${name ? " · " + name.textContent : ""}`;
   });
+
+  // Search the book (like the Glossary): every teaching by name, with its family and tab, across all pages.
+  const findBox = big.querySelector("[data-sb-find]");
+  const results = big.querySelector("[data-sb-results]");
+  const hits = big.querySelector("[data-sb-hits]");
+  const index = [];
+  big.querySelectorAll("[data-sb-spread]").forEach((spread) => {
+    const fam = spread.querySelector(".sb-fam");
+    spread.querySelectorAll(".sb-tab").forEach((tab) => {
+      const tabName = tab.firstElementChild.firstChild.textContent.trim();
+      tab.querySelectorAll("[data-sb-teach]").forEach((a) => index.push({ title: a.textContent, href: a.getAttribute("href"), where: `${fam ? fam.textContent : ""} · ${tabName}` }));
+    });
+  });
+  const fold = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  let searching = false, before = 0;
+  function search() {
+    const q = findBox.value.trim();
+    if (q.length < 2) {
+      if (searching) { searching = false; results.hidden = true; bigPager.go(before); }
+      return;
+    }
+    if (!searching) { searching = true; before = bigPager.at; big.querySelectorAll("[data-sb-spread]").forEach((s) => { s.hidden = true; }); results.hidden = false; where.textContent = "Search"; }
+    const words = fold(q).split(/\s+/);
+    const found = index.filter((t) => { const h = fold(t.title + " " + t.where); return words.every((w) => h.includes(w)); });
+    big.querySelector("[data-sb-q]").textContent = `“${q}”`;
+    big.querySelector("[data-sb-qn]").textContent = found.length ? `${found.length} teaching${found.length === 1 ? "" : "s"} found` : "Nothing found yet. Try another word.";
+    hits.innerHTML = "";
+    for (const t of found.slice(0, 80)) {
+      const li = document.createElement("li"), a = document.createElement("a"), w = document.createElement("span");
+      a.href = t.href; a.textContent = t.title; a.dir = "auto"; w.className = "sb-hit-where"; w.textContent = t.where;
+      a.append(w); li.append(a); hits.append(li);
+    }
+  }
+  findBox.addEventListener("input", search);
+  findBox.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !findBox.value) return; // an empty box: Escape closes the book as usual
+    ev.stopPropagation(); // arrow keys move inside the box, they don't turn pages
+    if (ev.key === "Escape") { ev.preventDefault(); findBox.value = ""; search(); }
+  });
+  big.querySelectorAll("[data-sb-prev], [data-sb-next], [data-sb-go]").forEach((b) => b.addEventListener("click", () => {
+    if (searching) { findBox.value = ""; searching = false; results.hidden = true; }
+  }, true));
 
   const phone = () => window.matchMedia("(max-width: 699px)").matches;
   let open = false, opener = null, timers = [];

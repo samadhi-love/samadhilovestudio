@@ -63,3 +63,18 @@ test("Side Book: sits under Start Here, one spread per family with its tabs, and
   assert.match(body, /href="\/library\?tab=narcissism(?:#tab-content)?">Narcissism<span class="sb-n">/);
   assert.ok(!/<article[^>]*>[^]*?data-sidebook[^]*?<\/article>/.test(body.slice(body.indexOf("fam-start-col"), body.indexOf("data-sidebook") + 20).replace(/<\/article>/, "")), "the book is not inside a card");
 });
+
+test("Side Book: every teaching is listed by name inside the book, and the large book can be searched", async () => {
+  const { pages } = await import("../lib/pages.js");
+  const html = await pages.route("/", new URLSearchParams());
+  const body = typeof html === "string" ? html : html.body;
+  const book = body.slice(body.indexOf("data-sidebook"), body.indexOf("data-sb-open"));
+  const names = [...book.matchAll(/<a href="\/teachings\/([^"]+)" data-sb-teach/g)].map((m) => m[1]);
+  assert.ok(names.length > 300, `the book names every teaching (found ${names.length})`);
+  assert.ok(names.includes("sanat-kumara") || names.some((n) => n.includes("sanat")), "Sanat Kumara is in the book");
+  assert.ok(names.some((n) => n.includes("narciss")), "the Narcissism teachings are in the book");
+  const { readFileSync } = await import("node:fs");
+  const js = readFileSync(new URL("../public/sidebook.js", import.meta.url), "utf8");
+  assert.match(js, /data-sb-find/, "the large book has a search box");
+  assert.match(js, /Nothing found yet/, "a search with no match says so kindly");
+});

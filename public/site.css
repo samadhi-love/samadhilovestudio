@@ -1784,3 +1784,26 @@ html.sb-lock, html.sb-lock body { overflow: hidden; }
 @media (min-width: 700px) and (max-width: 1099px) { .sb-big { height: min(560px, 100%); } .sb-big .sb-fam { font-size: 22px; } .sb-big .sb-list a { font-size: 17px; } .sb-big .sb-sign { width: 84px; height: 84px; } }
 @media (prefers-reduced-motion: reduce) { .family-grid > * { transition: none; } .sb-big, .sb-crack { transition: opacity .3s ease; } }
 .sb-big .sb-contents a { display: block; }
+
+/* Side Book: every teaching by name in the large book, and a search like the Glossary (Dec 6 2026). */
+.sidebook .sb-items { display: none; }
+.sb-big .sb-right { min-height: 0; }
+.sb-big .sb-right > .sb-list { flex: 1; min-height: 0; padding-right: 6px; }
+.sb-big .sb-tab { margin-bottom: 10px; }
+.sb-big .sb-tab > a { font-size: 18px; border-bottom: 1px solid rgba(150, 110, 40, .55); color: #7a2e1b; }
+.sb-big .sb-items { display: block; list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; }
+.sb-big .sb-items a { font-size: 15.5px; font-weight: 500; padding: 4px 2px; border-bottom: 1px dotted rgba(110, 79, 16, .3); }
+.sb-big .sb-items a::before { content: "❧ "; color: #a67c2e; font-size: 12px; }
+.sb-find { display: flex; }
+.sb-find input { flex: 1; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(216, 170, 82, .55); background: rgba(20, 12, 6, .75); color: #f3e3bf; font: 16px/1.2 Inter, system-ui, sans-serif; }
+.sb-find input::placeholder { color: #b49a6e; }
+.sb-find input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 14px rgba(242, 196, 109, .35); }
+.sb-big .sb-hits a { font-size: 16px; padding: 6px 2px; }
+.sb-hit-where { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; font-style: italic; color: #8a6a3a; }
+.sb-big .sb-results .sb-fam { font-size: 24px; overflow-wrap: anywhere; }
+@media (max-width: 699px) { .sb-big .sb-tab > a { font-size: 16px; } .sb-big .sb-items a { font-size: 15px; } }
+.sb-find { margin-right: 54px; }
+.sb-big .sb-items a { display: flex; gap: 6px; align-items: baseline; }
+.sb-big .sb-items a::before { flex: none; }
+.sb-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+@media (max-width: 699px) { .sb-big .sb-items a::before { content: none; } .sb-big .sb-items { padding-left: 8px; } }
