@@ -35,6 +35,7 @@ declare namespace Cloudflare { interface Env {
   STUDIO_BILLING_LAUNCH_APPROVED?: string;
   STUDIO_LEGAL_BUSINESS_NAME?: string;
   STUDIO_BILLING_CONTACT_EMAIL?: string;
+  STUDIO_SUPPORT_EMAIL?: string;
   STUDIO_TERMS_URL?: string;
   STUDIO_PRIVACY_URL?: string;
   STUDIO_REFUND_URL?: string;

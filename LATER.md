@@ -39,16 +39,18 @@ Last updated: 4 Dec 2026.
 - [ ] **Real $1 purchase** through Stripe, start to finish.
 - [ ] **Keys and switches**: double-check every server and API key on the Studio and website (some keys were only for a
   week); the Studio's ElevenLabs account must be Pro+ with "Image & Video" permission; credits switched on in Replit.
-- [ ] **Simplify for launch**: one clear start (Describe → Song → Video); hide Party Mix, International Tent,
+- [~] **Simplify for launch** (8 Dec: Simple view now shows Record = Voice + My Voice, Explore = Discover + Radio; Party Mix, Listening Room, Podcast, Echo only with Advanced options; World sounds, Logo & ad, Mix were already Advanced-only. Still to check: Prompt Lab / Vocal Director fold-outs on Create): one clear start (Describe → Song → Video); hide Party Mix, International Tent,
   Meditative Vibes, Rhythm Atlas, Prompt Lab, Vocal Director, Echo Voices, Podcast Studio, Logo & ad, community radio.
-- [ ] **Neutral first impression**: one-line promise ("Make a song, turn it into a video, and share it with the world,
+- [x] **Neutral first impression** (8 Dec: promise line on Create, "Versual Radio", songs say "YOUR ORIGINAL"): one-line promise ("Make a song, turn it into a video, and share it with the world,
   all in one place."), neutral default looks, rename "SAMADHI LOVE Radio" to "Versual Radio".
-- [ ] **Merge the voice tools** (Use My Voice, My Voices, Echo Voices, Vocal Director) into one "My Voice" area.
-- [ ] **Privacy Policy and Terms pages** (8 Dec audit): only the Membership Notice exists today; Stripe, Clerk and
-  app stores expect both, linked from sign-up and checkout.
-- [ ] **Support contact** (8 Dec audit): no support email or help page anywhere in the Studio; add one address and a
-  short Help/FAQ (credits, refunds, how to download).
-- [ ] **Refund wording** (8 Dec audit): say plainly what happens to unused credits and failed jobs (auto-refund exists).
+- [ ] **Merge the voice tools** (8 Dec: "My Voices" renamed "My Voice"; the real merge is still to build) (Use My Voice, My Voices, Echo Voices, Vocal Director) into one "My Voice" area.
+- [x] **Privacy Policy, Terms, Refunds & credits, Help pages** built 8 Dec (/terms, /privacy, /refunds, /help), linked
+  from sign-up, Plans, the Membership Notice and the Studio menu. Awaiting Samadhi's review before publishing.
+- [ ] **Two settings Samadhi must give**: the support email (STUDIO_SUPPORT_EMAIL) and the legal business name
+  (STUDIO_LEGAL_BUSINESS_NAME). Until set, pages say "Versual Studio" and "support email being set up", and paid
+  checkout stays closed (billingReady needs both).
+- [ ] **Lawyer look at Terms/Privacy** before real money (drafts are plain-language, not legal advice).
+- [ ] **Self-serve "Delete my account"** button; today deletion is by emailing support (Privacy promises 30 days).
 
 ## Housekeeping
 
@@ -56,6 +58,8 @@ Last updated: 4 Dec 2026.
 - [ ] Publish only from one Claude at a time; pull the latest from GitHub before any change.
 
 ## Done (keep for the record)
+
+- [x] 8 Dec: Plans and Membership Notice pages were unreadable (pale text on white cards: two themes clashing). Fixed with the dark look; checked by screenshots.
 
 - [x] 4 Dec: Option A for weak phones: a device that can't make 1080p makes the video at 720p automatically;
   a 1080p export that fails partway suggests 720p.

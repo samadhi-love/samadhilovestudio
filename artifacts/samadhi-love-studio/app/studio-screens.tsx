@@ -29,7 +29,7 @@ function Tabs<T extends string>({ label, value, change, items }: { label: string
 /** Explore: the real Discover/Community, Radio, Party Mix and Subscriber Listening Room components.
  * "Following" is a presentation-only view of Discover (route tab stays "discover"); the Listening Room
  * keeps its existing route tab and is reachable from the secondary tool link. */
-export function ExploreScreen({ tab, setTab, signOut, owner }: { tab: ExploreTab; setTab: (t: ExploreTab) => void; signOut: string; owner: boolean }) {
+export function ExploreScreen({ tab, setTab, signOut, owner, simple = false }: { tab: ExploreTab; setTab: (t: ExploreTab) => void; signOut: string; owner: boolean; simple?: boolean }) {
   const [following, setFollowing] = useState(false);
   const pick = (next: ExploreTab | "following") => { if (next === "following") { setFollowing(true); setTab("discover"); } else { setFollowing(false); setTab(next); } };
   return <section className="explore-screen galaxy-map" data-testid="screen-explore" data-cosmic-screen="explore">
@@ -39,9 +39,9 @@ export function ExploreScreen({ tab, setTab, signOut, owner }: { tab: ExploreTab
       <p className="galaxy-poem hologram-guide">Music shared by the community. Only kind reactions — no rankings, no noise.</p>
     </header>
     <div className="galaxy-tabbar">
-      <Tabs<ExploreTab> label="Explore" value={tab} change={next => pick(next)} items={[["discover", "Discover"], ["radio", "Radio"], ["party", "Party Mix"]]}/>
+      <Tabs<ExploreTab> label="Explore" value={tab} change={next => pick(next)} items={simple && tab !== "party" ? [["discover", "Discover"], ["radio", "Radio"]] : [["discover", "Discover"], ["radio", "Radio"], ["party", "Party Mix"]]}/>
       {tab === "discover" && <button type="button" className="galaxy-tool" data-testid="tab-following" aria-pressed={following} onClick={() => pick(following ? "discover" : "following")}>{following ? "Showing: people you follow" : "Only people I follow"}</button>}
-      <button type="button" className="galaxy-tool" data-testid="tab-listening-room" aria-pressed={tab === "listening-room"} onClick={() => pick("listening-room")}><Lock size={14}/> Listening Room</button>
+      {(!simple || tab === "listening-room") && <button type="button" className="galaxy-tool" data-testid="tab-listening-room" aria-pressed={tab === "listening-room"} onClick={() => pick("listening-room")}><Lock size={14}/> Listening Room</button>}
     </div>
     {tab === "discover" && <div className="explore-embed"><Community key={following ? "following" : "discover"} initialTab={following ? "following" : "discover"} songId={null} artistId={null} signIn="/login" signOut={signOut}/></div>}
     {tab === "party" && <div className="explore-embed"><PartyMix/></div>}
@@ -92,12 +92,15 @@ export function PromoteScreen({ songs, songId, setSongId, creatorName, working, 
   </section>;
 }
 
+const advancedRecord: SectionView[] = ["podcast", "echo-voices"];
 /** Voice / Podcast switch for the Record screen, with Vocal Studio Pro as a fold-out. Switching never interrupts a live take. */
 export function RecordSwitch({ view, beginner, capturing, navigate }: { view: SectionView; beginner: boolean; capturing: boolean; navigate: (v: SectionView) => boolean | undefined }) {
   const vocal = view === "vocal-studio";
   return <div className="record-switch" data-testid="record-switch">
     <div className="record-mode-toggle" role="radiogroup" aria-label="Record mode">
-      {([["recording", "Voice", Mic], ["podcast", "Podcast", Headphones], ["my-voices", "My Voices", AudioLines], ["echo-voices", "Echo & Voices", Waves]] as const).map(([id, label, Icon]) =>
+      {([["recording", "Voice", Mic], ["podcast", "Podcast", Headphones], ["my-voices", "My Voice", AudioLines], ["echo-voices", "Echo & Voices", Waves]] as const)
+        // Simple view keeps two choices: record, and your saved voice. Podcast and Echo open with Advanced options.
+        .filter(([id]) => !beginner || !advancedRecord.includes(id) || view === id).map(([id, label, Icon]) =>
         <button key={id} type="button" role="radio" data-testid={`radio-record-${id}`} aria-checked={view === id} disabled={capturing && view !== id} onClick={() => navigate(id)}><Icon size={16}/> {label}</button>)}
     </div>
     {(!beginner || vocal) && <button type="button" className="record-pro-fold" data-testid="toggle-vocal-studio" aria-expanded={vocal} disabled={capturing} onClick={() => navigate(vocal ? "recording" : "vocal-studio")}>

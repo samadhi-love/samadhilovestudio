@@ -162,3 +162,15 @@ body:has(.shell[data-cosmic-screen]),body:has(.member-shell),body:has(.listener-
   .listener-shell *,.listener-shell *:before,.listener-shell *:after,
   .studio-auth *,.studio-auth *:before,.studio-auth *:after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }
+
+/* ---------- Member & policy pages (Plans, Membership notice, Terms, Privacy, Refunds, Help) ----------
+   membership.css still paints these pages light (white cards, dark text) while this theme turns text pale,
+   which left pale-on-white text. Finish the dark look here so every word is readable. */
+body .member-shell{background:transparent;color:var(--cosmic-text)}
+body .member-shell :is(.member-panel,.member-login-card,.member-plan,.member-notice-box){background:var(--cosmic-panel);border-color:var(--cosmic-line);color:var(--cosmic-text);box-shadow:0 18px 50px -24px rgba(0,0,0,.6)}
+body .member-shell :is(h1,h2,h3,.brand,.member-hero h1,.member-plan h2,.member-plan h3,.member-plan>strong,.member-plan p.member-plan-makes,.member-plan-price,summary){color:var(--cosmic-text)}
+body .member-shell :is(.member-policy p,.member-policy li,.member-hero>p:not(.eyebrow),.member-plan p:not(.member-plan-makes),.member-plan ul,.member-plan>small,.member-plan-price small,.member-explain,.member-faq p,.member-notice-box p,.member-check){color:var(--cosmic-muted)}
+body .member-shell :is(.eyebrow,.member-plan-label){color:var(--cosmic-gold)}
+body .member-shell a:not(.primary):not(.secondary){color:var(--cosmic-cyan)}
+body .member-shell :is(.member-faq details,.member-footer){border-color:var(--cosmic-line)}
+body .member-shell .member-state{background:rgba(255,233,168,.08);border-color:rgba(255,233,168,.35);color:var(--cosmic-gold)}

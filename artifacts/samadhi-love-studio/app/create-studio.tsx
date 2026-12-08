@@ -306,7 +306,7 @@ export function CreateStudio({ seed, projects = [], historySongs = projects, voi
     <div className="create-banner guide-banner">
       <span className="eyebrow"><Sparkles size={15}/> THE CREATION ROOM</span>
       <h1>Give your idea a sound.</h1>
-      <p>Describe a song, shape the sound, then listen to your song. The Studio will guide you at the level you choose.</p>
+      <p data-testid="text-studio-promise">Make a song, turn it into a video, and share it with the world, all in one place. Start by describing your idea below.</p>
       <div className="actions"><button type="button" className="secondary small" onClick={connectionSettings}><Settings2 size={15}/> AI Music Provider Settings</button><button type="button" className="secondary small" onClick={openVocalStudio}><Mic2 size={15}/> Open Vocal Studio</button></div>
     </div>
     <label className="field">Project<select value={projectId} disabled={busy} onChange={event => setProjectId(event.target.value)}><option value="">Start a new project</option>{projects.filter(song=>!["account-writing-simple","account-writing-custom"].includes(song.id)||!!song.audioFormat).map(song => <option key={song.id} value={song.id}>{song.name}</option>)}</select></label>

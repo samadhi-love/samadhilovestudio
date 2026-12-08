@@ -25,9 +25,15 @@ const { startProdServer } = await import("vinext/server/prod-server");
 const { server, port } = await startProdServer({ port: 0, host: "127.0.0.1", silent: true });
 try {
   const origin = `http://127.0.0.1:${port}`;
-  for (const [path, expected] of [["/", 200], ["/creator", 200], ["/owner", 200], ["/api/studio", 401], ["/api/studio/elevenlabs", 401]]) {
+  for (const [path, expected] of [["/", 200], ["/creator", 200], ["/owner", 200], ["/api/studio", 401], ["/api/studio/elevenlabs", 401], ["/terms", 200], ["/privacy", 200], ["/refunds", 200], ["/help", 200]]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, expected, `${path}: ${await response.text()}`);
+  }
+  // Public policy pages render real wording, link to each other, and never show a placeholder address.
+  for (const [path, words] of [["/terms", /Terms of Service[\s\S]*18 or older/], ["/privacy", /do not sell your personal information/], ["/refunds", /credits go straight back/], ["/help", /How can we help\?/]]) {
+    const page = await (await fetch(origin + path)).text(), html = page.slice(page.indexOf("<main"), page.indexOf("</main>"));
+    assert.match(html, words, path); assert.match(html, /href="\/privacy"/, path + " links privacy");
+    assert.doesNotMatch(html, /undefined|null<|\?<!-- --> us /, path + " has no placeholder");
   }
   // /health says which build is running (fake storage here, so status is 503, but the version is present).
   const health = await (await fetch(origin + "/health")).json();

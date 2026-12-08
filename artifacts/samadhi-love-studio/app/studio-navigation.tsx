@@ -2,7 +2,7 @@
 import {cosmicScrollBehavior} from "./cosmic-motion";
 
 import { useState } from "react";
-import { Activity, CircleHelp, CreditCard, Menu, Settings2, ShieldCheck, UserRound, X } from "lucide-react";
+import { Activity, CircleHelp, LifeBuoy, CreditCard, Menu, Settings2, ShieldCheck, UserRound, X } from "lucide-react";
 import type { ComponentType } from "react";
 import { screenHome, screenOf, screenSections, type Screen, type SectionView } from "./studio-routes";
 import { HelpTip } from "./help-tip";
@@ -120,6 +120,7 @@ export function StudioNavigation({ activeView, activeScreen, activeUtility, owne
             <button type="button" data-testid="nav-settings" className={`studio-nav-entry${activeUtility === "settings" ? " nav-active" : ""}`} aria-current={activeUtility === "settings" ? "page" : undefined} onClick={() => { settings(); setMobileOpen(false); }}><Settings2 size={15}/><span>Settings &amp; connections</span></button>
             <button type="button" data-testid="nav-plan-credits" className={`studio-nav-entry${!activeUtility && current === "plan-credits" ? " nav-active" : ""}`} aria-current={!activeUtility && current === "plan-credits" ? "page" : undefined} onClick={() => go("plan-credits")}><CreditCard size={15}/><span>Plan &amp; credits</span></button>
             <button type="button" data-testid="nav-guide" className={`studio-nav-entry${activeUtility === "guide" ? " nav-active" : ""}`} onClick={() => { guide(); setMobileOpen(false); }}><CircleHelp size={15}/><span>Studio Guide</span></button>
+            <a className="studio-nav-entry" data-testid="nav-help" href="/help" target="_blank" rel="noreferrer"><LifeBuoy size={15}/><span>Help &amp; support</span></a>
             {changeBeginner && <WorkspaceModeSwitch beginner={beginner} change={changeBeginner}/>}
             {owner && <a className="studio-nav-entry" href="/community/moderation" target="_blank" rel="noreferrer"><ShieldCheck size={15}/><span>Community Moderation</span></a>}
             {owner && <a className="studio-nav-entry" href="/admin"><ShieldCheck size={15}/><span>Launch administration</span></a>}
