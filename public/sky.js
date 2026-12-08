@@ -174,6 +174,8 @@ scenes(w, h) {
     { t: 'rule', x1: w * 0.04, y1: h * 0.97, x2: w * 0.5, y2: h * 0.97, a: A * 0.6 }] });
   return {
     hero: big(w * 0.8, h * 0.4, Math.min(w * 0.3, h * 0.42), 7),
+    // Home foot (Samadhi, Dec 7): the same turning astrolabe as the top right, at the bottom left beside About Samadhi.
+    foot: { seed: 61, spin: true, items: [{ t: 'astrolabe', x: w * 0.07, y: h * 0.8, r: Math.min(Math.max(w * 0.2, 170), h * 0.62), a: A, spin: true }, { t: 'rose', x: w * 0.93, y: h * 0.16, r: m * 0.12, a: A * 0.5 }] },
     lib: big(w * 0.83, h * 0.52, Math.min(w * 0.26, h * 0.58), 17),
     studio: big(w * 0.83, h * 0.52, Math.min(w * 0.26, h * 0.58), 21),
     art1: { seed: 31, items: [{ t: 'geometry', x: w * 0.78, y: h * 0.5, r: m * 0.44, a: A }, { t: 'rose', x: w * 0.15, y: h * 0.78, r: m * 0.16, a: A * 0.6 }, { t: 'rule', x1: w * 0.05, y1: h * 0.95, x2: w * 0.6, y2: h * 0.95, a: A * 0.5 }] },
