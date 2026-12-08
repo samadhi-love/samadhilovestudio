@@ -1875,3 +1875,17 @@ html.sb-lock, html.sb-lock body { overflow: hidden; }
 .home-foot { position: relative; overflow: hidden; padding-top: 56px; padding-bottom: 56px; }
 .home-foot > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .home-foot > .wrap { position: relative; z-index: 1; }
+
+/* Home: faint gold stars down the left and right sides, from top to bottom, some softly twinkling (Samadhi, Dec 7 2026).
+   They sit in the side margins, never over the text, and stay still for visitors who prefer less motion. */
+main:has(> .side-stars) { position: relative; }
+.side-stars { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+.side-stars span { position: absolute; top: 0; bottom: 0; width: max(16px, calc((100% - 1216px) / 2 - 10px)); background-repeat: repeat-y; opacity: .55; }
+.side-stars .ss-l1, .side-stars .ss-l2 { left: 0; }
+.side-stars .ss-r1, .side-stars .ss-r2 { right: 0; }
+.side-stars .ss-l1, .side-stars .ss-r2 { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='110'%20height='420'%20viewBox='0%200%20110%20420'%3E%3Ccircle%20cx='30.4'%20cy='227.9'%20r='1.14'%20fill='%23f6e2b0'/%3E%3Cpath%20d='M66.8%2028.9Q67.8%2033.5%2072.4%2034.5Q67.8%2035.5%2066.8%2040.1Q65.8%2035.5%2061.2%2034.5Q65.8%2033.5%2066.8%2028.9Z'%20fill='%23f2d38a'/%3E%3Ccircle%20cx='32.4'%20cy='102.7'%20r='1.02'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='86.6'%20cy='200.4'%20r='0.74'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='67.7'%20cy='358.7'%20r='1.27'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='71.1'%20cy='33.9'%20r='1.13'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='36.3'%20cy='20.5'%20r='1.03'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='75.6'%20cy='363.0'%20r='1.43'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='45.1'%20cy='331.6'%20r='1.44'%20fill='%23f6e2b0'/%3E%3Cpath%20d='M90.6%2043.3Q91.3%2046.6%2094.7%2047.4Q91.3%2048.1%2090.6%2051.4Q89.9%2048.1%2086.6%2047.4Q89.9%2046.6%2090.6%2043.3Z'%20fill='%23f2d38a'/%3E%3C/svg%3E"); background-position: 50% 0; }
+.side-stars .ss-l2, .side-stars .ss-r1 { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='110'%20height='420'%20viewBox='0%200%20110%20420'%3E%3Ccircle%20cx='50.5'%20cy='234.1'%20r='1.02'%20fill='%23f6e2b0'/%3E%3Cpath%20d='M55.7%20240.5Q56.6%20244.4%2060.5%20245.3Q56.6%20246.2%2055.7%20250.1Q54.9%20246.2%2051.0%20245.3Q54.9%20244.4%2055.7%20240.5Z'%20fill='%23f2d38a'/%3E%3Cpath%20d='M67.2%20324.1Q68.0%20327.6%2071.5%20328.4Q68.0%20329.1%2067.2%20332.6Q66.4%20329.1%2063.0%20328.4Q66.4%20327.6%2067.2%20324.1Z'%20fill='%23f2d38a'/%3E%3Ccircle%20cx='16.5'%20cy='335.1'%20r='0.64'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='100.3'%20cy='397.8'%20r='1.15'%20fill='%23f6e2b0'/%3E%3Ccircle%20cx='22.8'%20cy='14.1'%20r='0.65'%20fill='%23f6e2b0'/%3E%3Cpath%20d='M25.9%20101.1Q26.7%20104.9%2030.5%20105.7Q26.7%20106.6%2025.9%20110.4Q25.0%20106.6%2021.2%20105.7Q25.0%20104.9%2025.9%20101.1Z'%20fill='%23f2d38a'/%3E%3Ccircle%20cx='49.4'%20cy='348.3'%20r='1.18'%20fill='%23f6e2b0'/%3E%3C/svg%3E"); background-position: 30% 160px; animation: ss-twinkle 5.5s ease-in-out infinite alternate; }
+.side-stars .ss-r2 { animation: ss-twinkle 7s ease-in-out infinite alternate-reverse; }
+@keyframes ss-twinkle { from { opacity: .15; } to { opacity: .7; } }
+@media (max-width: 899px) { .side-stars span { width: 18px; opacity: .3; background-size: 60px auto; } }
+@media (prefers-reduced-motion: reduce) { .side-stars span { animation: none; } }
