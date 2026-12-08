@@ -44,6 +44,11 @@ Last updated: 4 Dec 2026.
 - [ ] **Neutral first impression**: one-line promise ("Make a song, turn it into a video, and share it with the world,
   all in one place."), neutral default looks, rename "SAMADHI LOVE Radio" to "Versual Radio".
 - [ ] **Merge the voice tools** (Use My Voice, My Voices, Echo Voices, Vocal Director) into one "My Voice" area.
+- [ ] **Privacy Policy and Terms pages** (8 Dec audit): only the Membership Notice exists today; Stripe, Clerk and
+  app stores expect both, linked from sign-up and checkout.
+- [ ] **Support contact** (8 Dec audit): no support email or help page anywhere in the Studio; add one address and a
+  short Help/FAQ (credits, refunds, how to download).
+- [ ] **Refund wording** (8 Dec audit): say plainly what happens to unused credits and failed jobs (auto-refund exists).
 
 ## Housekeeping
 
