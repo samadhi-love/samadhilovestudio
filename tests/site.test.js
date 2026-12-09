@@ -1816,3 +1816,20 @@ test("Many Paths to the Sacred: its own tab after The Names of God, three pages,
   for (const p of ["Kabbalah and Hasidism", "Christian mystics", "Sufism", "Bhakti", "One message of love", "The Golden Rule: one law in every faith", "Samadhi&#39;s vision|Samadhi's vision", "not from a prophetic source|do not come from a prophetic source"]) assert.match(main.body, new RegExp(p), p);
   assert.match((await call("/teachings/how-teachings-are-kept-and-how-they-change")).body, /do not come from a prophetic source/);
 });
+
+test("Page pictures (Dec 9): 208 numbered, placed frameless at the top of pages that had no picture, Names of God held", async () => {
+  const { pagePictureFor } = await import("../lib/pagepictures.js");
+  const { readFileSync } = await import("node:fs");
+  const data = JSON.parse(readFileSync(new URL("../scripts/page-pictures.json", import.meta.url), "utf8"));
+  assert.equal(data.pictures.length, 208);
+  assert.deepEqual(data.pictures.map((p) => p.n), Array.from({ length: 208 }, (_, i) => i + 1));
+  const slugs = new Set(categories.flatMap((c) => c.items.map((i) => i.slug)));
+  for (const p of data.pictures) assert.ok(slugs.has(p.slug), `${p.n} ${p.slug} is a real page`);
+  assert.equal(pagePictureFor("the-names-of-god-in-islam"), null, "Names of God keep no pictures");
+  if (pagePictureFor("archangel-michael")) {
+    const page = await call("/teachings/archangel-michael");
+    assert.match(page.body, /<figure class="blend-pic"><img src="\/candidates\/page-pictures\/122\.w960\.jpg"/);
+    const mary = await call("/teachings/prayer-to-mother-mary");
+    assert.doesNotMatch(mary.body, /blend-pic/, "a page with its own picture keeps only its own");
+  }
+});

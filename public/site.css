@@ -2144,3 +2144,12 @@ main:has(> .side-stars) { position: relative; }
 @media (max-width: 760px) { .bc-settings { grid-template-columns: 1fr; } .bc-calc { word-break: break-word; } }
 @media (max-width: 760px) { .bc-stone { min-width: 0; max-width: 100%; box-sizing: border-box; } .bc-result { max-width: 100%; overflow-x: hidden; } }
 .bc-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Samadhi (Dec 9): the page pictures blend into the page, no frame. The edges fade softly into the background. */
+.blend-pic { margin: 6px auto 30px; max-width: 760px; }
+.blend-pic img { display: block; width: 100%; height: auto; border: 0; border-radius: 0; box-shadow: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+          mask-composite: intersect; }
+@media (max-width: 700px) { .blend-pic { margin: 4px -12px 22px; } }
