@@ -1757,6 +1757,8 @@ test("tarot (Dec 8, 2026): 78 cards with every layer, no Hebrew, a door on the h
   assert.match(tarot, /data-tr-shuffle/);
   assert.ok(sitemapPaths().includes("/tarot"));
   assert.match(home, /class="btn stone-btn tarot-tab" href="\/tarot" data-tarot-door/);
+  assert.match(home, /class="btn stone-btn birth-chart-tab" href="\/birth-chart"/);
+  for (const label of ["New here? Start Here", "Explore the Teachings", "Listen to the Music", "Open Tarot Reading", "Your Birth Chart"]) assert.ok(home.includes(label), label);
 });
 
 test("Sacred Fasting: its own tab after Knowledge & Insight, nine pages, care, sources, no grams, the old fasting page kept", async () => {
