@@ -90,6 +90,8 @@
       .then(function (r) { if (!r.ok) throw Error("Counts unavailable"); return r.json(); })
       .then(function (data) { if (data.ok) data.songs.forEach(apply); }).catch(function () { /* Retain last verified counts; retry on focus/poll. */ });
   }
+  // After a soft page change (navkeep.js) the new page's hearts and counts are painted from what is already known.
+  api.refresh = function () { paint(); refresh(); };
   api.showSong = function (song) {
     selected = song;
     if (!songs[song.id]) songs[song.id] = Object.assign({}, song);

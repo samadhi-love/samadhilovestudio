@@ -1,10 +1,13 @@
 // Native details stays operable without scripts; expose its live state explicitly when scripts run.
-document.querySelectorAll(".library-chooser").forEach((chooser) => {
+// (Dec 8, 2026: the parts of this file that belong to one page run again after a soft page change, "samadhi:page",
+// which navkeep.js sends while a song keeps playing. Listeners on the whole document are added only once.)
+const skyPageParts = [];
+skyPageParts.push(() => document.querySelectorAll(".library-chooser").forEach((chooser) => {
   const summary = chooser.querySelector("summary");
   const syncExpanded = () => summary.setAttribute("aria-expanded", String(chooser.open));
   syncExpanded();
   chooser.addEventListener("toggle", syncExpanded);
-});
+}));
 /* Ancient backgrounds for SAMADHI LOVE: dark stone with faint engraved gold instruments
    (astrolabe, compass rose, sacred geometry, dividers and measuring rules), drawn in the browser.
    Any <canvas data-sky="scene-name"> on the page is painted once it has a size. The astrolabe's
@@ -203,6 +206,12 @@ document.addEventListener('click', (ev) => {
 });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => sky.start());
 else sky.start();
+document.addEventListener('samadhi:page', () => {
+  if (sky._io) { sky._io.disconnect(); sky._io = null; }
+  sky.live = new Set();
+  sky.paintAll(); clearTimeout(sky._late); sky._late = setTimeout(() => sky.paintAll(), 600);
+  showTicker(document.documentElement.classList.contains('still'));
+});
 })();
 
 // Tables wider than the screen: show the "swipe" hint, hide it once the reader reaches the end.
@@ -223,6 +232,7 @@ else sky.start();
     document.querySelectorAll('.table-wrap').forEach((t) => t.addEventListener('scroll', mark, { passive: true }));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  document.addEventListener('samadhi:page', () => { mark(); document.querySelectorAll('.table-wrap').forEach((t) => t.addEventListener('scroll', mark, { passive: true })); });
 })();
 
 // Menu panels are plain <details>; this only adds niceties: a click outside or Escape closes an open panel.
@@ -234,11 +244,11 @@ else sky.start();
     open().forEach((d) => { d.removeAttribute("open"); const s = d.querySelector("summary"); if (s && d.contains(document.activeElement)) s.focus(); });
   });
   // Older browsers without exclusive <details name>: opening one panel closes the other.
-  document.querySelectorAll(".nav-drop").forEach((d) => d.addEventListener("toggle", () => { if (d.open) open().forEach((o) => { if (o !== d) o.removeAttribute("open"); }); }));
+  skyPageParts.push(() => document.querySelectorAll(".nav-drop").forEach((d) => d.addEventListener("toggle", () => { if (d.open) open().forEach((o) => { if (o !== d) o.removeAttribute("open"); }); })));
 })();
 
 // Star maps: on a narrow screen the map scrolls sideways; open it centred on the star family's home.
-for (const box of document.querySelectorAll(".star-map-scroll[data-focus]")) {
+skyPageParts.push(() => { for (const box of document.querySelectorAll(".star-map-scroll[data-focus]")) {
   const centre = () => {
     if (box.scrollWidth <= box.clientWidth) return;
     const want = Number(box.dataset.focus) * box.scrollWidth - box.clientWidth / 2;
@@ -246,10 +256,10 @@ for (const box of document.querySelectorAll(".star-map-scroll[data-focus]")) {
   };
   centre();
   window.addEventListener("load", centre, { once: true });
-}
+} });
 
 // The golden Tree of Life: tapping a sphere shows its meaning below, without jumping the page.
-for (const fig of document.querySelectorAll(".tl-gold-figure")) {
+skyPageParts.push(() => { for (const fig of document.querySelectorAll(".tl-gold-figure")) {
   const notes = fig.querySelectorAll(".tl-note");
   fig.addEventListener("click", (ev) => {
     const a = ev.target.closest("a[data-tl]");
@@ -260,11 +270,11 @@ for (const fig of document.querySelectorAll(".tl-gold-figure")) {
     fig.querySelectorAll(".tl-node").forEach((n) => n.classList.toggle("is-chosen", n === a));
     if (note) note.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
-}
+} });
 
 // The wisdom tablet: one saying at a time. "Another word of wisdom" flips it over to the next one on the same page;
 // on the home page it also turns by itself every 12 seconds (not while someone points at it).
-for (const box of document.querySelectorAll("[data-wisdom-tablet]")) {
+skyPageParts.push(() => { for (const box of document.querySelectorAll("[data-wisdom-tablet]")) {
   const items = [...box.querySelectorAll(".wt-item")];
   const tablet = box.closest(".wisdom-tablet");
   if (items.length < 2 || !tablet) continue;
@@ -287,21 +297,21 @@ for (const box of document.querySelectorAll("[data-wisdom-tablet]")) {
   if (next) next.addEventListener("click", () => show());
   tablet.addEventListener("mouseenter", () => { hold = true; });
   tablet.addEventListener("mouseleave", () => { hold = false; });
-  if (!tablet.closest(".tab-flank-text, .teachings-heading, .banner")) setInterval(() => { if (!hold && !document.hidden) show(); }, 12000);
-}
+  if (!tablet.closest(".tab-flank-text, .teachings-heading, .banner")) { const turn = setInterval(() => { if (!tablet.isConnected) { clearInterval(turn); return; } if (!hold && !document.hidden) show(); }, 12000); }
+} });
 
 // Home page signs (Nov 2026): the small gold geometric signs turn only while their section is on screen.
-(function () {
+skyPageParts.push(function () {
   const boxes = document.querySelectorAll("[data-geo-live]");
   if (!boxes.length) return;
   if (!("IntersectionObserver" in window)) { boxes.forEach((b) => b.classList.add("geo-on")); return; }
   const io = new IntersectionObserver((list) => list.forEach((en) => en.target.classList.toggle("geo-on", en.isIntersecting)), { rootMargin: "100px 0px" });
   boxes.forEach((b) => io.observe(b));
-})();
+});
 
 // Story scrolls: when a scroll is rolled up from its bottom roller, bring the whole scroll back into view,
 // so the reader never has to scroll up to find it again (Nov 29, 2026).
-(() => {
+skyPageParts.push(() => {
   document.querySelectorAll(".story-scroll .st-toggle").forEach((t) => {
     t.addEventListener("change", () => {
       if (t.checked) return;
@@ -312,4 +322,8 @@ for (const box of document.querySelectorAll("[data-wisdom-tablet]")) {
       setTimeout(bring, 2300);
     });
   });
-})();
+});
+
+// Run every page part now, and again on each soft page change.
+skyPageParts.forEach((run) => run());
+document.addEventListener("samadhi:page", () => skyPageParts.forEach((run) => { try { run(); } catch (e) { /* keep the page usable */ } }));

@@ -292,9 +292,7 @@
   }
 
   // Genre filters: update buttons, cards and the playing queue. The current song may finish even if hidden.
-  var filters = document.querySelectorAll("[data-song-filter]");
-  var empty = document.querySelector("[data-songs-empty]");
-  var status = document.querySelector("[data-songs-status]");
+  var filters = [], empty = null, status = null;
   function applyFilter(f) {
     filter = f;
     filters.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-song-filter") === f ? "true" : "false"); });
@@ -305,8 +303,15 @@
     if (empty) empty.hidden = shown > 0;
     if (status) status.textContent = shown + " song" + (shown === 1 ? "" : "s") + " shown";
   }
-  filters.forEach(function (b) { b.addEventListener("click", function () { applyFilter(b.getAttribute("data-song-filter")); }); });
-  if (filters.length) applyFilter("all");
+  function mountFilters() {
+    filter = "all";
+    filters = document.querySelectorAll("[data-song-filter]");
+    empty = document.querySelector("[data-songs-empty]");
+    status = document.querySelector("[data-songs-status]");
+    filters.forEach(function (b) { b.addEventListener("click", function () { applyFilter(b.getAttribute("data-song-filter")); }); });
+    if (filters.length) applyFilter("all");
+  }
+  mountFilters();
   // ---------- The Book (only on /music). Its controls drive the same single audio element. ----------
   // Samadhi (Dec 8): a real page turn. The page you are leaving is copied onto a loose sheet that turns over the spine.
   var calmBook = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -352,6 +357,17 @@
       bk.leaf.classList.remove("scroll-fade"); void bk.leaf.offsetWidth; bk.leaf.classList.add("scroll-fade");
     }
   }
+  // Samadhi (Dec 8): "the music never stops". When a visitor moves to another page while a song plays, only the
+  // page changes (navkeep.js); this player stays. mountBook() binds the Music page's scrolls each time they appear.
+  function unmountBook() {
+    if (coverController && coverController.destroy) { try { coverController.destroy(); } catch (e) {} }
+    if (bookObserver) { try { bookObserver.disconnect(); } catch (e) {} }
+    coverController = null; dedicationController = null; bookObserver = null; bk = null; shown = null; book = null;
+    document.body.classList.remove("songs-book-page", "songs-book-inview", "songs-book-closed");
+  }
+  var bookObserver = null;
+  function mountBook() {
+  book = document.querySelector("[data-songbook]");
   if (book) {
     var bq = function (sel) { return book.querySelector(sel); };
     bk = { cover: bq("[data-bk-cover]"), genre: bq("[data-bk-genre]"), title: bq("[data-bk-title]"), guest: bq("[data-bk-guest]"), note: bq("[data-bk-note]"),
@@ -375,7 +391,7 @@
     bk.seek.addEventListener("change", function () { seeking = false; if (isFinite(audio.duration)) audio.currentTime = +bk.seek.value; });
     bk.vol.value = ui.vol.value;
     bk.vol.addEventListener("input", function () { ui.vol.value = bk.vol.value; audio.volume = +bk.vol.value; try { localStorage.setItem("songs-volume", bk.vol.value); } catch (e) {} });
-    ui.vol.addEventListener("input", function () { bk.vol.value = ui.vol.value; });
+    ui.vol.addEventListener("input", function () { if (bk) bk.vol.value = ui.vol.value; });
 
 
     // ---------- Sound panel (visitor-only preferences, this browser only) ----------
@@ -514,7 +530,7 @@
 
     // Desktop: the bottom bar steps aside while the open book is on screen.
     if (typeof IntersectionObserver !== "undefined") {
-      new IntersectionObserver(function (en) { document.body.classList.toggle("songs-book-inview", en[0].isIntersecting); reserveSpace(); }, { threshold: 0.25 }).observe(book);
+      bookObserver = new IntersectionObserver(function (en) { document.body.classList.toggle("songs-book-inview", en[0].isIntersecting); reserveSpace(); }, { threshold: 0.25 }).observe(book);
     }
     // Hide chapter headings that have no songs under the chosen filter.
     document.querySelectorAll("[data-song-filter]").forEach(function (b) {
@@ -524,4 +540,19 @@
     });
     syncButtons();
   }
+  }
+  mountBook();
+  window.SamadhiPlayer = {
+    isPlaying: function () { return !!current && !audio.paused; },
+    // Called by navkeep.js after the page content was swapped: bind the new page's song buttons, filters and scrolls.
+    remount: function () {
+      unmountBook();
+      mountFilters();
+      mountBook();
+      if (visitorQueue) window.SamadhiSongQueue.mount(visitorQueue, document, say);
+      if (bk && current) { showSong(current, 0); meta(); }
+      if (window.SongEngagement && window.SongEngagement.refresh) window.SongEngagement.refresh();
+      syncButtons(); reserveSpace();
+    }
+  };
 })();

@@ -1,12 +1,14 @@
 // SAMADHI LOVE practices: breath guides, trataka, contemplation timer, glossary search and gentle sound.
 // Sound is made live with Web Audio. Nothing plays until the visitor presses a button.
-(() => {
+(function (run) { run(); document.addEventListener("samadhi:page", run); })(() => {
   "use strict";
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   // ---------- Sound ----------
   let ctx = null, master = null, bed = null, volume = 0.4, chimesOn = false;
+  // A soft page change while a song plays (navkeep.js): this page's practice sounds end with the page.
+  document.addEventListener("samadhi:leave", () => { if (ctx) ctx.close().catch(() => {}); }, { once: true });
   function audio() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext;
@@ -266,4 +268,4 @@
       showMean(r.n, nameMean);
     });
   });
-})();
+});

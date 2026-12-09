@@ -4,7 +4,7 @@
 // left and right, and a large book rises from the light. Closing reverses it. Phones: the book rises from a
 // gold light that fills the screen. Reduced motion: a simple fade. Without this script the small book still
 // shows its contents page with working links.
-(function () {
+(function (run) { run(); document.addEventListener("samadhi:page", run); })(function () {
   const small = document.querySelector("[data-sidebook]");
   if (!small) return;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -208,4 +208,4 @@
     }
   });
   window.addEventListener("resize", () => { if (open && !stage.classList.contains("sb-full")) { place(); if (!still) doors(true); } });
-})();
+});

@@ -20,7 +20,7 @@
     light.style.setProperty("--h", r.height + "px");
     light.innerHTML = '<span class="tl-glow"></span><span class="tl-line"></span>';
     setTimeout(() => document.body.appendChild(light), 380);
-    setTimeout(() => { try { sessionStorage.setItem("tarotLight", "1"); } catch {} location.href = door.href; }, 1250);
+    setTimeout(() => { try { sessionStorage.setItem("tarotLight", "1"); } catch {} if (window.SamadhiNav) window.SamadhiNav.go(door.href); else location.href = door.href; }, 1250);
   });
 
   // Coming back with the browser's back button: the page returns as it was left, light and all. Clear it.
@@ -32,6 +32,8 @@
   addEventListener("pagehide", () => setTimeout(clearDoor, 0));
 
   // ---------- The reading room ----------
+  // Runs on load, and again after a soft page change while a song plays (navkeep.js keeps the music going).
+  const roomInit = () => {
   const room = document.querySelector(".tarot-room");
   if (!room) return;
   // Coming through the door: the room appears out of the golden light.
@@ -142,4 +144,7 @@
   $("[data-tr-auto]").addEventListener("click", drawForMe);
   again.addEventListener("click", () => { table.hidden = true; reading.hidden = true; if (pileWrap) pileWrap.hidden = false; $(".tr-ask").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); q.focus(); });
   fan.addEventListener("click", (ev) => { const b = ev.target.closest(".tr-back"); if (b) pick(+b.dataset.k); });
+  };
+  roomInit();
+  document.addEventListener("samadhi:page", roomInit);
 })();

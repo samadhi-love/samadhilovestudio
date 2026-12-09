@@ -1,6 +1,6 @@
 // The SAMADHI LOVE guide chat: the owner preview (/owner/guide) and the visitors' page (/guide).
 // Sends a question, then shows the sources and the answer as it arrives.
-(function () {
+(function (run) { run(); document.addEventListener("samadhi:page", run); })(function () {
   const form = document.querySelector("[data-guide-form]");
   if (!form) return;
   const log = document.querySelector("[data-guide-log]");
@@ -84,4 +84,4 @@
   // /guide?q=… (from the search page) asks straight away.
   if (form.dataset.guideAsk) { input.value = form.dataset.guideAsk; setTimeout(() => form.requestSubmit(), 50); }
   input.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); } });
-})();
+});

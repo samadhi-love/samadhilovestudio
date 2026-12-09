@@ -208,6 +208,7 @@ const files = {
   "/images/song-default.svg": ["public/images/song-default.svg", "image/svg+xml"],
   "/images/song-default.png": ["public/images/song-default.png", "image/png"],
   "/songs.js": ["public/songs.js", "text/javascript; charset=utf-8"],
+  "/navkeep.js": ["public/navkeep.js", "text/javascript; charset=utf-8"],
   "/songs.css": ["public/songs.css", "text/css; charset=utf-8"],
   "/owner-songs.js": ["public/owner-songs.js", "text/javascript; charset=utf-8"],
   "/images/library-desk.jpg": ["public/images/library-desk.jpg", "image/jpeg"],

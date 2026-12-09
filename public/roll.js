@@ -2,7 +2,7 @@
 // Arrows and dots go back and forth; swiping works on phones. When a reader clicks, taps or swipes, the roll waits,
 // then starts rolling again by itself 12 seconds later (Samadhi, Dec 7 2026: "auto move or by click"). It pauses
 // while the pointer or keyboard focus is on it, and never moves for readers who ask their device for less motion.
-(function () {
+(function (run) { run(); document.addEventListener("samadhi:page", run); })(function () {
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll("[data-roll]").forEach(function (box) {
     var track = box.querySelector(".roll-track");
@@ -44,4 +44,4 @@
     mark(0);
     start();
   });
-})();
+});

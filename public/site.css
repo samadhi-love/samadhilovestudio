@@ -2032,3 +2032,11 @@ main:has(> .side-stars) { position: relative; }
 .ct-who { font-family: var(--display); color: #e8d7b0; }
 .ct-what { color: var(--text, #ece4d4); }
 @media (max-width: 720px) { .crystal-timeline li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* "The music never stops" (Dec 8, 2026): a thin gold line at the top while the next page comes, the song playing on. */
+html.nav-loading { cursor: progress; }
+html.nav-loading::after { content: ""; position: fixed; z-index: 9999; top: 0; left: 0; right: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #deb86e, transparent); background-size: 50% 100%; background-repeat: no-repeat;
+  animation: nav-line 0.9s linear infinite; }
+@keyframes nav-line { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+@media (prefers-reduced-motion: reduce) { html.nav-loading::after { animation: none; background-size: 100% 100%; } }
