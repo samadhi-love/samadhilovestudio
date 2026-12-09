@@ -2013,3 +2013,22 @@ main:has(> .side-stars) { position: relative; }
 .tr-pile:focus-visible { outline: 2px solid #ffe39a; outline-offset: 10px; border-radius: 10px; }
 .tr-pile-note { margin: 0; text-align: center; color: #e8d7b0; font-style: italic; }
 @media (prefers-reduced-motion: reduce) { .tr-pile-card { transition: none; } }
+
+/* Crystals and Sacred Stones (Samadhi, Dec 8, 2026): the fourteen stone cards and the timeline. */
+.crystal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin: 26px 0; }
+.crystal-grid-one { grid-template-columns: minmax(0, 420px); }
+.crystal-card { display: flex; flex-direction: column; align-items: center; padding: 22px 20px 18px; border-radius: 14px; border: 1px solid rgba(233, 196, 106, .35);
+  background: radial-gradient(120% 80% at 50% 0%, rgba(217, 200, 255, .12), transparent 60%), rgba(20, 16, 28, .72); box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .8); }
+.crystal-gem { width: 88px; height: 88px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+.crystal-name { margin: 10px 0 8px; font-family: var(--display); font-size: 21px; letter-spacing: .06em; color: var(--gold); text-align: center; }
+.crystal-facts { margin: 0; width: 100%; font-size: 15.5px; line-height: 1.5; }
+.crystal-facts dt { margin-top: 10px; font-family: var(--display); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #cdb98d; }
+.crystal-facts dt small { font-family: var(--body); letter-spacing: 0; text-transform: none; font-size: 12px; opacity: .8; }
+.crystal-facts dd { margin: 3px 0 0; color: var(--text, #ece4d4); }
+.crystal-timeline { list-style: none; margin: 26px 0; padding: 0 0 0 22px; border-left: 2px solid rgba(233, 196, 106, .55); }
+.crystal-timeline li { position: relative; display: grid; grid-template-columns: 150px 170px minmax(0, 1fr); gap: 6px 16px; padding: 10px 0 14px; border-bottom: 1px dotted rgba(233, 196, 106, .25); }
+.crystal-timeline li::before { content: ""; position: absolute; left: -30px; top: 15px; width: 12px; height: 12px; transform: rotate(45deg); background: var(--gold); box-shadow: 0 0 10px rgba(242, 196, 109, .6); }
+.ct-when { font-family: var(--display); font-weight: 700; color: var(--gold); }
+.ct-who { font-family: var(--display); color: #e8d7b0; }
+.ct-what { color: var(--text, #ece4d4); }
+@media (max-width: 720px) { .crystal-timeline li { grid-template-columns: 1fr; gap: 2px; } }
