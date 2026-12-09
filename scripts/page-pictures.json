@@ -1,0 +1,35 @@
+{
+  "style": "Photorealistic, cinematic soft golden light, peaceful and uplifting, modest clothing, no text or letters, 16:9 wide.",
+  "pictures": [
+    {
+      "n": 1,
+      "slug": "where-to-begin",
+      "title": "Where to Begin",
+      "prompt": "A seeker in a simple cream robe standing at the start of a stone path that winds up a green mountain at sunrise, an ancient open gateway ahead glowing with soft gold light, mist in the valley below."
+    },
+    {
+      "n": 2,
+      "slug": "the-grandfathers-letter",
+      "title": "The Grandfather's Letter: How to Trust What We Read",
+      "prompt": "An old folded letter with a broken wax seal resting on a wooden desk beside a candle, a brass magnifying glass and an old family photograph, warm lamplight in a quiet study."
+    },
+    {
+      "n": 3,
+      "slug": "questions-people-ask",
+      "title": "Questions People Ask",
+      "prompt": "A small circle of people of many ages and backgrounds sitting on cushions around a candle in a stone courtyard at dusk, one asking, the others listening thoughtfully, lanterns hanging above."
+    },
+    {
+      "n": 4,
+      "slug": "glossary",
+      "title": "Glossary: Sacred Words Made Simple",
+      "prompt": "A long wooden library table covered with open ancient books and scrolls from many cultures, Sanskrit palm leaves, Hebrew and Arabic manuscripts, Chinese scrolls, a quill and ink, sunbeams falling through a high window."
+    },
+    {
+      "n": 5,
+      "slug": "principles-and-care",
+      "title": "Principles and Care",
+      "prompt": "Two hands gently holding a small glowing lantern over an open book, a sprig of green herbs and a cup of tea beside it, a calm room with soft morning light."
+    }
+  ]
+}
