@@ -1913,10 +1913,10 @@ main:has(> .side-stars) { position: relative; }
 .tarot-door:focus-visible { outline: 2px solid #ffe39a; outline-offset: 6px; border-radius: 16px; }
 .tarot-door.opening .td-card { transform: rotateY(-108deg); }
 @keyframes td-turn { to { transform: rotate(360deg); } }
-.tarot-flash { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: radial-gradient(circle at 60% 40%, rgba(255, 240, 200, .95), rgba(120, 80, 200, .55) 45%, rgba(14, 11, 16, .95)); animation: tf-flash .65s ease-out forwards; }
-.tarot-flash svg { position: absolute; left: 40%; top: 0; width: 22%; height: 100%; fill: #fff8e0; filter: drop-shadow(0 0 30px #ffe39a); animation: tf-bolt .65s steps(2) forwards; }
-@keyframes tf-flash { 0% { opacity: 0; } 15% { opacity: 1; } 30% { opacity: .35; } 45% { opacity: 1; } 100% { opacity: 1; background: #0e0b10; } }
-@keyframes tf-bolt { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.tarot-flash { position: fixed; inset: 0; z-index: 9999; pointer-events: none; animation: tf-sky .7s linear forwards; }
+.tarot-flash svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: tf-bolt .7s linear forwards; }
+@keyframes tf-sky { 0% { background: rgba(230, 220, 255, .85); } 8% { background: rgba(14, 11, 16, .35); } 16% { background: rgba(240, 232, 255, .7); } 30% { background: rgba(14, 11, 16, .55); } 100% { background: #0e0b10; } }
+@keyframes tf-bolt { 0% { opacity: 1; } 10% { opacity: .15; } 18% { opacity: 1; } 55% { opacity: .9; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .td-star { animation: none; } .td-card { transition: none; } }
 
 .tarot-room { padding: 28px 0 60px; background: radial-gradient(ellipse at 50% 0%, #3a2a52, #1a1426 55%, #0e0b10); }
