@@ -1988,3 +1988,6 @@ main:has(> .side-stars) { position: relative; }
   .tr-spreads { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { .tr-tile > *, .tr-back { transition: none; } .tr-fan.shuffling .tr-back { animation: none; } }
+.tr-leave { max-width: 900px; margin: 0 auto 18px; }
+.tr-leave .btn { font-size: 15px; padding: 8px 16px; }
+.tr-fine + .tr-leave, .tr-leave + .tr-fine { margin-top: 18px; }

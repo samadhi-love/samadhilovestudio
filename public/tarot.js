@@ -23,6 +23,14 @@
     setTimeout(() => { try { sessionStorage.setItem("tarotLight", "1"); } catch {} location.href = door.href; }, 1250);
   });
 
+  // Coming back with the browser's back button: the page returns as it was left, light and all. Clear it.
+  const clearDoor = () => {
+    document.querySelectorAll(".tarot-light, .tarot-arrive").forEach((el) => el.remove());
+    document.querySelectorAll("[data-tarot-door].opening").forEach((el) => el.classList.remove("opening"));
+  };
+  addEventListener("pageshow", clearDoor);
+  addEventListener("pagehide", () => setTimeout(clearDoor, 0));
+
   // ---------- The reading room ----------
   const room = document.querySelector(".tarot-room");
   if (!room) return;
