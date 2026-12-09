@@ -430,3 +430,71 @@ button.scroll-rod:hover { color: #ffe39a; }
 .songbook .bk-chapter { padding: 0; }
 .songbook .scroll-body .bk-song-tabs .bk-tab { color: #3a230e; border-color: #a58142; background: transparent; }
 .songbook .scroll-body .bk-song-tabs .bk-tab[aria-pressed="true"] { background: var(--gold, #f2c46d); color: #160f02; }
+
+/* ================================================================
+   Samadhi (Dec 8, 2026): a way home from the open scroll, the music ribbon, and reading while listening.
+   ================================================================ */
+.scroll-homebar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 0 0 14px; }
+.scroll-homebtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid #6e6249; border-radius: 6px;
+  background: linear-gradient(#2b261f, #1c1813); color: var(--gold); font: 600 14px var(--display); letter-spacing: .12em; text-decoration: none; cursor: pointer; }
+.scroll-homebtn:hover { color: #ffe39a; border-color: var(--gold); }
+.scroll-homebtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.songbook.is-closed .scroll-homebar { display: none; }
+
+/* The bottom player becomes a wooden rod, like the scrolls. */
+.songs-player { grid-template-columns: 56px minmax(0, 1fr) auto minmax(200px, 2fr) 140px auto; margin: 0 12px; border-radius: 46px / 14px; border-top: 0;
+  background: linear-gradient(180deg, #4a2a12, #8a5a2a 30%, #5a3416 70%, #2e180a); box-shadow: 0 -10px 30px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(184, 134, 47, .55); }
+.songs-player-cover { border: 1px solid #b8862f; border-radius: 4px; }
+.songs-player-title { color: #fff3c4; }
+.songs-player-sub { color: #e8d7b0; font-style: italic; }
+.songs-player .songs-pbtn { color: #f2c46d; }
+.songs-player .songs-pbtn:hover { color: #ffe39a; }
+.songs-player .songs-pbtn-main { background: var(--gold); color: #2e180a; }
+.songs-player .songs-time, .songs-player-vol { color: #e8d7b0; }
+.songs-player-extra { display: flex; align-items: center; gap: 8px; }
+.songs-player-like { flex: none; }
+.songs-player-open { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #b8862f; border-radius: 6px; color: var(--gold);
+  font: 600 13px var(--display); letter-spacing: .1em; text-decoration: none; white-space: nowrap; }
+.songs-player-open:hover { color: #ffe39a; border-color: #ffe39a; }
+.songs-player-tuck svg { transition: transform .3s; }
+/* Tucked away: only the song, play/pause and the arrow stay. */
+.songs-player.is-tucked { grid-template-columns: 44px minmax(0, 1fr) auto auto; padding-top: 6px; padding-bottom: 6px; }
+.songs-player.is-tucked .songs-player-cover { width: 44px; height: 44px; }
+.songs-player.is-tucked .songs-player-seek, .songs-player.is-tucked .songs-player-vol, .songs-player.is-tucked [data-sp-shuffle],
+.songs-player.is-tucked [data-sp-prev], .songs-player.is-tucked [data-sp-next], .songs-player.is-tucked .songs-player-like, .songs-player.is-tucked .songs-player-open { display: none; }
+.songs-player.is-tucked .songs-player-tuck svg { transform: rotate(180deg); }
+@media (max-width: 900px) {
+  .songs-player { margin: 0; border-radius: 30px 30px 0 0 / 12px 12px 0 0; grid-template-columns: 52px minmax(0, 1fr); }
+  .songs-player-extra { grid-column: 1 / -1; justify-content: center; flex-wrap: wrap; }
+  .songs-player.is-tucked { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+  .songs-player.is-tucked .songs-player-controls { grid-column: auto; }
+  .songs-player.is-tucked .songs-player-extra { grid-column: auto; }
+}
+
+/* Reading while listening: the next page opens in a frame over this one, the ribbon stays below. */
+html.sl-listening body > *:not(.songs-player):not(.listen-frame):not(script):not(audio) { display: none !important; }
+html.sl-listening body { overflow: hidden; }
+.listen-frame { position: fixed; left: 0; top: 0; z-index: 39; display: block; width: 100%; height: calc(100% - var(--songs-player-height, 104px)); border: 0; background: #0b0906; }
+html.sl-in-frame .songs-player { display: none !important; }
+@media (max-width: 900px) {
+  /* Phone: volume and the ribbon's extras share one row, so more of the page stays readable. */
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) { grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-areas: "cover meta meta" "ctrl ctrl ctrl" "seek seek seek" "vol vol extra" "msg msg msg"; }
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) .songs-player-cover { grid-area: cover; }
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) .songs-player-meta { grid-area: meta; }
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) .songs-player-controls { grid-area: ctrl; }
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) .songs-player-seek { grid-area: seek; }
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) .songs-player-vol { grid-area: vol; justify-self: start; width: 100%; max-width: 180px; }
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) .songs-player-extra { grid-area: extra; grid-column: auto; justify-content: flex-end; flex-wrap: nowrap; gap: 4px; }
+  body:not(.songs-book-page) .songs-player:not(.is-tucked) .songs-player-msg { grid-area: msg; }
+  body.songs-book-page .songs-player-extra { display: none; }
+  .songs-player-open { padding: 0 10px; font-size: 12px; letter-spacing: .06em; }
+}
+@media (max-width: 767px) {
+  .scroll-homebar { flex-wrap: nowrap; gap: 8px; }
+  .scroll-homebtn { padding: 0 10px; font-size: 12px; letter-spacing: .05em; white-space: nowrap; }
+}
+@media (max-width: 900px) {
+  /* Reading from the music page on a phone: the small bar keeps "Open the Player" to come back. */
+  html.sl-listening body.songs-book-page .songs-player-extra { display: flex; grid-column: 1 / -1; justify-content: center; }
+  html.sl-listening body.songs-book-page .songs-player-like, html.sl-listening body.songs-book-page .songs-player-tuck { display: none; }
+}

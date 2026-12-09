@@ -104,7 +104,9 @@ test("unknown pages show a friendly 404", async () => {
 test("pages carry security headers", async () => {
   const res = await call("/");
   assert.match(res.headers["Content-Security-Policy"], /script-src 'self'/);
-  assert.equal(res.headers["X-Frame-Options"], "DENY");
+  // Samadhi (Dec 8): the site may frame its own pages (read while listening), never anyone else's.
+  assert.equal(res.headers["X-Frame-Options"], "SAMEORIGIN");
+  assert.match(res.headers["Content-Security-Policy"], /frame-ancestors 'self'/);
 });
 
 test("markdown is escaped so content cannot inject code", () => {

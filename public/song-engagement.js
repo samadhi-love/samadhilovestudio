@@ -90,6 +90,7 @@
       .then(function (r) { if (!r.ok) throw Error("Counts unavailable"); return r.json(); })
       .then(function (data) { if (data.ok) data.songs.forEach(apply); }).catch(function () { /* Retain last verified counts; retry on focus/poll. */ });
   }
+  api.paint = function () { paint(); };
   api.showSong = function (song) {
     selected = song;
     if (!songs[song.id]) songs[song.id] = Object.assign({}, song);

@@ -208,6 +208,7 @@ const files = {
   "/images/song-default.svg": ["public/images/song-default.svg", "image/svg+xml"],
   "/images/song-default.png": ["public/images/song-default.png", "image/png"],
   "/songs.js": ["public/songs.js", "text/javascript; charset=utf-8"],
+  "/listen.js": ["public/listen.js", "text/javascript; charset=utf-8"],
   "/songs.css": ["public/songs.css", "text/css; charset=utf-8"],
   "/owner-songs.js": ["public/owner-songs.js", "text/javascript; charset=utf-8"],
   "/images/library-desk.jpg": ["public/images/library-desk.jpg", "image/jpeg"],
@@ -272,11 +273,11 @@ const files = {
 const security = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "X-Frame-Options": "DENY",
+  "X-Frame-Options": "SAMEORIGIN",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Cross-Origin-Opener-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://storage.googleapis.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src 'self' https://www.youtube-nocookie.com; connect-src 'self' https://storage.googleapis.com; frame-ancestors 'self'; base-uri 'none'; form-action 'self'",
 };
 
 function samePassword(given, expected) {

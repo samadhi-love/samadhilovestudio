@@ -47,3 +47,13 @@ test("share form contract and moderation page", () => {
   assert.match(m, /src="\/owner\/songs\/submissions\/s%201\/audio"/); assert.match(m, /preload="none"/);
   assert.match(m, /value="approve"/); assert.match(m, /value="reject"/); assert.match(m, /cannot be undone/);
 });
+
+test("Samadhi (Dec 8): a way home from the open scroll, and the music ribbon", () => {
+  const h = songsBody({ songs, genres });
+  assert.match(h, /class="scroll-homebtn" href="\/"[^>]*>.*Home page<\/a>/);
+  assert.match(h, /data-scroll-back>&#8592; Back to the scrolls/);
+  assert.match(h, /&#8592; Leave the music/, "the old way out is still there");
+  const p = playerMarkup({ songs, genres });
+  assert.match(p, /data-sp-like/); assert.match(p, /href="\/music#player" data-sp-open>Open the Player/); assert.match(p, /data-sp-tuck/);
+  assert.equal((p.match(/<audio/g) || []).length, 1, "still one player for the whole page");
+});

@@ -115,6 +115,21 @@
   var audio = document.getElementById("songs-audio");
   var bar = document.querySelector("[data-songs-player]");
   if (!data || !audio || !bar) return;
+  // Samadhi (Dec 8): "read and listen". Inside the reading frame there is no second player:
+  // this page's play buttons drive the one player (and its ribbon) in the main window, so the song never stops.
+  var host = null;
+  try { if (window.parent && window.parent !== window && window.frameElement && window.frameElement.hasAttribute("data-listen-frame")) host = window.parent.SamadhiPlayer || null; } catch (e) { host = null; }
+  if (host) {
+    bar.hidden = true;
+    try { document.documentElement.classList.add("sl-in-frame"); } catch (e) {}
+    document.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-song-play]");
+      if (!b) return;
+      ev.preventDefault();
+      host.playId(b.getAttribute("data-song-play"));
+    });
+    return;
+  }
   var catalogue = [];
   try { catalogue = JSON.parse(data.textContent || "[]"); } catch (e) { catalogue = []; }
   if (!Array.isArray(catalogue)) return;
@@ -126,7 +141,9 @@
   var q = function (sel) { return bar.querySelector(sel); };
   var ui = { cover: q("[data-sp-cover]"), title: q("[data-sp-title]"), sub: q("[data-sp-sub]"), toggle: q("[data-sp-toggle]"),
     prev: q("[data-sp-prev]"), next: q("[data-sp-next]"), shuffle: q("[data-sp-shuffle]"), seek: q("[data-sp-seek]"),
-    now: q("[data-sp-now]"), dur: q("[data-sp-dur]"), vol: q("[data-sp-vol]"), msg: q("[data-sp-msg]") };
+    now: q("[data-sp-now]"), dur: q("[data-sp-dur]"), vol: q("[data-sp-vol]"), msg: q("[data-sp-msg]"),
+    like: q("[data-sp-like]"), open: q("[data-sp-open]"), tuck: q("[data-sp-tuck]") };
+  var openPlayerScroll = null, resumeNote = "";
 
   var filter = "all", current = null, shuffle = false, seeking = false, played = [], lastDir = 0;
   if (window.SongEngagement) window.SongEngagement.attach(audio, function () { return current; });
@@ -195,7 +212,7 @@
     try { p = audio.play(); } catch (e) { say("This song could not start. Please press play again."); syncButtons(); return; }
     if (p && p.catch) p.catch(function (err) {
       if (err && err.name === "AbortError") return;
-      say(err && err.name === "NotAllowedError" ? "Press play to start the song." : "This song could not be played right now.");
+      say(err && err.name === "NotAllowedError" ? (resumeNote || "Press play to start the song.") : "This song could not be played right now.");
       syncButtons();
     });
   }
@@ -205,6 +222,10 @@
     bar.hidden = false; document.body.classList.add("songs-has-player");
     reserveSpace();
     setMeta(s);
+    if (ui.like && ui.like.setAttribute) {
+      ui.like.setAttribute("data-song-like", s.id); ui.like.disabled = false;
+      if (window.SongEngagement && window.SongEngagement.paint) window.SongEngagement.paint();
+    }
     audio.src = s.audio; audio.load();
     ui.seek.value = 0; ui.seek.max = 0; ui.seek.disabled = true; ui.now.textContent = "0:00"; ui.dur.textContent = "--:--";
     if (bk) { bk.seek.value = 0; bk.seek.max = 0; bk.seek.disabled = true; bk.now.textContent = "0:00"; bk.dur.textContent = "--:--"; showSong(s, lastDir); }
@@ -495,6 +516,10 @@
       var top = bq("[data-scroll-rollup]"); if (top) top.focus({ preventScroll: true });
       book.scrollIntoView({ behavior: calmBook ? "auto" : "smooth", block: "start" });
     }
+    openPlayerScroll = function () {
+      openScroll("songs");
+      if (current) { showSong(current, 0); view("now", false); }
+    };
     [].slice.call(book.querySelectorAll("[data-scroll-open]")).forEach(function (b) {
       b.addEventListener("click", function () { openScroll(b.getAttribute("data-scroll-open")); });
     });
@@ -510,6 +535,8 @@
       setTimeout(function () { book.classList.remove("is-rolling-up"); setOpen(false, false); var f = bq("[data-scroll-open]"); if (f) f.focus({ preventScroll: true }); }, 1300);
     }
     if (rollTop) rollTop.addEventListener("click", rollUp);
+    // Samadhi (Dec 8): "Back to the scrolls" above the open scroll rolls it back up.
+    [].slice.call(book.querySelectorAll("[data-scroll-back]")).forEach(function (b) { b.addEventListener("click", rollUp); });
     if (closeBtn) closeBtn.addEventListener("click", rollUp);
 
     // Desktop: the bottom bar steps aside while the open book is on screen.
@@ -524,4 +551,54 @@
     });
     syncButtons();
   }
+
+  // ---------- Samadhi (Dec 8): the music ribbon ----------
+  // "Open the Player": on the music page it unrolls the Player scroll; elsewhere the link goes to /music#player.
+  if (ui.open && ui.open.addEventListener) ui.open.addEventListener("click", function (ev) {
+    if (!openPlayerScroll) return;
+    ev.preventDefault();
+    if (window.SamadhiListen && window.SamadhiListen.isOpen()) window.SamadhiListen.closeHome();
+    openPlayerScroll();
+  });
+  // Tuck the ribbon away (only the song, play and the arrow stay), remembered for this visit.
+  var TUCK = "songs-ribbon-tucked";
+  function tuck(on) {
+    if (!ui.tuck || !bar.classList) return;
+    bar.classList.toggle("is-tucked", !!on);
+    ui.tuck.setAttribute("aria-expanded", on ? "false" : "true");
+    ui.tuck.setAttribute("aria-label", on ? "Show the whole music ribbon" : "Tuck the music ribbon away");
+    try { sessionStorage.setItem(TUCK, on ? "1" : "0"); } catch (e) {}
+    reserveSpace();
+  }
+  if (ui.tuck && ui.tuck.addEventListener) {
+    ui.tuck.addEventListener("click", function () { tuck(!(bar.classList && bar.classList.contains("is-tucked"))); });
+    try { if (sessionStorage.getItem(TUCK) === "1") tuck(true); } catch (e) {}
+  }
+
+  // When the page itself changes (a reload, or a page that opens in the full window), the song carries on
+  // from the same second. Browsers that ask for a touch first show the ribbon paused, ready to continue.
+  var RESUME = "samadhi-song-resume-v1";
+  window.addEventListener("pagehide", function () {
+    if (!current) return;
+    try { sessionStorage.setItem(RESUME, JSON.stringify({ id: current.id, t: audio.currentTime || 0, playing: !audio.paused, at: Date.now() })); } catch (e) {}
+  });
+  (function () {
+    var r = null;
+    try { r = JSON.parse(sessionStorage.getItem(RESUME) || "null"); sessionStorage.removeItem(RESUME); } catch (e) { r = null; }
+    if (!r || typeof r.id !== "string" || !byId[r.id] || !(Date.now() - Number(r.at) < 10 * 60 * 1000)) return;
+    var t = Math.max(0, Number(r.t) || 0);
+    if (t > 0) audio.addEventListener("loadedmetadata", function seekOnce() {
+      audio.removeEventListener("loadedmetadata", seekOnce);
+      if (isFinite(audio.duration) && t < audio.duration - 1) audio.currentTime = t;
+    });
+    resumeNote = "Press play to continue the song.";
+    load(byId[r.id], !!r.playing);
+  })();
+  try { if (openPlayerScroll && window.location && window.location.hash === "#player") openPlayerScroll(); } catch (e) {}
+
+  // One handle for the reading frame (listen.js) and the pages inside it.
+  window.SamadhiPlayer = {
+    isPlaying: function () { return !!current && !audio.paused; },
+    playId: function (id) { var s = byId[id]; if (!s) return; if (current && current.id === s.id) toggle(); else load(s, true); }
+  };
 })();
