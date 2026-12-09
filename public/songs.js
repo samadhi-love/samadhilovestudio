@@ -347,7 +347,10 @@
     bk.guest.hidden = !(community && s.guestName); bk.guest.textContent = community && s.guestName ? "Shared by " + s.guestName : "";
     bk.note.hidden = !s.note; bk.note.textContent = s.note || "";
     bk.lyricsWrap.hidden = !s.lyrics; bk.lyrics.textContent = s.lyrics || ""; bk.lyricsWrap.open = false;
-    if (changed && dir && oldSheet) turnPage(oldSheet, dir);
+    if (changed && dir && oldSheet) {
+      // Samadhi (Dec 8): the book became scrolls; a scroll does not turn pages, the song simply fades in.
+      bk.leaf.classList.remove("scroll-fade"); void bk.leaf.offsetWidth; bk.leaf.classList.add("scroll-fade");
+    }
   }
   if (book) {
     var bq = function (sel) { return book.querySelector(sel); };
@@ -473,23 +476,41 @@
     var wasOpen = !!book.getAttribute("data-bk-selected"); try { wasOpen = wasOpen || sessionStorage.getItem("songbook-open") === "1"; } catch (e) {}
     setOpen(wasOpen, false);
     if (book.getAttribute("data-bk-selected") && shown) { showSong(shown, 0); view("now", false); }
+    // Samadhi (Dec 8): the music book became two scrolls, the Dedication and the Player.
+    // Touching a rolled scroll unrolls it slowly downward; touching the top rod rolls it back up.
+    var scrollBody = bq("[data-scroll-body]"), rodBottom = bq("[data-scroll-rod-bottom]");
+    function unroll() {
+      if (calmBook || !scrollBody || !rodBottom) return;
+      book.classList.remove("is-rolling-up");
+      book.style.setProperty("--unroll-h", scrollBody.offsetHeight + "px");
+      book.classList.remove("is-unrolling"); void book.offsetWidth; book.classList.add("is-unrolling");
+      setTimeout(function () { book.classList.remove("is-unrolling"); }, 2200);
+    }
+    function openScroll(section) {
+      var wasClosed = book.classList.contains("is-closed");
+      if (wasClosed) setOpen(true, false);
+      var tab = bq('[data-book-section="' + section + '"]');
+      if (tab && tab.getAttribute("aria-pressed") !== "true") tab.click();
+      if (wasClosed) unroll();
+      var top = bq("[data-scroll-rollup]"); if (top) top.focus({ preventScroll: true });
+      book.scrollIntoView({ behavior: calmBook ? "auto" : "smooth", block: "start" });
+    }
+    [].slice.call(book.querySelectorAll("[data-scroll-open]")).forEach(function (b) {
+      b.addEventListener("click", function () { openScroll(b.getAttribute("data-scroll-open")); });
+    });
     coverBtn.addEventListener("click", function () {
       if (!book.classList.contains("is-closed")) return;
-      // Samadhi (Dec 8): the cover swings open slowly on its spine, like a real book, while the pages appear beneath.
-      if (!calmBook) {
-        var br = book.getBoundingClientRect(), cr = coverBtn.getBoundingClientRect();
-        var lid = coverBtn.cloneNode(true);
-        lid.removeAttribute("data-book-open"); lid.removeAttribute("id"); lid.setAttribute("aria-hidden", "true"); lid.tabIndex = -1; lid.inert = true;
-        lid.classList.add("songbook-lid");
-        lid.style.left = (cr.left - br.left) + "px"; lid.style.top = (cr.top - br.top) + "px";
-        lid.style.width = cr.width + "px"; lid.style.height = cr.height + "px";
-        book.appendChild(lid);
-        setTimeout(function () { lid.remove(); }, 2300);
-      }
-      book.classList.add("is-opening"); setOpen(true, true);
-      setTimeout(function () { book.classList.remove("is-opening"); }, 2300);
+      setOpen(true, true); unroll();
     });
-    if (closeBtn) closeBtn.addEventListener("click", function () { setOpen(false, true); });
+    var rollTop = bq("[data-scroll-rollup]");
+    function rollUp() {
+      if (calmBook || !scrollBody) { setOpen(false, false); return; }
+      book.style.setProperty("--unroll-h", scrollBody.offsetHeight + "px");
+      book.classList.remove("is-unrolling"); book.classList.add("is-rolling-up");
+      setTimeout(function () { book.classList.remove("is-rolling-up"); setOpen(false, false); var f = bq("[data-scroll-open]"); if (f) f.focus({ preventScroll: true }); }, 1300);
+    }
+    if (rollTop) rollTop.addEventListener("click", rollUp);
+    if (closeBtn) closeBtn.addEventListener("click", rollUp);
 
     // Desktop: the bottom bar steps aside while the open book is on screen.
     if (typeof IntersectionObserver !== "undefined") {

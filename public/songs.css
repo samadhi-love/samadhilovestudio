@@ -363,3 +363,70 @@ body.songs-has-player .preview-flag { bottom: calc(var(--songs-player-height, 10
 .bk-pl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
 .bk-pl-select, .bk-pl-name { flex: 1 1 160px; min-height: 44px; padding: 0 10px; border: 1px solid #a58142; border-radius: 6px; background: rgba(255, 248, 228, .55); color: var(--bk-ink); font: 16px var(--bk-serif); }
 .bk-pl-hint { margin: 8px 0 0; font-size: 14px; font-style: italic; color: var(--bk-ink-soft); }
+
+/* ================================================================
+   Samadhi (Dec 8, 2026): the music book becomes two scrolls, the Dedication and the Player.
+   Everything inside (songs, likes, plays, words, playlists, sound, dedication) is unchanged; only the container.
+   ================================================================ */
+.songbook { perspective: none; }
+.songbook .songbook-cover { display: none !important; }
+.scroll-shelf { display: none; flex-wrap: wrap; justify-content: center; gap: 40px 90px; margin: 20px auto 30px; }
+.songbook.is-closed .scroll-shelf { display: flex; }
+.scroll-closed { display: flex; flex-direction: column; align-items: center; width: min(470px, 100%); padding: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit; }
+.scroll-roll { position: relative; display: flex; align-items: center; justify-content: center; width: calc(100% - 52px); height: 150px; border-radius: 75px / 18px;
+  background: linear-gradient(180deg, #8a6a3e 0%, #efe1bf 14%, #f8efd6 30%, #e4cf9f 55%, #c9ad74 78%, #8a6a3e 100%); box-shadow: 0 22px 40px rgba(0, 0, 0, .65), inset 0 0 0 1px #8f7442; transition: transform .3s; }
+.scroll-roll::before, .scroll-roll::after { content: ""; position: absolute; top: 50%; width: 26px; height: 40px; margin-top: -20px; border-radius: 6px; background: linear-gradient(#ffe39a, #b8862f 55%, #6e4a12); box-shadow: 0 4px 8px rgba(0, 0, 0, .6); }
+.scroll-roll::before { left: -26px; } .scroll-roll::after { right: -26px; }
+.scroll-closed:hover .scroll-roll, .scroll-closed:focus-visible .scroll-roll { transform: translateY(-4px); }
+.scroll-label { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 26px; border-radius: 4px; background: rgba(80, 40, 14, .08); border: 1px solid rgba(143, 116, 66, .6); }
+.scroll-label b { font: 700 24px var(--display); letter-spacing: .12em; text-transform: uppercase; color: #4a2617; }
+.scroll-label i { font: italic 500 18px var(--bk-serif); color: #6b4a1f; }
+.scroll-seal { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-top: -8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #b5332a, #7a1a12 70%); box-shadow: 0 4px 10px rgba(0, 0, 0, .6); font: 700 22px var(--display); color: #f3c9a0; position: relative; z-index: 1; }
+.scroll-hint { margin-top: 14px; font: 600 15px var(--display); letter-spacing: .14em; color: var(--gold); }
+.scroll-closed:focus-visible { outline: 3px solid var(--gold); outline-offset: 8px; border-radius: 10px; }
+
+/* The open scroll: a rod above, parchment, a rod below. */
+.songbook .songbook-pages { max-width: 1180px; margin: 0 auto; }
+.scroll-rod { position: relative; display: flex; align-items: center; justify-content: center; width: calc(100% - 20px); height: 46px; margin: 0 auto; padding: 0; border: 0; border-radius: 23px;
+  background: linear-gradient(180deg, #4a2a12, #8a5a2a 35%, #5a3416 70%, #2e180a); box-shadow: 0 10px 22px rgba(0, 0, 0, .65); font: 600 13px var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); z-index: 3; }
+.scroll-rod::before, .scroll-rod::after { content: ""; position: absolute; top: 0; width: 30px; height: 46px; border-radius: 6px; background: linear-gradient(#ffe39a, #b8862f 55%, #6e4a12); }
+.scroll-rod::before { left: -26px; } .scroll-rod::after { right: -26px; }
+button.scroll-rod { cursor: pointer; min-height: 46px; }
+button.scroll-rod:hover { color: #ffe39a; }
+.scroll-body { width: calc(100% - 70px); margin: 0 auto; }
+.songbook .scroll-body .bk-spread { border-radius: 0; padding: 30px 34px; background: radial-gradient(130% 80% at 50% 30%, #fbf3dd 50%, #ead8ac 100%);
+  box-shadow: inset 0 12px 18px -12px rgba(70, 40, 10, .6), inset 0 -12px 18px -12px rgba(70, 40, 10, .6), inset 14px 0 20px -16px rgba(70, 40, 10, .45), inset -14px 0 20px -16px rgba(70, 40, 10, .45); }
+.songbook .scroll-body .bk-page, .songbook .scroll-body .bk-dedication-page { background: none; box-shadow: none; border-radius: 0; height: auto; min-height: 0; overflow: visible; }
+.songbook .scroll-body .bk-page::before { display: none; }
+.songbook .scroll-body .bk-song-tabs { margin: 0 0 0; padding: 10px 14px 0; background: #f3e6c4; }
+@media (min-width: 768px) {
+  .songbook .scroll-body .bk-page-right, .songbook .scroll-body .bk-dedication-page-art { border-left: 1px solid rgba(165, 129, 66, .5); }
+  .songbook .scroll-body .bk-contents { max-height: 620px; overflow-y: auto; }
+  .songbook .scroll-body .bk-page-right { overflow: visible; }
+}
+.scroll-rod-bottom { box-shadow: 0 16px 28px rgba(0, 0, 0, .75); }
+
+/* Unrolling: the parchment opens from the top while the lower rod rolls down to its place. */
+.songbook.is-unrolling .scroll-body { animation: scroll-open 2.1s cubic-bezier(.4, .05, .25, 1) both; }
+.songbook.is-unrolling .scroll-rod-bottom { animation: scroll-rod-down 2.1s cubic-bezier(.4, .05, .25, 1) both; }
+@keyframes scroll-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes scroll-rod-down { from { transform: translateY(calc(var(--unroll-h, 600px) * -1)); } to { transform: none; } }
+.songbook.is-rolling-up .scroll-body { animation: scroll-close 1.25s cubic-bezier(.5, 0, .3, 1) both; }
+.songbook.is-rolling-up .scroll-rod-bottom { animation: scroll-rod-up 1.25s cubic-bezier(.5, 0, .3, 1) both; }
+@keyframes scroll-close { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes scroll-rod-up { from { transform: none; } to { transform: translateY(calc(var(--unroll-h, 600px) * -1)); } }
+.scroll-fade { animation: scroll-fade .6s ease both; }
+@keyframes scroll-fade { from { opacity: .2; } to { opacity: 1; } }
+.songbook .bk-turn-next, .songbook .bk-turn-prev { animation: scroll-fade .6s ease both !important; transform: none !important; }
+@media (max-width: 767px) {
+  .scroll-shelf { gap: 30px; }
+  .scroll-roll { height: 96px; border-radius: 48px / 12px; }
+  .scroll-label b { font-size: 18px; } .scroll-label i { font-size: 15px; }
+  .scroll-body { width: calc(100% - 28px); }
+  .scroll-rod::before, .scroll-rod::after { width: 18px; } .scroll-rod::before { left: -14px; } .scroll-rod::after { right: -14px; }
+  .songbook .scroll-body .bk-spread { padding: 18px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .songbook.is-unrolling .scroll-body, .songbook.is-unrolling .scroll-rod-bottom, .songbook.is-rolling-up .scroll-body, .songbook.is-rolling-up .scroll-rod-bottom { animation: none; } }
+.songbook .bk-chapter { padding: 0; }
+.songbook .scroll-body .bk-song-tabs .bk-tab { color: #3a230e; border-color: #a58142; background: transparent; }
+.songbook .scroll-body .bk-song-tabs .bk-tab[aria-pressed="true"] { background: var(--gold, #f2c46d); color: #160f02; }
