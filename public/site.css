@@ -1889,3 +1889,97 @@ main:has(> .side-stars) { position: relative; }
 @keyframes ss-twinkle { from { opacity: .15; } to { opacity: .7; } }
 @media (max-width: 899px) { .side-stars span { width: 18px; opacity: .3; background-size: 60px auto; } }
 @media (prefers-reduced-motion: reduce) { .side-stars span { animation: none; } }
+
+/* ---------- Tarot (Samadhi, Dec 8, 2026): the card door on the home page and the reading room ---------- */
+.hero-with-door > .tarot-door { justify-self: center; }
+@media (min-width: 1100px) {
+  .hero-with-portrait.hero-with-door { grid-template-columns: 260px minmax(0, 1fr) 260px; grid-template-areas: "portrait copy door"; gap: 28px; }
+  .hero-with-door > .tarot-door { grid-area: door; align-self: start; }
+}
+.tarot-door { display: block; width: min(260px, 70vw); perspective: 1400px; text-decoration: none; color: #f2c46d; margin: 0 auto; }
+.td-frame { display: block; padding: 10px; border-radius: 16px; background: linear-gradient(160deg, #4a4337, #2b261f); box-shadow: 0 0 0 1px #6e6249, 0 18px 40px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 230, 170, .12); }
+.td-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px;
+  aspect-ratio: 19 / 32; padding: 22px 14px 18px; border-radius: 10px; border: 2px solid #c9a24d;
+  background: radial-gradient(ellipse at 50% 38%, rgba(242, 196, 109, .22), transparent 60%), linear-gradient(180deg, #3a2f4f, #1d1628 58%, #2a1d10);
+  box-shadow: inset 0 0 0 5px rgba(20, 14, 28, .9), inset 0 0 0 6px rgba(201, 162, 77, .55), 0 0 26px rgba(242, 196, 109, .18);
+  transform-origin: left center; transition: transform .9s cubic-bezier(.6, .05, .3, 1), box-shadow .3s; backface-visibility: hidden;
+}
+.td-num { font-family: Cinzel, var(--display); letter-spacing: .3em; font-size: 15px; }
+.td-star { width: 70%; color: #f2c46d; filter: drop-shadow(0 0 8px rgba(255, 227, 154, .45)); animation: td-turn 60s linear infinite; }
+.td-title { font-family: Cinzel, var(--display); font-weight: 700; font-size: 22px; letter-spacing: .18em; text-transform: uppercase; color: #ffe39a; text-align: center; }
+.td-sub { font-family: var(--display); font-style: italic; font-size: 14px; color: #e8d7b0; text-align: center; line-height: 1.35; }
+.tarot-door:hover .td-card, .tarot-door:focus-visible .td-card { box-shadow: inset 0 0 0 5px rgba(20, 14, 28, .9), inset 0 0 0 6px rgba(242, 196, 109, .9), 0 0 40px rgba(255, 227, 154, .45); }
+.tarot-door:focus-visible { outline: 2px solid #ffe39a; outline-offset: 6px; border-radius: 16px; }
+.tarot-door.opening .td-card { transform: rotateY(-108deg); }
+@keyframes td-turn { to { transform: rotate(360deg); } }
+.tarot-flash { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: radial-gradient(circle at 60% 40%, rgba(255, 240, 200, .95), rgba(120, 80, 200, .55) 45%, rgba(14, 11, 16, .95)); animation: tf-flash .65s ease-out forwards; }
+.tarot-flash svg { position: absolute; left: 40%; top: 0; width: 22%; height: 100%; fill: #fff8e0; filter: drop-shadow(0 0 30px #ffe39a); animation: tf-bolt .65s steps(2) forwards; }
+@keyframes tf-flash { 0% { opacity: 0; } 15% { opacity: 1; } 30% { opacity: .35; } 45% { opacity: 1; } 100% { opacity: 1; background: #0e0b10; } }
+@keyframes tf-bolt { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .td-star { animation: none; } .td-card { transition: none; } }
+
+.tarot-room { padding: 28px 0 60px; background: radial-gradient(ellipse at 50% 0%, #3a2a52, #1a1426 55%, #0e0b10); }
+.tarot-room .wrap { max-width: 1100px; }
+.tr-stone { margin: 0 auto 28px; max-width: 900px; padding: 26px 28px; border-radius: 14px; background: linear-gradient(#4a4337, #39332a); border: 1px solid #6e6249; box-shadow: inset 0 2px 0 rgba(255, 235, 190, .08), inset 0 -3px 0 rgba(0, 0, 0, .35), 0 14px 30px rgba(0, 0, 0, .55); }
+.tr-engrave { margin: 0 0 14px; text-align: center; font-family: Cinzel, var(--display); letter-spacing: .25em; text-transform: uppercase; font-size: 15px; color: #f2c46d; text-shadow: 0 -1px 0 rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 230, 170, .15); }
+.tr-ask textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 10px; border: 1px solid #6e6249; background: rgba(14, 11, 16, .55); color: #f3e9d2; font: inherit; font-size: 17px; resize: vertical; }
+.tr-spreads { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 18px 0 6px; padding: 0; border: 0; }
+.tr-spread { cursor: pointer; }
+.tr-spread input { position: absolute; opacity: 0; pointer-events: none; }
+.tr-spread span { display: flex; flex-direction: column; align-items: center; min-width: 170px; padding: 10px 16px; border-radius: 10px; border: 1px solid #6e6249; background: rgba(14, 11, 16, .35); color: #e8d7b0; }
+.tr-spread b { font-family: Cinzel, var(--display); letter-spacing: .08em; color: #f3e9d2; }
+.tr-spread small { font-size: 13px; opacity: .85; }
+.tr-spread input:checked + span { border-color: #f2c46d; box-shadow: 0 0 0 1px #f2c46d, 0 0 18px rgba(242, 196, 109, .3); }
+.tr-spread input:focus-visible + span { outline: 2px solid #ffe39a; outline-offset: 3px; }
+.tr-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 16px; }
+.tr-hint { text-align: center; color: #e8d7b0; font-style: italic; margin: 0 0 14px; }
+.tr-deck { margin: 0 auto 28px; }
+.tr-fan { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; max-width: 900px; margin: 0 auto; }
+.tr-back, .tr-tile-back { display: block; aspect-ratio: 19 / 32; border-radius: 5px; border: 1px solid #8f7442; background: radial-gradient(circle, rgba(242, 196, 109, .5) 0 12%, transparent 13%), repeating-linear-gradient(45deg, rgba(242, 196, 109, .16) 0 2px, transparent 2px 7px), linear-gradient(#3a2f4f, #1d1628); box-shadow: 0 3px 0 #2a1d10; }
+.tr-back { padding: 0; cursor: pointer; transition: transform .2s, opacity .3s; }
+.tr-back:hover, .tr-back:focus-visible { transform: translateY(-6px); box-shadow: 0 3px 0 #2a1d10, 0 0 14px rgba(242, 196, 109, .6); outline: none; }
+.tr-back.taken { opacity: .12; transform: none; cursor: default; }
+.tr-fan.shuffling .tr-back { animation: tr-shuffle .7s calc(var(--i) * 6ms) both; }
+@keyframes tr-shuffle { 0% { transform: translateY(-14px) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+.tr-table { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; max-width: 1000px; margin: 0 auto 30px; }
+.tr-slot { width: 150px; text-align: center; }
+.tr-tile { position: relative; aspect-ratio: 19 / 32; perspective: 900px; }
+.tr-tile > * { position: absolute; inset: 0; backface-visibility: hidden; transition: transform .8s cubic-bezier(.4, .1, .2, 1); }
+.tr-tile .tr-face { transform: rotateY(180deg); }
+.tr-tile.turned .tr-tile-back { transform: rotateY(-180deg); }
+.tr-tile.turned .tr-face { transform: rotateY(0); }
+.tr-face { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 8px; border-radius: 8px; border: 1px solid #8f7442; background: linear-gradient(#efe3c4, #d9c59a); box-shadow: 0 6px 0 #a88c5a, 0 10px 0 #7e6638, 0 14px 20px rgba(0, 0, 0, .5); color: #3a230e; }
+.tr-face.is-rev { background: linear-gradient(#d9c59a, #efe3c4); }
+.tr-face.is-rev .tr-num, .tr-face.is-rev .tr-name { transform: rotate(180deg); }
+.tr-num { font-family: Cinzel, var(--display); font-size: 20px; font-weight: 700; color: #7a4f12; }
+.tr-name { font-family: Cinzel, var(--display); font-weight: 700; font-size: 15px; line-height: 1.2; }
+.tr-suit, .tr-astro { font-size: 11.5px; letter-spacing: .04em; color: #5a4020; }
+.tr-astro { font-style: italic; }
+.tr-pos { margin: 18px 0 4px; font-family: Cinzel, var(--display); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #f2c46d; }
+.tr-short { margin: 0; font-size: 13.5px; line-height: 1.4; color: #e8d7b0; min-height: 3em; }
+.tr-short b { display: block; color: #f3e9d2; }
+@media (min-width: 900px) {
+  .tr-table.tr-celtic { display: grid; grid-template-columns: repeat(4, 130px) 40px 130px; grid-template-rows: repeat(4, auto); gap: 14px 18px; justify-content: center; }
+  .tr-celtic .tr-slot { width: 130px; }
+  .tr-celtic .tr-pos-1 { grid-area: 2 / 2; } .tr-celtic .tr-pos-2 { grid-area: 2 / 3; }
+  .tr-celtic .tr-pos-3 { grid-area: 3 / 2; } .tr-celtic .tr-pos-4 { grid-area: 2 / 1; }
+  .tr-celtic .tr-pos-5 { grid-area: 1 / 2; } .tr-celtic .tr-pos-6 { grid-area: 2 / 4; }
+  .tr-celtic .tr-pos-7 { grid-area: 4 / 6; } .tr-celtic .tr-pos-8 { grid-area: 3 / 6; }
+  .tr-celtic .tr-pos-9 { grid-area: 2 / 6; } .tr-celtic .tr-pos-10 { grid-area: 1 / 6; }
+}
+.tr-text p { margin: 0 0 1em; font-size: 18px; line-height: 1.75; color: #f3e9d2; font-family: Georgia, "Times New Roman", serif; }
+.tr-text.waiting::after { content: "The cards are speaking…"; display: block; text-align: center; font-style: italic; color: #e8d7b0; animation: tr-pulse 1.6s ease-in-out infinite; }
+@keyframes tr-pulse { 50% { opacity: .4; } }
+.tr-note { font-size: 14px; color: #cdbb94; font-style: italic; border-top: 1px solid #6e6249; padding-top: 12px; }
+.tr-feedback { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: #e8d7b0; }
+.tr-fine { max-width: 900px; margin: 10px auto 0; text-align: center; color: #cdbb94; }
+@media (max-width: 600px) {
+  .tr-stone { padding: 20px 16px; }
+  .tr-slot { width: 120px; }
+  .tr-fan { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 4px; }
+  .tr-spread span { min-width: 0; width: 100%; }
+  .tr-spreads { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { .tr-tile > *, .tr-back { transition: none; } .tr-fan.shuffling .tr-back { animation: none; } }

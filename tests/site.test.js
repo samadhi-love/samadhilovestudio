@@ -1734,3 +1734,25 @@ test("Pyramids and Sacred Temples: its own tab after Sacred Lands, six pages, ev
     assert.equal((await call(`/images/${img}.jpg`)).status, 200, img);
   assert.match((await call("/teachings/the-pyramids-of-giza")).body, /\/teachings\/who-built-the-pyramids/);
 });
+
+test("tarot (Dec 8, 2026): 78 cards with every layer, no Hebrew, a door on the home page and a reading room", async () => {
+  const { DECK, SPREADS, cleanDraw, plainReading } = await import("../lib/tarot.js");
+  assert.equal(DECK.length, 78);
+  assert.equal(new Set(DECK.map((c) => c.id)).size, 78);
+  for (const c of DECK) {
+    for (const k of ["name", "history", "number_meaning", "timing", "person", "energy", "lesson", "reflection_question"]) assert.ok(c[k], `${c.id} ${k}`);
+    assert.ok(c.meaning.upright && c.meaning.reversed && c.symbols.length && c.life_areas.love && c.hidden_wisdom.astrology, c.id);
+    assert.doesNotMatch(JSON.stringify(c), /[֐-׿]|Kether|Chokmah|Binah|Chesed|Geburah|Tiphareth|Netzach|Hod\b|Yesod|Malkuth|Aleph|Beth\b/, `${c.id} stays in plain English`);
+  }
+  assert.deepEqual(SPREADS.three.positions, ["Past", "Present", "Future"]);
+  assert.equal(SPREADS.celtic.positions.length, 10);
+  assert.equal(cleanDraw("three", [{ id: "major-00" }, { id: "major-00" }, { id: "cups-01" }]), null, "no card twice");
+  const d = cleanDraw("one", [{ id: "major-17", reversed: true }]);
+  assert.match(plainReading("", d.spread, d.draw), /The Star, reversed/);
+  const { pages, sitemapPaths } = await import("../lib/pages.js");
+  const home = pages.route("/", new URLSearchParams());
+  const tarot = pages.route("/tarot", new URLSearchParams());
+  assert.match(tarot, /data-tr-shuffle/);
+  assert.ok(sitemapPaths().includes("/tarot"));
+  if (/hero-with-portrait/.test(home)) assert.match(home, /class="tarot-door" href="\/tarot"/);
+});

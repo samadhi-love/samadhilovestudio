@@ -34,8 +34,9 @@ test("homepage keeps its original hero layout when the owner's portrait has not 
 
 test("portrait availability changes the hero layout without changing existing text, pictures or buttons", () => {
   const original = homepageWithPortrait(false);
-  const portrait = homepageWithPortrait(true);
-  assert.match(portrait, /class="hero-text wrap hero-with-portrait"><div class="hero-copy">/);
+  // The tarot door (Dec 8, 2026) is new and sits beside the portrait; everything that was there before stays identical.
+  const portrait = homepageWithPortrait(true).replace(/<a class="tarot-door"[\s\S]*?<\/script>/, "");
+  assert.match(portrait, /class="hero-text wrap hero-with-portrait(?: hero-with-door)?"><div class="hero-copy">/);
   assert.match(portrait, /<figure class="hero-portrait"><img src="\/images\/hero-portrait\.jpg" width="1008" height="1792" alt="An open book glowing with a golden beam of light beside a candle, in a lantern-lit room" decoding="async"><\/figure>/);
   assert.ok(portrait.indexOf('class="hero-copy"') < portrait.indexOf('class="hero-portrait"'), "title and buttons come first on phones");
   assert.ok(portrait.indexOf('class="hero-portrait"') < portrait.indexOf('class="hero-triptych wrap"'));
