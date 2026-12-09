@@ -357,3 +357,9 @@ body.songs-has-player .preview-flag { bottom: calc(var(--songs-player-height, 10
   .bk-plate { width: min(200px, 50%); margin-bottom: 10px; }
   .bk-plate img { height: auto; aspect-ratio: 1; }
 }
+/* Samadhi (Dec 8): Up next and My playlists on the song-playing page, like a real player. */
+.bk-page-right .bk-up-next, .bk-playlists { width: 100%; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(110, 79, 16, .35); text-align: left; }
+.bk-playlists .bk-chapter-title, .bk-page-right .bk-up-next .bk-chapter-title { font-size: 19px; }
+.bk-pl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.bk-pl-select, .bk-pl-name { flex: 1 1 160px; min-height: 44px; padding: 0 10px; border: 1px solid #a58142; border-radius: 6px; background: rgba(255, 248, 228, .55); color: var(--bk-ink); font: 16px var(--bk-serif); }
+.bk-pl-hint { margin: 8px 0 0; font-size: 14px; font-style: italic; color: var(--bk-ink-soft); }

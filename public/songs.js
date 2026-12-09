@@ -412,8 +412,53 @@
       var s = byId[b.getAttribute("data-bk-show")]; if (!s) return;
       var list = queue(), a = shown ? list.indexOf(shown) : -1, z = list.indexOf(s);
       showSong(s, a === -1 || z === -1 ? 1 : (z >= a ? 1 : -1));
+      // Samadhi (Dec 8): touching a song in the library plays it right away.
+      if (!current || current.id !== s.id) load(s, true);
       if (window.matchMedia("(max-width: 767px)").matches) view("now", true); else bk.title.focus();
     });
+
+    // Samadhi (Dec 8): saved playlists, kept in this visitor's own browser. A playlist is the song now playing plus Up next.
+    var plRoot = bq("[data-bk-playlists]");
+    if (plRoot && visitorQueue) (function () {
+      var PL_KEY = "samadhi-song-playlists-v1", sel = plRoot.querySelector("[data-pl-select]"), nameIn = plRoot.querySelector("[data-pl-name]");
+      var playB = plRoot.querySelector("[data-pl-play]"), delB = plRoot.querySelector("[data-pl-delete]");
+      function read() {
+        try {
+          var a = JSON.parse(localStorage.getItem(PL_KEY) || "[]");
+          return Array.isArray(a) ? a.filter(function (p) { return p && typeof p.name === "string" && Array.isArray(p.ids); })
+            .map(function (p) { return { name: p.name.slice(0, 40), ids: p.ids.filter(function (id) { return !!byId[id]; }) }; }) : [];
+        } catch (e) { return []; }
+      }
+      function write(a) { try { localStorage.setItem(PL_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+      function render(selected) {
+        var lists = read(); sel.textContent = "";
+        if (!lists.length) { var o = document.createElement("option"); o.value = ""; o.textContent = "No playlists saved yet"; sel.appendChild(o); }
+        lists.forEach(function (p) { var o = document.createElement("option"); o.value = p.name; o.textContent = p.name + " (" + p.ids.length + ")"; sel.appendChild(o); });
+        if (selected) sel.value = selected;
+        playB.disabled = delB.disabled = !lists.length;
+      }
+      render();
+      plRoot.querySelector("[data-pl-save]").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var ids = (current ? [current.id] : []).concat(visitorQueue.items().map(function (s) { return s.id; }));
+        if (!ids.length) { say("Play a song or add songs to Up next first, then save them as a playlist."); return; }
+        var lists = read(), name = (nameIn.value || "").replace(/\s+/g, " ").trim().slice(0, 40) || "My playlist " + (lists.length + 1);
+        lists = lists.filter(function (p) { return p.name !== name; }); lists.push({ name: name, ids: ids });
+        if (!write(lists)) { say("This browser could not save the playlist."); return; }
+        nameIn.value = ""; render(name); say("Saved \u201c" + name + "\u201d (" + ids.length + " songs) \u2713");
+      });
+      playB.addEventListener("click", function () {
+        var p = read().filter(function (x) { return x.name === sel.value; })[0];
+        if (!p || !p.ids.length) { say("That playlist has no songs."); return; }
+        visitorQueue.clear(); p.ids.forEach(function (id) { visitorQueue.add(id, false); });
+        var first = visitorQueue.takeNext(); if (first) load(first, true);
+        say("Playing \u201c" + p.name + "\u201d");
+      });
+      delB.addEventListener("click", function () {
+        var name = sel.value; if (!name) return;
+        write(read().filter(function (p) { return p.name !== name; })); render(); say("Deleted \u201c" + name + "\u201d");
+      });
+    })();
 
     // Cover: closed until opened (remembered for this visit).
     var coverBtn = bq("[data-book-open]"), closeBtn = bq("[data-book-close]");
