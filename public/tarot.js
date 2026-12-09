@@ -16,6 +16,8 @@
     const light = document.createElement("div");
     light.className = "tarot-light"; light.setAttribute("aria-hidden", "true");
     light.style.setProperty("--x", (r.left + r.width / 2) + "px");
+    light.style.setProperty("--y", (r.top + r.height / 2) + "px");
+    light.style.setProperty("--h", r.height + "px");
     light.innerHTML = '<span class="tl-glow"></span><span class="tl-line"></span>';
     setTimeout(() => document.body.appendChild(light), 380);
     setTimeout(() => { try { sessionStorage.setItem("tarotLight", "1"); } catch {} location.href = door.href; }, 1250);
