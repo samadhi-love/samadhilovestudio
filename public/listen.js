@@ -82,6 +82,8 @@
     var a = ev.target.closest && ev.target.closest("a[href]");
     if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
     if (a.closest("[data-songs-player]")) return; // the ribbon's own links
+    // The tarot door plays its own opening first, then hands the page over (SamadhiListen.go).
+    if (a.hasAttribute("data-tarot-door") && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     var url; try { url = new URL(a.href, location.href); } catch (e) { return; }
     if (skip(url) || samePage(url)) return; // a jump inside this page stays native
     // The music page opens in the full window (it holds the Player); the song carries on from the same second.
@@ -98,6 +100,12 @@
 
   window.SamadhiListen = {
     isOpen: function () { return !!frame; },
+    // Open a page of the site in the reading frame (used by the tarot opening), or normally if it can't be framed.
+    go: function (href) {
+      var u; try { u = new URL(href, location.href); } catch (e) { return; }
+      if (skip(u) || u.pathname === "/music" || samePage(u)) { location.href = u.href; return; }
+      open(u.href);
+    },
     // Back to the page underneath (the music page), as a new step in the history.
     closeHome: function () { if (!frame) return; var to = home; close(); if (to) history.pushState(null, "", to); },
     toMusic: function (href) {

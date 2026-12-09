@@ -4,29 +4,39 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- The door ----------
+  // Samadhi (Dec 9, opening A): the button glows, one card rises face down to the middle of the screen,
+  // turns over slowly to show The Tarot, a warm glow gathers, and the card grows and fades into the room.
+  const STAR = '<svg class="to-star" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="36" stroke-dasharray="2 3"/><path d="M50 8 58 42 92 50 58 58 50 92 42 58 8 50 42 42Z"/><circle cx="50" cy="50" r="6" fill="currentColor"/></g></svg>';
+  const go = (href) => {
+    try { sessionStorage.setItem("tarotLight", "1"); } catch {}
+    // A song playing on this page keeps playing (the room opens in the reading frame).
+    try { if (window.SamadhiListen && window.SamadhiPlayer && window.SamadhiPlayer.isPlaying()) { window.SamadhiListen.go(href); return; } } catch {}
+    location.href = href;
+  };
   document.addEventListener("click", (ev) => {
     const door = ev.target.closest && ev.target.closest("[data-tarot-door]");
     if (!door || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
     if (calm) return; // straight through, no motion
     ev.preventDefault();
-    if (door.classList.contains("opening")) return;
-    door.classList.add("opening");
-    // A thin golden line of light appears where the card stood, then widens out until it fills the screen.
+    if (door.classList.contains("is-touched")) return;
+    door.classList.add("is-touched");
     const r = door.getBoundingClientRect();
-    const light = document.createElement("div");
-    light.className = "tarot-light"; light.setAttribute("aria-hidden", "true");
-    light.style.setProperty("--x", (r.left + r.width / 2) + "px");
-    light.style.setProperty("--y", (r.top + r.height / 2) + "px");
-    light.style.setProperty("--h", r.height + "px");
-    light.innerHTML = '<span class="tl-glow"></span><span class="tl-line"></span>';
-    setTimeout(() => document.body.appendChild(light), 380);
-    setTimeout(() => { try { sessionStorage.setItem("tarotLight", "1"); } catch {} location.href = door.href; }, 1250);
+    const open = document.createElement("div");
+    open.className = "tarot-open"; open.setAttribute("aria-hidden", "true");
+    open.style.setProperty("--dx", Math.round(r.left + r.width / 2 - innerWidth / 2) + "px");
+    open.style.setProperty("--dy", Math.round(r.top + r.height / 2 - innerHeight / 2) + "px");
+    open.innerHTML = '<span class="to-dim"></span><span class="to-halo"></span><span class="to-card"><span class="to-turn">'
+      + '<span class="to-side to-back">' + STAR + '</span>'
+      + '<span class="to-side to-face"><span class="to-num">XXI</span>' + STAR + '<span class="to-title">The Tarot</span></span>'
+      + '</span></span>';
+    document.body.appendChild(open);
+    setTimeout(() => go(door.href), 1900);
   });
 
-  // Coming back with the browser's back button: the page returns as it was left, light and all. Clear it.
+  // Coming back with the browser's back button: the page returns as it was left. Clear the opening.
   const clearDoor = () => {
-    document.querySelectorAll(".tarot-light, .tarot-arrive").forEach((el) => el.remove());
-    document.querySelectorAll("[data-tarot-door].opening").forEach((el) => el.classList.remove("opening"));
+    document.querySelectorAll(".tarot-open, .tarot-arrive").forEach((el) => el.remove());
+    document.querySelectorAll("[data-tarot-door].is-touched").forEach((el) => el.classList.remove("is-touched"));
   };
   addEventListener("pageshow", clearDoor);
   addEventListener("pagehide", () => setTimeout(clearDoor, 0));
@@ -34,12 +44,12 @@
   // ---------- The reading room ----------
   const room = document.querySelector(".tarot-room");
   if (!room) return;
-  // Coming through the door: the room appears out of the golden light.
+  // Coming through the door: the room appears softly out of the warm glow the card left behind.
   try {
     if (sessionStorage.getItem("tarotLight") && !calm) {
       sessionStorage.removeItem("tarotLight");
       const glow = document.createElement("div"); glow.className = "tarot-arrive"; glow.setAttribute("aria-hidden", "true");
-      document.body.appendChild(glow); setTimeout(() => glow.remove(), 1400);
+      document.body.appendChild(glow); setTimeout(() => glow.remove(), 1200);
     }
   } catch {}
   const DECK = JSON.parse(document.getElementById("tarot-deck").textContent);
