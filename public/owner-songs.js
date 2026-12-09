@@ -43,7 +43,7 @@
     }
     function check() {
       var genre = form.elements.genre && form.elements.genre.value;
-      if (!genre) return "Please choose a genre.";
+      if (mode !== "replace" && !genre) return "Please choose a genre.";
       if (coverIn && coverIn.files[0]) {
         var c = coverIn.files[0];
         if (!/^image\/(jpeg|png|webp)$/.test(c.type)) return "The cover must be a JPG, PNG or WebP picture.";
@@ -183,7 +183,7 @@
       function finish() {
         lock(false);
         if (!failed.length) {
-          location.href = "/owner/songs?done=" + encodeURIComponent(saved + " song" + (saved === 1 ? "" : "s") + " added.");
+          location.href = "/owner/songs?done=" + encodeURIComponent(mode === "replace" ? "Recording replaced. Song details, plays and likes kept." : saved + " song" + (saved === 1 ? "" : "s") + " added.");
           return;
         }
         showError((saved ? saved + " saved already (they will not be sent again). " : "") + failed.length + " not saved — " + failed.join(" | ") + ". Press Upload to try the ones that failed again.");

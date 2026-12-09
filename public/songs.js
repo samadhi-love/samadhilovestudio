@@ -119,6 +119,9 @@
   try { catalogue = JSON.parse(data.textContent || "[]"); } catch (e) { catalogue = []; }
   if (!Array.isArray(catalogue)) return;
   var byId = {}; catalogue.forEach(function (s) { byId[s.id] = s; });
+  var queueStorage; try { queueStorage = window.localStorage; } catch (e) {}
+  var visitorQueue = window.SamadhiSongQueue ? window.SamadhiSongQueue.create(catalogue, queueStorage) : null;
+  if (visitorQueue) window.SamadhiSongQueue.mount(visitorQueue, document, say);
 
   var q = function (sel) { return bar.querySelector(sel); };
   var ui = { cover: q("[data-sp-cover]"), title: q("[data-sp-title]"), sub: q("[data-sp-sub]"), toggle: q("[data-sp-toggle]"),
@@ -126,8 +129,11 @@
     now: q("[data-sp-now]"), dur: q("[data-sp-dur]"), vol: q("[data-sp-vol]"), msg: q("[data-sp-msg]") };
 
   var filter = "all", current = null, shuffle = false, seeking = false, played = [], lastDir = 0;
-  var book = document.querySelector("[data-songbook]"), bk = null, shown = null, coverController = null;
+  if (window.SongEngagement) window.SongEngagement.attach(audio, function () { return current; });
+  var book = document.querySelector("[data-songbook]"), bk = null, shown = null, coverController = null, dedicationController = null;
+  audio.addEventListener("play", function () { if (dedicationController && current) dedicationController.songStarted(current.id); });
   var SS = window.SamadhiSound, sound = null, soundResumeFailed = false;
+  var store = queueStorage, prefs = SS ? SS.load(store) : null;
   try { var AC = window.AudioContext || window.webkitAudioContext; if (SS && AC) sound = new SS.Engine(audio, AC); } catch (e) { sound = null; }
 
   function fmt(t) { if (!isFinite(t) || t < 0) return "--:--"; t = Math.floor(t); var m = Math.floor(t / 60), s = t % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
@@ -180,7 +186,9 @@
   }
   function tryPlay() {
     var p;
-    if (sound && bk && coverController && !sound.ctx && sound.init()) sound.set(prefs || sound.prefs);
+    // Apply saved sound inside the play gesture, before the existing audio starts.
+    // Flat homepage playback stays native; the book may also need its cover analyser.
+    if (sound && !sound.ctx && (!SS.isFlat(prefs) || (bk && coverController)) && sound.init()) sound.set(prefs);
     soundResumeFailed = false;
     resumeSound();
     if (soundResumeFailed) return;
@@ -208,6 +216,8 @@
 
   function step(dir, auto) {
     lastDir = dir;
+    var queued = visitorQueue && window.SamadhiSongQueue.forward(visitorQueue, dir);
+    if (queued) return load(queued, true);
     var list = queue();
     if (!list.length) { if (auto) { say("End of the list."); } return; }
     if (shuffle && dir > 0) {
@@ -265,6 +275,7 @@
     }
   });
   audio.addEventListener("play", syncButtons);
+  audio.addEventListener("play", resumeSound);
   audio.addEventListener("playing", function () { if (soundResumeFailed) { audio.pause(); return; } say(""); syncButtons(); });
   audio.addEventListener("pause", syncButtons);
   audio.addEventListener("waiting", function () { say("Loading…"); });
@@ -301,6 +312,7 @@
     if (!bk || !s) return;
     var changed = !shown || shown.id !== s.id;
     shown = s;
+    if (window.SongEngagement) window.SongEngagement.showSong(s);
     bk.cover.src = s.cover;
     if (coverController) { coverController.setSong(s); coverController.sync(!!current && current.id === s.id && !audio.paused); }
     var community = s.source === "community";
@@ -322,6 +334,7 @@
     if (Object.keys(bk).some(function (k) { return !bk[k]; })) { bk = null; }
   }
   if (bk) {
+    if (window.SamadhiBookDedication) dedicationController = window.SamadhiBookDedication.mount(book);
     document.body.classList.add("songs-book-page");
     if (window.SamadhiSongCover) coverController = new window.SamadhiSongCover.Controller(bk.cover.closest("figure"), {
       getAnalyser: function () { return sound ? sound.getAnalyser() : null; }
@@ -342,8 +355,6 @@
     // ---------- Sound panel (visitor-only preferences, this browser only) ----------
     var sp = bq("[data-bk-sound]");
     if (sp && sound) {
-      var store = null; try { store = window.localStorage; } catch (e) {}
-      var prefs = SS.load(store);
       var presetBtns = sp.querySelectorAll("[data-sound-preset]"), bands = sp.querySelectorAll("[data-sound-band]"), space = sp.querySelector("[data-sound-spacious]");
       var paint = function () {
         presetBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-sound-preset") === prefs.preset ? "true" : "false"); });
@@ -362,13 +373,6 @@
       presetBtns.forEach(function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-sound-preset"); prefs.preset = k; prefs.gains = SS.PRESETS[k].slice(); commit(); }); });
       bands.forEach(function (r, i) { r.addEventListener("input", function () { prefs.gains[i] = SS.clamp(r.value); prefs.preset = SS.matchPreset(prefs.gains); commit(); }); });
       space.addEventListener("click", function () { prefs.spacious = !prefs.spacious; commit(); });
-      // Saved non-flat sound: wire it up on the first tap of any play control (a real user gesture).
-      document.addEventListener("click", function (ev) {
-        if (!catalogue.length || sound.ctx || SS.isFlat(prefs)) return;
-        var t = ev.target.closest && ev.target.closest("[data-song-play],[data-bk-toggle],[data-sp-toggle],[data-bk-next],[data-bk-prev],[data-sp-next],[data-sp-prev]");
-        if (t && sound.init()) { sound.set(prefs); resumeSound(); }
-      }, true);
-      audio.addEventListener("play", resumeSound);
       paint(); sp.hidden = false;
     }
     // Phone: one page at a time.
@@ -395,10 +399,12 @@
       document.body.classList.toggle("songs-book-closed", !open);
       coverBtn.setAttribute("aria-expanded", open ? "true" : "false");
       try { sessionStorage.setItem("songbook-open", open ? "1" : "0"); } catch (e) {}
-      if (focus) { if (open) { var h = bq("[data-bk-list-head]"); if (h) h.focus(); } else coverBtn.focus(); }
+      if (open && dedicationController) dedicationController.open(!!focus);
+      if (focus) { if (open) { if (!dedicationController) { var h = bq("[data-bk-list-head]"); if (h) h.focus(); } } else coverBtn.focus(); }
     }
-    var wasOpen = false; try { wasOpen = sessionStorage.getItem("songbook-open") === "1"; } catch (e) {}
+    var wasOpen = !!book.getAttribute("data-bk-selected"); try { wasOpen = wasOpen || sessionStorage.getItem("songbook-open") === "1"; } catch (e) {}
     setOpen(wasOpen, false);
+    if (book.getAttribute("data-bk-selected") && shown) { showSong(shown, 0); view("now", false); }
     coverBtn.addEventListener("click", function () {
       if (!book.classList.contains("is-closed")) return;
       book.classList.add("is-opening"); setOpen(true, true);
