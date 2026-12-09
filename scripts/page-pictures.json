@@ -1,5 +1,5 @@
 {
-  "style": "Photorealistic, cinematic soft golden light, peaceful and uplifting, modest clothing, no text or letters, 16:9 wide.",
+  "style": "Photorealistic, cinematic soft golden light, peaceful and uplifting, modest clothing, realistic not cartoon, no text or letters, no border or frame, edges softly darkening so it blends into a dark page, 16:9 wide.",
   "pictures": [
     {
       "n": 1,
@@ -30,6 +30,1224 @@
       "slug": "principles-and-care",
       "title": "Principles and Care",
       "prompt": "Two hands gently holding a small glowing lantern over an open book, a sprig of green herbs and a cup of tea beside it, a calm room with soft morning light."
+    },
+    {
+      "n": 6,
+      "slug": "spiritual-path",
+      "title": "The Spiritual Path and Journey",
+      "prompt": "A lone pilgrim in a simple robe walking up a long stone stairway through layers of morning mist toward a mountain monastery bathed in sunrise, the path rising in six gentle stages."
+    },
+    {
+      "n": 7,
+      "slug": "unity",
+      "title": "Unity: We Are One",
+      "prompt": "Hands of many people of different ages and skin tones joined in a wide circle around a glowing sphere of soft white light on a hilltop at sunset, the whole Earth visible faintly in the sky above."
+    },
+    {
+      "n": 8,
+      "slug": "earth-school",
+      "title": "The Earth School",
+      "prompt": "An open-air stone schoolroom on a green hillside at dawn, a wise elder teaching a small group of seekers of all ages, the rising sun lighting an old wooden lectern and open books."
+    },
+    {
+      "n": 9,
+      "slug": "reincarnation-and-karma",
+      "title": "Reincarnation and Karma",
+      "prompt": "A great old tree beside a calm river at golden hour, its leaves falling and new buds opening on the same branches, a soft spiral of light rising through the trunk like a thread through many seasons."
+    },
+    {
+      "n": 10,
+      "slug": "divine-presence",
+      "title": "The Divine Presence",
+      "prompt": "A person sitting in quiet prayer in a simple stone chapel, a single beam of warm light falling from a high window onto their heart, dust motes glowing in the air, deep stillness."
+    },
+    {
+      "n": 11,
+      "slug": "i-am-the-way",
+      "title": "I AM the Way",
+      "prompt": "A person standing in a quiet meadow at dawn with hands on their heart, a radiant column of golden-white light descending from above and a soft luminous presence of light standing within them."
+    },
+    {
+      "n": 12,
+      "slug": "soul-contracts-and-soul-families",
+      "title": "Soul Contracts and Soul Families: Do We Travel Together?",
+      "prompt": "Several luminous souls as gentle figures of light gathered in a circle among soft clouds above the Earth before birth, threads of golden light connecting each of them, a calm and loving scene."
+    },
+    {
+      "n": 13,
+      "slug": "the-names-of-god",
+      "title": "The Names of God: One Light, Many Names",
+      "prompt": "Ten candles of many traditions burning together on a long stone altar beneath a single shaft of sunlight in a quiet temple, prayer beads, a lotus, an olive branch and a small lamp among them."
+    },
+    {
+      "n": 14,
+      "slug": "the-names-of-god-in-the-bahai-faith",
+      "title": "The Names of God in the Bahá'í Faith",
+      "prompt": "The terraced gardens and golden-domed Shrine of the Bab on Mount Carmel in Haifa at sunrise, symmetrical flower terraces descending toward the sea, soft morning light."
+    },
+    {
+      "n": 15,
+      "slug": "the-names-of-the-ultimate-in-buddhism",
+      "title": "The Names of the Ultimate in Buddhism",
+      "prompt": "A serene stone Buddha statue meditating in a misty bamboo forest at dawn, a lotus pond in front reflecting soft light, a single lotus flower opening."
+    },
+    {
+      "n": 16,
+      "slug": "the-names-of-god-in-christianity",
+      "title": "The Names of God in Christianity",
+      "prompt": "The interior of an ancient stone church at sunrise, light streaming through a round rose window onto an empty altar with a single candle, a dove resting on the windowsill."
+    },
+    {
+      "n": 17,
+      "slug": "the-names-of-god-in-hinduism",
+      "title": "The Names of God in Hinduism",
+      "prompt": "The Ganges river at Varanasi at dawn, small oil lamps floating on the water, temple steps and spires glowing gold, a pilgrim offering marigolds with folded hands."
+    },
+    {
+      "n": 18,
+      "slug": "the-names-of-god-in-islam",
+      "title": "The Names of God in Islam",
+      "prompt": "The inside of a grand mosque at sunrise, rows of carved arches and hanging glass lanterns, soft light falling across patterned prayer carpets, no people, deep peace."
+    },
+    {
+      "n": 19,
+      "slug": "the-names-of-god-in-judaism",
+      "title": "The Names of God in Judaism",
+      "prompt": "The ancient stones of Jerusalem's Old City at golden hour, a single oil lamp and an open scroll on a carved wooden reading table in an old stone room, olive trees beyond the window."
+    },
+    {
+      "n": 20,
+      "slug": "the-names-of-god-in-sikhism",
+      "title": "The Names of God in Sikhism",
+      "prompt": "The Golden Temple of Amritsar at dawn, its gilded walls reflected in the calm sacred pool, pilgrims in white and saffron walking the marble walkway, soft golden light."
+    },
+    {
+      "n": 21,
+      "slug": "the-way-and-its-names-in-taoism",
+      "title": "The Way and Its Names in Taoism",
+      "prompt": "Misty Chinese mountains at dawn with an old Taoist temple on a cliff, a winding river far below, a single pine tree, and a lone sage in grey robes watching the clouds."
+    },
+    {
+      "n": 22,
+      "slug": "the-names-of-god-in-zoroastrianism",
+      "title": "The Names of God in Zoroastrianism",
+      "prompt": "An eternal sacred fire burning in a bronze vessel inside an ancient Persian fire temple of stone and cedar, soft warm glow on the walls, a priest in white standing in prayer."
+    },
+    {
+      "n": 23,
+      "slug": "many-paths-to-the-sacred",
+      "title": "Many Paths to the Sacred: One Light Through Many Windows",
+      "prompt": "One great beam of white light shining down through a circle of tall stained-glass windows of many colours in a round stone hall, each window casting its own colour onto the floor where the colours meet."
+    },
+    {
+      "n": 24,
+      "slug": "how-teachings-are-kept-and-how-they-change",
+      "title": "How Teachings Are Kept, and How Human Hands Have Changed Them",
+      "prompt": "A long candlelit scriptorium with monks and scholars of many lands copying manuscripts, scrolls, palm-leaf books and a modern laptop on the same long table, light falling from tall windows."
+    },
+    {
+      "n": 25,
+      "slug": "shared-values-to-live-by",
+      "title": "Shared Values to Live By: What Every Path Asks of Us",
+      "prompt": "People of many cultures sharing bread around a long outdoor table under an olive tree at sunset, an elder pouring water for a child, warm laughter and kindness."
+    },
+    {
+      "n": 26,
+      "slug": "the-divided-soul-in-the-traditions",
+      "title": "The Divided Soul in the Traditions",
+      "prompt": "Two halves of one glowing sphere of light drifting toward each other above a calm sea at twilight, the soft silhouettes of a man and a woman reaching out on either shore."
+    },
+    {
+      "n": 27,
+      "slug": "love-beyond-death",
+      "title": "Love Beyond Death",
+      "prompt": "An elderly couple sitting on a garden bench at sunset holding hands, a soft golden light around them, rose petals on the path and two white doves flying into the evening sky."
+    },
+    {
+      "n": 28,
+      "slug": "recognizing-a-soul-connection-wisely",
+      "title": "Recognizing a Soul Connection Wisely",
+      "prompt": "A man and a woman sitting across from each other at a quiet cafe table by a window at golden hour, talking calmly and listening with respect, a candle between them."
+    },
+    {
+      "n": 29,
+      "slug": "becoming-whole-first",
+      "title": "Becoming Whole First",
+      "prompt": "A woman meditating alone on a rock by a calm lake at sunrise, a soft golden glow around her heart, her reflection perfectly still in the water."
+    },
+    {
+      "n": 30,
+      "slug": "walking-safely-beyond-the-veil",
+      "title": "Walking Safely Beyond the Veil",
+      "prompt": "A seeker in white standing at the edge of a misty forest at dawn, surrounded by a protective sphere of soft golden-white light, the path ahead lit gently, calm and safe."
+    },
+    {
+      "n": 31,
+      "slug": "light-language-healing-videos",
+      "title": "Light Language Videos and Activation",
+      "prompt": "A woman with her eyes closed speaking softly with one hand raised, delicate ribbons of glowing light and geometric patterns flowing from her voice into a starry evening sky over a quiet hill."
+    },
+    {
+      "n": 32,
+      "slug": "breath-and-the-psychic-body",
+      "title": "The Power of Breath for the Psychic Body",
+      "prompt": "A yogi sitting cross-legged on a cliff above the sea at dawn, breathing slowly, a soft luminous body of pale blue and gold light glowing just around the physical body."
+    },
+    {
+      "n": 33,
+      "slug": "breath-meditation-and-consciousness",
+      "title": "Breath, Meditation and Consciousness",
+      "prompt": "A woman meditating on a cushion in a quiet wooden room at dawn, her breath visible as a soft mist of light, a candle and a window onto snowy mountains."
+    },
+    {
+      "n": 34,
+      "slug": "what-proper-breathing-does",
+      "title": "What Proper Breathing Does for Body, Mind and Spirit",
+      "prompt": "A man breathing deeply with closed eyes on a forest path at sunrise, sunbeams through tall pines, a gentle calm on his face, fresh green air."
+    },
+    {
+      "n": 35,
+      "slug": "awakening-the-chakras",
+      "title": "Purifying and Awakening the Chakras",
+      "prompt": "A meditating figure seen from the side in a peaceful temple at dusk, seven softly glowing orbs of rainbow light along the spine from base to crown, a gentle stream of light rising."
+    },
+    {
+      "n": 36,
+      "slug": "aura-and-the-chakras",
+      "title": "The Aura and the Chakras",
+      "prompt": "A meditating woman seen from the front, seven chakra lights glowing gently along her body and an egg-shaped aura of rainbow light around her, a starry violet background."
+    },
+    {
+      "n": 37,
+      "slug": "aura-cleansing-protecting-brightening",
+      "title": "Cleansing, Protecting and Brightening the Aura",
+      "prompt": "A person standing under a waterfall of soft violet and white light in a forest clearing, sage smoke curling gently, the aura around them bright and clear."
+    },
+    {
+      "n": 38,
+      "slug": "aura-learning-to-see-the-aura",
+      "title": "Learning to See the Aura",
+      "prompt": "A hand held up against a plain white wall in soft afternoon light, a faint luminous outline glowing around the fingers, a calm room with a window."
+    },
+    {
+      "n": 39,
+      "slug": "aura-the-layers-of-light",
+      "title": "The Layers of Light: The Subtle Bodies Within the Aura",
+      "prompt": "A meditating person surrounded by several nested layers of translucent light, each layer a different soft colour, like the rings of a glowing pearl, against a deep blue sky."
+    },
+    {
+      "n": 40,
+      "slug": "aura-when-auras-touch",
+      "title": "When Auras Touch: People, Places and Holy Ground",
+      "prompt": "Pilgrims walking slowly into a sacred courtyard at sunrise, their soft auras of light touching and glowing brighter where they meet, an old stone temple behind them."
+    },
+    {
+      "n": 41,
+      "slug": "aura-the-body-temple-of-light",
+      "title": "The Body, Temple of Light: Movement, Clean Food and Nature",
+      "prompt": "A healthy person stretching at sunrise on a beach, fresh fruit and vegetables in a basket nearby, a soft golden glow around their body, the sea calm and bright."
+    },
+    {
+      "n": 42,
+      "slug": "reiki-healing-light-through-the-hands",
+      "title": "Reiki: Healing Light Through the Hands",
+      "prompt": "A Reiki practitioner holding her hands just above a resting person on a treatment table, soft golden light flowing from her palms, a calm room with plants and candles."
+    },
+    {
+      "n": 43,
+      "slug": "reiki-the-practice-and-the-levels",
+      "title": "The Practice of Reiki: A Session, the Levels and Self-Healing",
+      "prompt": "A teacher guiding a small group of students practising Reiki hand positions on each other in a sunlit wooden studio, calm faces, soft light between their hands."
+    },
+    {
+      "n": 44,
+      "slug": "reiki-distance-healing",
+      "title": "Distance Reiki: Healing Across Space and Time",
+      "prompt": "A healer sitting with eyes closed, hands cupped around a small sphere of light, a thread of golden light travelling from her hands across a map of the world at dusk."
+    },
+    {
+      "n": 45,
+      "slug": "laying-on-of-hands-in-the-traditions",
+      "title": "The Laying On of Hands: Healing in Every Tradition",
+      "prompt": "An elder laying a gentle hand on the head of a kneeling person in an ancient stone courtyard at sunrise, a soft glow around the hand, olive trees and morning mist."
+    },
+    {
+      "n": 46,
+      "slug": "prana-and-qi-healing",
+      "title": "Prana and Qi Healing: Pranic Healing, Qigong and the Healing Touch",
+      "prompt": "An elderly Chinese master practising qigong in a misty park at dawn, a softly glowing ball of energy between his open hands, pagoda roofs in the distance."
+    },
+    {
+      "n": 47,
+      "slug": "sound-and-vibration-healing",
+      "title": "Sound and Vibration Healing: The Voice, the Bowl and the Mantra",
+      "prompt": "Tibetan singing bowls and a large brass gong in a candlelit sound-healing room, gentle ripples of light rising from the bowls, a person resting peacefully on a mat."
+    },
+    {
+      "n": 48,
+      "slug": "energy-healing-alongside-medicine",
+      "title": "Healing Alongside Medicine: What People Feel and What Studies Have Found",
+      "prompt": "A modern hospital room filled with soft morning light, a nurse holding a patient's hand while a quiet healer sits beside the bed with eyes closed, calm and cooperative."
+    },
+    {
+      "n": 49,
+      "slug": "crystals-and-sacred-stones",
+      "title": "Crystals and Sacred Stones: Why People Give Stones Meaning",
+      "prompt": "A collection of natural crystals on a wooden altar by a sunny window, clear quartz, amethyst and rose quartz catching the light and casting small rainbows."
+    },
+    {
+      "n": 50,
+      "slug": "crystals-through-the-ages",
+      "title": "Crystals Through the Ages: How the Ancient Civilizations Used Stones",
+      "prompt": "An ancient Egyptian gold funerary mask inlaid with lapis lazuli displayed beside a carved jade disc and an old breastplate of twelve gemstones, museum lighting, warm gold tones."
+    },
+    {
+      "n": 51,
+      "slug": "crystal-energy-what-it-means",
+      "title": "Crystal Energy: What Physics Measures and What the Spirit Means",
+      "prompt": "A large clear quartz crystal on dark stone, lit from within, a delicate pattern of light refracting through it, a close macro view showing its perfect geometry."
+    },
+    {
+      "n": 52,
+      "slug": "crystals-healing-and-the-spirit",
+      "title": "Crystals, Healing and the Spirit: Benefits, Limits and the Connection to God",
+      "prompt": "A woman meditating with a smooth amethyst in her open palms in a quiet garden at dawn, her eyes closed, soft violet light reflecting on her hands."
+    },
+    {
+      "n": 53,
+      "slug": "fourteen-sacred-stones",
+      "title": "Fourteen Sacred Stones: The Best-Known Crystals, Card by Card",
+      "prompt": "Fourteen polished sacred stones laid in a neat arc on a linen cloth, clear quartz, amethyst, rose quartz, citrine, smoky quartz, carnelian, tiger's eye, lapis lazuli, jade, black tourmaline, obsidian, selenite and more, soft window light."
+    },
+    {
+      "n": 54,
+      "slug": "a-crystal-ritual-and-caring-for-stones",
+      "title": "A Five-Minute Crystal Ritual, and Caring for Your Stones",
+      "prompt": "Hands placing crystals into a shallow bowl of water beside a lit candle and a sprig of sage on a wooden table, moonlight through a window, a calm ritual."
+    },
+    {
+      "n": 55,
+      "slug": "food-is-energy",
+      "title": "Food Is Energy: Eating for Focus, Calm and Connection",
+      "prompt": "A beautiful table of fresh colourful vegetables, fruits, nuts, grains and herbs in morning sunlight, a glass of water and a small bowl of honey, vibrant and alive."
+    },
+    {
+      "n": 56,
+      "slug": "processed-foods-and-meats",
+      "title": "Processed Foods and Meats: What Science Says",
+      "prompt": "Fresh whole foods on one side of a wooden table in bright sunlight and a pile of packaged processed snacks and sausages on the other side in dull grey light, a clear contrast."
+    },
+    {
+      "n": 57,
+      "slug": "the-sacred-seed",
+      "title": "The Sacred Seed: Teachings on Life-Force and Self-Mastery",
+      "prompt": "A single seed sprouting in rich soil, a tiny green shoot glowing with soft golden light, droplets of dew, a sunrise behind it."
+    },
+    {
+      "n": 58,
+      "slug": "the-three-whites",
+      "title": "The Three Whites: Sugar, Salt and White Flour",
+      "prompt": "Three small heaps of white sugar, white salt and white flour on a dark slate board beside a bowl of fresh fruit and whole grains, soft side light."
+    },
+    {
+      "n": 59,
+      "slug": "fried-foods-and-the-third-eye",
+      "title": "Fried Foods: The Heart, the Body and the Third Eye",
+      "prompt": "A plate of fresh steamed vegetables and herbs in warm light beside a heavy plate of greasy fried food in dim light, a wooden kitchen table."
+    },
+    {
+      "n": 60,
+      "slug": "fluoride-and-the-pineal-gland",
+      "title": "Fluoride and the Pineal Gland: Science and the Third Eye",
+      "prompt": "A tall glass of clear spring water beside a mountain spring, sunlight passing through it, a meditating figure in the background with a soft glow at the forehead."
+    },
+    {
+      "n": 61,
+      "slug": "soft-drinks-and-energy-drinks",
+      "title": "Soft Drinks and Energy Drinks: Sugar, Acid and Stimulants",
+      "prompt": "A bright glass of fresh water with lemon and mint beside a set of sugary soda and energy drink cans pushed aside, morning light on a kitchen counter."
+    },
+    {
+      "n": 62,
+      "slug": "artificial-food-colours",
+      "title": "Artificial Food Colours: The Rainbow That Comes From Petroleum",
+      "prompt": "Naturally coloured foods, beets, berries, turmeric, spinach and carrots, arranged like a rainbow on a wooden board, beside a small heap of artificially bright candies in the shadow."
+    },
+    {
+      "n": 63,
+      "slug": "drinking-water-wisely",
+      "title": "Drinking Water Wisely: Temperature, Timing and the Digestive Fire",
+      "prompt": "A clay cup of warm water and a copper jug on a stone windowsill at sunrise, a person sipping slowly, a calm kitchen with herbs hanging."
+    },
+    {
+      "n": 64,
+      "slug": "sacred-fasting-the-empty-vessel",
+      "title": "Sacred Fasting: The Empty Vessel",
+      "prompt": "An empty clay bowl glowing softly with light on a wooden table in a monastery cell at dawn, a single candle and an open window onto mountains."
+    },
+    {
+      "n": 65,
+      "slug": "fasting-through-the-ages",
+      "title": "Fasting Through the Ages: From the Ancient Temples to Today",
+      "prompt": "A timeline of fasting across history in one scene: an Egyptian temple, a Greek physician, a desert prophet, a Ramadan lantern, a Buddhist monk, all bathed in warm golden light."
+    },
+    {
+      "n": 66,
+      "slug": "fasting-what-happens-in-the-body",
+      "title": "What Happens in the Body When We Fast",
+      "prompt": "A calm human silhouette made of soft golden light with gently glowing organs and a faint glow of renewal spreading from the center, against a peaceful dark blue background."
+    },
+    {
+      "n": 67,
+      "slug": "fasting-what-the-studies-show",
+      "title": "What the Studies Show: The Real Benefits of Fasting",
+      "prompt": "A bright modern laboratory with a scientist reviewing results at a window, a bowl of dates and a glass of water on the desk, calm morning light."
+    },
+    {
+      "n": 68,
+      "slug": "the-spiritual-gifts-of-fasting",
+      "title": "The Spiritual Gifts of Fasting",
+      "prompt": "A woman kneeling in prayer at sunrise on a hill, an empty bowl beside her, rays of golden light falling on her face, clarity and peace."
+    },
+    {
+      "n": 69,
+      "slug": "fasting-styles-compared",
+      "title": "Fasting Styles Compared: Which Fast Is Right for You",
+      "prompt": "Four simple wooden clocks on a table each showing a different time, beside a glass of water, a bowl of dates and a calendar of the week, warm daylight."
+    },
+    {
+      "n": 70,
+      "slug": "breaking-the-fast-gently",
+      "title": "Breaking the Fast Gently: The Forgotten Half of Fasting",
+      "prompt": "A small plate of dates and a glass of water on a wooden table at sunset, a bowl of light soup steaming gently beside them, a lantern glowing."
+    },
+    {
+      "n": 71,
+      "slug": "fasting-with-care",
+      "title": "Fasting with Care: Who Should Ask First, and When to Stop",
+      "prompt": "A kind doctor sitting with a patient in a bright clinic, talking calmly, a glass of water and a notebook between them, soft natural light."
+    },
+    {
+      "n": 72,
+      "slug": "story-the-buddha-and-the-middle-way",
+      "title": "Story: The Buddha and the Middle Way",
+      "prompt": "A young woman offering a bowl of milk-rice to a thin meditating prince beneath a great fig tree by a river at dawn, ancient India, soft golden light."
+    },
+    {
+      "n": 73,
+      "slug": "practices-and-inner-work",
+      "title": "Practices and Inner Work: From Reading to Experience",
+      "prompt": "A person setting down an open book and closing their eyes on a meditation cushion in a sunlit wooden room, a candle and a small plant beside them, stillness."
+    },
+    {
+      "n": 74,
+      "slug": "meditation-and-yoga",
+      "title": "Yoga and Meditation: The Classical Paths",
+      "prompt": "A yoga practitioner holding a calm standing pose on a wooden deck above a misty lake at sunrise, a meditation cushion and prayer beads nearby."
+    },
+    {
+      "n": 75,
+      "slug": "trataka",
+      "title": "Trataka: Gazing Meditation",
+      "prompt": "A single candle flame in a dark quiet room, a meditating person gazing softly at it from a short distance, warm golden light on their calm face."
+    },
+    {
+      "n": 76,
+      "slug": "questions-to-sit-with",
+      "title": "Questions to Sit With",
+      "prompt": "An old stone bench in a quiet garden at dusk, an open notebook and a small hourglass resting on it, a single lantern glowing."
+    },
+    {
+      "n": 77,
+      "slug": "sound-for-stillness",
+      "title": "Sound for Stillness",
+      "prompt": "A large brass singing bowl being struck softly with a wooden mallet, gentle rings of golden light rippling outward in a calm candlelit room."
+    },
+    {
+      "n": 78,
+      "slug": "kriya-yoga",
+      "title": "Kriya Yoga: The Science of the Soul",
+      "prompt": "A yogi sitting in deep meditation in a Himalayan cave at dawn, a soft current of golden light rising along the spine, snow peaks outside."
+    },
+    {
+      "n": 79,
+      "slug": "the-kriya-masters",
+      "title": "The Masters of Kriya Yoga",
+      "prompt": "A sacred Himalayan forest at dawn with a mountain hermitage, a long line of oil lamps leading up stone steps, warm light and mist."
+    },
+    {
+      "n": 80,
+      "slug": "prayer-to-mother-mary",
+      "title": "A Prayer to Mother Mary for Comfort",
+      "prompt": "A statue of Mother Mary in a peaceful garden grotto surrounded by candles and white roses, soft blue and golden light, a woman praying quietly before it."
+    },
+    {
+      "n": 81,
+      "slug": "the-power-of-gratitude",
+      "title": "Gratitude: The Power of a Thankful Heart",
+      "prompt": "A family sitting around a simple dinner table holding hands with heads bowed in thanks, warm candlelight, bread and fresh food on the table."
+    },
+    {
+      "n": 82,
+      "slug": "the-power-of-affirmations",
+      "title": "The Power of Affirmations: Co-Creating With the Universe",
+      "prompt": "A woman standing on a hilltop at sunrise with arms open and eyes closed, golden light streaming around her, wildflowers moving in the breeze."
+    },
+    {
+      "n": 83,
+      "slug": "a-day-of-blessing",
+      "title": "A Day of Blessing: From Waking to Sleep",
+      "prompt": "A sequence of one day in one wide scene: sunrise over a window with prayer beads, noon light over a garden, and evening candles by a bed, warm and gentle."
+    },
+    {
+      "n": 84,
+      "slug": "fear-ego-and-grief",
+      "title": "Fear, Ego and Grief: How the Traditions Answer",
+      "prompt": "A person sitting at the edge of a calm lake at dawn holding a small lantern, mist lifting from the water, the first light breaking through clouds."
+    },
+    {
+      "n": 85,
+      "slug": "guarding-the-tongue",
+      "title": "Guarding the Tongue: Healing the Habit of Gossip",
+      "prompt": "A finger held gently to closed lips in a quiet library, soft light, an open book of wisdom and a white feather on the table."
+    },
+    {
+      "n": 86,
+      "slug": "black-magic-and-the-law-of-return",
+      "title": "Black Magic and the Law of Return: Why Harm Comes Back to Its Sender",
+      "prompt": "A mirror reflecting a beam of light back toward its source in a peaceful temple, the light returning as gentle gold, candles and white flowers around it."
+    },
+    {
+      "n": 87,
+      "slug": "the-golden-rule",
+      "title": "The Golden Rule: One Law in Every Faith",
+      "prompt": "Two people of different cultures each offering the other a cup of water at a village well at sunset, kind faces, warm light."
+    },
+    {
+      "n": 88,
+      "slug": "the-power-of-forgiveness",
+      "title": "The Power of Forgiveness: As God Forgives Us, So We Forgive",
+      "prompt": "Two people embracing in forgiveness in a sunlit garden, one with tears of relief, soft golden light and white petals falling around them."
+    },
+    {
+      "n": 89,
+      "slug": "narcissism-the-mirror-of-narcissus",
+      "title": "The Mirror of Narcissus: What Narcissism Is",
+      "prompt": "A young man kneeling by a still forest pool gazing at his own reflection, narcissus flowers along the bank, a woman watching from the trees, soft classical painting style, fully clothed."
+    },
+    {
+      "n": 90,
+      "slug": "narcissism-signs-and-faces",
+      "title": "The Signs and the Faces of Narcissism",
+      "prompt": "A theatre mask resting on a velvet chair in a dim dressing room, a warm lamp beside a mirror showing a softer, kind face, symbolic and calm."
+    },
+    {
+      "n": 91,
+      "slug": "narcissism-the-roots",
+      "title": "The Roots: Why a Soul Becomes This Way",
+      "prompt": "A small child sitting alone on wooden stairs looking up toward a closed door with light under it, a teddy bear beside them, gentle soft light, a sense of longing."
+    },
+    {
+      "n": 92,
+      "slug": "narcissism-how-it-works",
+      "title": "How It Works: The Cycle and the Wounds It Leaves",
+      "prompt": "A golden pedestal in an empty marble hall with a cracked statue beside it, morning light through tall windows, symbolic and calm."
+    },
+    {
+      "n": 93,
+      "slug": "narcissism-in-the-worlds-traditions",
+      "title": "One Truth, Many Names: Narcissism in the World's Traditions",
+      "prompt": "A circle of wise teachers of many traditions in an open stone courtyard, a monk, a rabbi, a sufi, a yogi and a priest, gathered around a single mirror that reflects the sky."
+    },
+    {
+      "n": 94,
+      "slug": "narcissism-what-the-masters-taught",
+      "title": "What the Masters Taught About the Inflated Self",
+      "prompt": "A humble elder bowing deeply before a small child in a sunlit monastery courtyard, other monks smiling, a lesson in humility."
+    },
+    {
+      "n": 95,
+      "slug": "narcissism-protecting-yourself",
+      "title": "Protecting Yourself: Warning Signs, Boundaries and Freedom",
+      "prompt": "A woman standing calmly behind a low garden wall of white stones at sunrise, a gentle shield of light around her, a gate she can open or close."
+    },
+    {
+      "n": 96,
+      "slug": "narcissism-healing-the-ego-within",
+      "title": "Healing the Ego Within: The Way Back from the Mirror",
+      "prompt": "A person looking into an old mirror in soft morning light, their reflection smiling gently back, a candle and a small plant on the table, healing and self-compassion."
+    },
+    {
+      "n": 97,
+      "slug": "narcissism-the-cosmic-view",
+      "title": "The Cosmic View: From the Small Self to the One",
+      "prompt": "A tiny human silhouette on a hilltop beneath a vast star-filled sky and the Milky Way, arms open, a soft glow connecting them to the stars."
+    },
+    {
+      "n": 98,
+      "slug": "healing-from-harm-understanding-abuse",
+      "title": "Understanding Abuse: Its Many Forms and Its Roots in Control",
+      "prompt": "Two caring hands gently holding a small bird with a healing wing in morning light, a soft green garden behind, symbolic of care and safety."
+    },
+    {
+      "n": 99,
+      "slug": "healing-from-harm-emotional-and-mental-abuse",
+      "title": "Emotional and Mental Abuse: The Wounds No One Can See",
+      "prompt": "A woman sitting by a window with a cup of tea as sunlight breaks through grey clouds, a soft look of hope on her face, a journal open on her lap."
+    },
+    {
+      "n": 100,
+      "slug": "healing-from-harm-physical-and-sexual-abuse",
+      "title": "Physical and Sexual Abuse: The Body Is Sacred",
+      "prompt": "A woman wrapped in a soft blanket sitting in a sunlit room with a trusted friend's hand on her shoulder, flowers on the table, safety and calm."
+    },
+    {
+      "n": 101,
+      "slug": "healing-from-harm-financial-abuse-and-control",
+      "title": "Financial Abuse and Control: When Money Becomes a Chain",
+      "prompt": "A pair of open hands releasing a small bundle of old chains that turn into flying white birds in golden morning light, symbolic of freedom."
+    },
+    {
+      "n": 102,
+      "slug": "healing-from-harm-energetic-and-spiritual-abuse",
+      "title": "Energetic and Spiritual Abuse: When Light Is Used to Control",
+      "prompt": "A person standing in a peaceful forest clearing, a sphere of clear white light around them, faint grey threads dissolving into light at its edge."
+    },
+    {
+      "n": 103,
+      "slug": "healing-from-harm-the-way-to-safety-and-healing",
+      "title": "The Way to Safety and Healing: From Surviving to Shining Again",
+      "prompt": "A woman walking out of a dark tunnel into a bright green meadow at sunrise, her shoulders lifting, a friend waiting with open arms."
+    },
+    {
+      "n": 104,
+      "slug": "addiction-the-empty-place-and-the-way-home",
+      "title": "Addiction: The Empty Place and the Way Home",
+      "prompt": "A man sitting on a bench at dawn looking toward a warm lit house in the distance, a path of soft light leading home across the field."
+    },
+    {
+      "n": 105,
+      "slug": "spirit-attachment-and-addiction",
+      "title": "Spirit Attachment: What the Traditions Teach",
+      "prompt": "A person meditating in a circle of soft white candlelight in a calm room, a faint grey mist lifting away from them and dissolving into a window of morning light."
+    },
+    {
+      "n": 106,
+      "slug": "alcohol-spirit-against-spirit",
+      "title": "Alcohol: Spirit Against Spirit",
+      "prompt": "A glass of clear spring water on a wooden table in morning light beside an old empty bottle pushed aside, an open window onto green hills."
+    },
+    {
+      "n": 107,
+      "slug": "tobacco-the-sacred-plant-and-the-stolen-breath",
+      "title": "Tobacco: The Sacred Plant and the Stolen Breath",
+      "prompt": "A tobacco plant in flower in a Native American prayer setting with an eagle feather, beside a person breathing deeply in fresh mountain air at sunrise."
+    },
+    {
+      "n": 108,
+      "slug": "sexual-addiction-and-the-sacred-life-force",
+      "title": "Sexual Addiction and the Sacred Life-Force",
+      "prompt": "A single lotus flower opening on a calm pond at dawn, a soft column of golden light rising from it into the sky, pure and sacred."
+    },
+    {
+      "n": 109,
+      "slug": "food-feeding-the-body-feeding-the-soul",
+      "title": "Food: Feeding the Body, Feeding the Soul",
+      "prompt": "A grateful person blessing a simple, beautiful meal of vegetables, bread and fruit at a wooden table with eyes closed, warm evening light."
+    },
+    {
+      "n": 110,
+      "slug": "gambling-the-gamblers-lament",
+      "title": "Gambling: The Gambler's Lament",
+      "prompt": "Ancient wooden dice resting on a stone table next to a closed purse, a man walking away from the table toward a bright doorway, symbolic and calm."
+    },
+    {
+      "n": 111,
+      "slug": "screens-and-games-the-scattered-mind",
+      "title": "Screens and Games: The Scattered Mind",
+      "prompt": "A young person setting their phone face-down on a table and looking out a window at a golden sunset over trees, a quiet room."
+    },
+    {
+      "n": 112,
+      "slug": "protection-release-and-return",
+      "title": "Protection, Release and Return",
+      "prompt": "A person standing in a sunlit doorway with hands raised in prayer, a soft shield of light surrounding them, olive branches by the door."
+    },
+    {
+      "n": 113,
+      "slug": "the-middle-way-living-in-balance",
+      "title": "The Middle Way: Living in Balance Beyond Over-Doing",
+      "prompt": "A smooth balanced stack of river stones on a calm lakeshore at sunrise, a person meditating nearby, still water reflecting soft gold."
+    },
+    {
+      "n": 114,
+      "slug": "the-middle-way-eating-with-gratitude",
+      "title": "Eating with Gratitude: Healing the Hungry Heart",
+      "prompt": "A small bowl of simple food on a wooden table, a person eating slowly with gratitude, half the bowl left empty, a window onto a garden."
+    },
+    {
+      "n": 115,
+      "slug": "the-middle-way-enough-beyond-over-shopping",
+      "title": "Enough: Beyond Over-Shopping and the Love of Having",
+      "prompt": "A simple uncluttered room with one chair, a plant and an open window, soft light, a few cherished objects on a wooden shelf."
+    },
+    {
+      "n": 116,
+      "slug": "the-middle-way-always-running",
+      "title": "Always Running: Over-Travelling, Over-Working and the Restless Heart",
+      "prompt": "A person stopping on a busy city sidewalk to close their eyes and breathe, the crowd blurred around them, a shaft of sunlight on their face."
+    },
+    {
+      "n": 117,
+      "slug": "the-middle-way-practices-of-enough",
+      "title": "Practices of Enough: Coming Back to Balance",
+      "prompt": "A Sabbath table with two candles, bread under a white cloth and a small vase of flowers, a family sitting in quiet peace, warm golden light."
+    },
+    {
+      "n": 118,
+      "slug": "ascended-masters",
+      "title": "The Ascended Masters",
+      "prompt": "A circle of serene robed masters of light of many races standing on a mountain summit above the clouds at sunrise, soft golden halos, calm and wise."
+    },
+    {
+      "n": 119,
+      "slug": "seven-rays",
+      "title": "The Seven Rays",
+      "prompt": "Seven beams of coloured light, blue, yellow, pink, white, green, ruby-gold and violet, descending from the sky onto a quiet mountain sanctuary at dawn."
+    },
+    {
+      "n": 120,
+      "slug": "other-masters",
+      "title": "Other Masters Honoured",
+      "prompt": "A peaceful council of robed spiritual teachers seated in a white marble temple open to the sky, golden light, lotus flowers, soft clouds beyond the columns."
+    },
+    {
+      "n": 121,
+      "slug": "archangels",
+      "title": "The Archangels: an Overview",
+      "prompt": "A vast heavenly scene of many radiant archangels in robes of different coloured light standing in a great arc among glowing clouds, gentle and majestic, fine-art realism."
+    },
+    {
+      "n": 122,
+      "slug": "archangel-michael",
+      "title": "Archangel Michael",
+      "prompt": "Archangel Michael in deep blue and silver robes holding a sword of light pointed downward in peace, a radiant blue flame around him. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 123,
+      "slug": "archangel-gabriel",
+      "title": "Archangel Gabriel",
+      "prompt": "Archangel Gabriel in white and gold robes holding a white lily and a golden trumpet resting at his side, announcing good news. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 124,
+      "slug": "archangel-raphael",
+      "title": "Archangel Raphael",
+      "prompt": "Archangel Raphael in emerald green robes walking beside a young traveller on a country road, holding a staff and a small healing vessel. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 125,
+      "slug": "archangel-uriel",
+      "title": "Archangel Uriel",
+      "prompt": "Archangel Uriel in golden-orange robes holding a small flame of light in an open palm, stars behind him, wisdom and illumination. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 126,
+      "slug": "archangel-raguel",
+      "title": "Archangel Raguel",
+      "prompt": "Archangel Raguel in pale blue robes holding a balanced golden scale, the lights of heaven in perfect order around him. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 127,
+      "slug": "archangel-sariel",
+      "title": "Archangel Sariel (Saraqael)",
+      "prompt": "Archangel Sariel in silver robes guiding a soft line of glowing souls along a path of light toward a bright horizon. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 128,
+      "slug": "archangel-remiel",
+      "title": "Archangel Remiel",
+      "prompt": "Archangel Remiel in white robes raising a hand of blessing over a quiet sunrise landscape, a sense of hope and resurrection. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 129,
+      "slug": "archangel-selaphiel",
+      "title": "Archangel Selaphiel",
+      "prompt": "Archangel Selaphiel in soft lilac robes with hands folded in prayer, eyes lowered, a censer of gentle incense beside him, Orthodox icon inspired. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 130,
+      "slug": "archangel-jegudiel",
+      "title": "Archangel Jegudiel",
+      "prompt": "Archangel Jegudiel in deep red and gold robes holding a golden crown, Orthodox icon inspired. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 131,
+      "slug": "archangel-barachiel",
+      "title": "Archangel Barachiel",
+      "prompt": "Archangel Barachiel in white robes carrying an armful of pink and white roses, petals drifting downward like blessings, Orthodox icon inspired. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 132,
+      "slug": "archangel-jeremiel",
+      "title": "Archangel Jeremiel",
+      "prompt": "Archangel Jeremiel in violet robes gently lifting a kneeling soul to stand, soft dawn light around them. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 133,
+      "slug": "archangel-israfil",
+      "title": "Archangel Israfil",
+      "prompt": "Archangel Israfil in white robes holding a long golden trumpet resting against his shoulder, silent, a vast starry dawn behind him. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 134,
+      "slug": "archangel-azrael",
+      "title": "Archangel Azrael",
+      "prompt": "Archangel Azrael in soft grey and white robes gently carrying a small sphere of light upward toward a warm golden sky, a compassionate and comforting presence. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 135,
+      "slug": "archangel-metatron",
+      "title": "Archangel Metatron",
+      "prompt": "Archangel Metatron in white and gold robes writing in a great glowing book, a soft geometric cube of light behind him, a heavenly library. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 136,
+      "slug": "archangel-sandalphon",
+      "title": "Archangel Sandalphon",
+      "prompt": "Archangel Sandalphon in white robes gathering small glowing lights of prayer rising from the Earth and weaving them into a crown of light. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 137,
+      "slug": "archangel-raziel",
+      "title": "Archangel Raziel",
+      "prompt": "Archangel Raziel in deep indigo robes holding a closed golden book, stars and soft nebulae behind him, keeper of mysteries. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 138,
+      "slug": "archangel-haniel",
+      "title": "Archangel Haniel",
+      "prompt": "Archangel Haniel in soft silver and moonlight-blue robes beneath a full moon, a gentle glow of grace and joy around her. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 139,
+      "slug": "archangel-jophiel",
+      "title": "Archangel Jophiel",
+      "prompt": "Archangel Jophiel in golden-yellow robes in a garden of sunflowers, a soft golden radiance of wisdom and beauty. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 140,
+      "slug": "archangel-chamuel",
+      "title": "Archangel Chamuel",
+      "prompt": "Archangel Chamuel in rose-pink robes holding a glowing pink heart of light in his hands, a gentle loving presence. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 141,
+      "slug": "archangel-zadkiel",
+      "title": "Archangel Zadkiel",
+      "prompt": "Archangel Zadkiel in violet robes surrounded by a soft violet flame, holding an open hand of mercy. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 142,
+      "slug": "archangel-ariel",
+      "title": "Archangel Ariel",
+      "prompt": "Archangel Ariel in green and gold robes standing in a forest beside a calm lion and a deer, protector of nature. Majestic and gentle, a kind serene face, long robes, large luminous feathered wings, standing in soft heavenly light among clouds, fine-art realism, nothing frightening."
+    },
+    {
+      "n": 143,
+      "slug": "lord-krishna",
+      "title": "Lord Krishna: The Divine Lover and Teacher of the Gita",
+      "prompt": "Lord Krishna as a beautiful blue-skinned youth with a peacock feather in his crown, playing a bamboo flute beneath a tree by the Yamuna river at sunset, cows grazing, classical Indian fine-art realism."
+    },
+    {
+      "n": 144,
+      "slug": "lord-shiva",
+      "title": "Lord Shiva: Mahadeva, the First Yogi and Lord of the Dance",
+      "prompt": "Lord Shiva in deep meditation on a snowy Himalayan peak, blue-throated, crescent moon in his hair, the river Ganga flowing from his locks, a trident beside him, serene and majestic, classical Indian fine-art realism."
+    },
+    {
+      "n": 145,
+      "slug": "who-are-the-mystics",
+      "title": "Who Are the Mystics?",
+      "prompt": "A quiet gathering of mystics from many faiths, a Sufi, a Christian nun, a Hindu saint and a Buddhist monk, sitting in prayer in a candlelit stone hall, a soft light above them."
+    },
+    {
+      "n": 146,
+      "slug": "rumi",
+      "title": "Rumi: The Song of the Reed",
+      "prompt": "A Persian poet in a turban and robes turning slowly in a Sufi whirling dance in a candlelit courtyard in old Konya, a reed flute lying on a carpet, warm golden light."
+    },
+    {
+      "n": 147,
+      "slug": "ibn-arabi",
+      "title": "Ibn Arabi: The Heart That Holds Every Form",
+      "prompt": "An Andalusian scholar in white robes writing by lamplight in a courtyard of horseshoe arches and orange trees in medieval Spain, an open manuscript and a starry sky."
+    },
+    {
+      "n": 148,
+      "slug": "rabia-of-basra",
+      "title": "Rabia of Basra: Love for Love's Sake",
+      "prompt": "A humble woman in simple robes praying alone in a small mud-brick house in old Basra by the light of a single oil lamp, her face peaceful and radiant."
+    },
+    {
+      "n": 149,
+      "slug": "kabir",
+      "title": "Kabir: \"Lo! I Am Beside Thee\"",
+      "prompt": "A weaver-poet at his wooden loom in old Varanasi, the Ganges visible through the doorway, threads glowing in the afternoon light, people of different faiths listening."
+    },
+    {
+      "n": 150,
+      "slug": "meister-eckhart",
+      "title": "Meister Eckhart: God Is Nearer Than I Am to Myself",
+      "prompt": "A medieval German Dominican friar in a black and white habit preaching from a wooden pulpit in a Gothic church, a shaft of light falling across him."
+    },
+    {
+      "n": 151,
+      "slug": "julian-of-norwich",
+      "title": "Julian of Norwich: \"All Shall Be Well\"",
+      "prompt": "An English anchoress in a small stone cell beside a medieval church, a cat at her feet, looking through a small window with a peaceful smile, a hazelnut in her palm."
+    },
+    {
+      "n": 152,
+      "slug": "teresa-of-avila",
+      "title": "Teresa of Ávila: The Interior Castle",
+      "prompt": "A Spanish Carmelite nun writing at a wooden desk in a convent cell in Avila, a crystal castle of light glowing faintly in the window behind her."
+    },
+    {
+      "n": 153,
+      "slug": "hildegard-of-bingen",
+      "title": "Hildegard of Bingen: The Greening Power",
+      "prompt": "A medieval German abbess in a black habit writing music and visions in a manuscript, a window onto green hills, a soft fiery light of vision above her."
+    },
+    {
+      "n": 154,
+      "slug": "francis-of-assisi",
+      "title": "Francis of Assisi: Brother Sun, Sister Moon",
+      "prompt": "A Franciscan friar in a brown habit with arms open in a green Umbrian meadow, birds landing around him, the sun rising over Assisi."
+    },
+    {
+      "n": 155,
+      "slug": "milarepa",
+      "title": "Milarepa: From Darkness to Light",
+      "prompt": "A Tibetan yogi in a white cotton robe meditating in a cave high in the Himalayas, one hand to his ear as if singing, snow peaks glowing at sunrise."
+    },
+    {
+      "n": 156,
+      "slug": "lalla-and-mirabai",
+      "title": "Lalla and Mirabai: Women Who Danced With God",
+      "prompt": "A Kashmiri saint-woman in simple robes walking barefoot through a valley, and a Rajput princess in a red sari playing a tanpura before a Krishna shrine, warm sunset, two scenes side by side."
+    },
+    {
+      "n": 157,
+      "slug": "star-family",
+      "title": "Our Star Brothers and Sisters of Light",
+      "prompt": "Gentle star beings of light standing beside humans on a hill under a starry sky, a soft glowing ship of light high above, peaceful and loving."
+    },
+    {
+      "n": 158,
+      "slug": "starseeds",
+      "title": "Starseeds",
+      "prompt": "A young woman gazing up at the night sky from a field, a faint line of starlight connecting her heart to a distant bright star cluster."
+    },
+    {
+      "n": 159,
+      "slug": "discernment",
+      "title": "Free Will and Discernment",
+      "prompt": "A person holding a small lantern at a crossroads under a starry sky, one path lit with warm calm light, discernment and free will."
+    },
+    {
+      "n": 160,
+      "slug": "the-six-branches-of-philosophy",
+      "title": "The Six Branches of Philosophy",
+      "prompt": "Six ancient scholars of East and West seated around a large round stone table in an open courtyard at sunset, scrolls, a globe, scales and a lyre on the table."
+    },
+    {
+      "n": 161,
+      "slug": "who-is-a-philosopher",
+      "title": "Who Is a Philosopher? Every Seeker Can Be",
+      "prompt": "A farmer resting under a tree at sunset reading a small book, his face thoughtful, a field of wheat glowing gold around him."
+    },
+    {
+      "n": 162,
+      "slug": "philosophy-as-medicine-for-the-soul",
+      "title": "Philosophy as Medicine for the Soul",
+      "prompt": "An ancient Greek stoa with a teacher in a simple tunic speaking to students on marble steps at sunrise, a sense of calm and healing."
+    },
+    {
+      "n": 163,
+      "slug": "plotinus",
+      "title": "Plotinus: The Flight Home to the One",
+      "prompt": "An ancient philosopher in a simple robe standing on a hill gazing at a radiant sun, rays of light flowing outward over the land, Roman Egypt."
+    },
+    {
+      "n": 164,
+      "slug": "is-human-nature-good",
+      "title": "Is Human Nature Good? Mencius and the Child at the Well",
+      "prompt": "A small child reaching toward the edge of an old village well in ancient China, a passing scholar in robes rushing to help with an expression of instant care."
+    },
+    {
+      "n": 165,
+      "slug": "the-buddhas-way",
+      "title": "The Buddha's Way: The Four Noble Truths and the Eightfold Path",
+      "prompt": "A serene monk walking along a forest path marked by eight smooth stones toward a bright clearing at dawn, a Bodhi tree ahead."
+    },
+    {
+      "n": 166,
+      "slug": "the-way-of-water",
+      "title": "Lao Tzu and the Way of Water: The Tao and Wu Wei",
+      "prompt": "An old sage in grey robes riding an ox along a mountain path beside a flowing stream, mist and pine trees, ancient China."
+    },
+    {
+      "n": 167,
+      "slug": "the-bhagavad-gita",
+      "title": "The Bhagavad Gita: Act Without Attachment",
+      "prompt": "A charioteer with divine radiance speaking to a kneeling warrior in a chariot between two armies at dawn, white horses, soft golden light, classical Indian fine-art realism, no violence."
+    },
+    {
+      "n": 168,
+      "slug": "zhuangzi-butterfly",
+      "title": "Zhuangzi's Butterfly",
+      "prompt": "A Chinese sage asleep in a garden pavilion beside a pond, a large butterfly with glowing wings resting near his hand, soft morning light."
+    },
+    {
+      "n": 169,
+      "slug": "twelve-teachings-for-the-heart",
+      "title": "Twelve Teachings for the Heart",
+      "prompt": "Twelve small oil lamps arranged in a circle on a stone floor at night, each burning with a steady warm flame, a single white lotus in the centre."
+    },
+    {
+      "n": 170,
+      "slug": "wisdom-sayings",
+      "title": "Sayings of the Great Traditions",
+      "prompt": "A long shelf of ancient wisdom books from many traditions in a warm library, an open book on a reading stand beneath a soft beam of light."
+    },
+    {
+      "n": 171,
+      "slug": "martinist-rosicrucian-sayings",
+      "title": "Twelve Sayings of the Martinists and the Rosicrucians",
+      "prompt": "A Rosicrucian cross with a red rose at its centre carved in old stone, candlelight, an open book and a quill on an oak table in a quiet study."
+    },
+    {
+      "n": 172,
+      "slug": "all-my-relations",
+      "title": "All My Relations: Indigenous Wisdom for Today",
+      "prompt": "An Indigenous elder sitting by a fire with children under a starry sky, a forest, a river and animals around them, kinship with all life."
+    },
+    {
+      "n": 173,
+      "slug": "wisdom-and-power",
+      "title": "Wisdom and Power: When Sages Met Kings",
+      "prompt": "A humble sage in plain robes standing before a seated king in a grand hall, speaking calmly, sunlight falling between them."
+    },
+    {
+      "n": 174,
+      "slug": "solon-the-lawgiver",
+      "title": "Solon the Lawgiver: Shaking Off the Burdens",
+      "prompt": "An Athenian lawgiver in white robes on a hill above ancient Athens, broken chains and a wooden tablet of laws at his feet, morning light."
+    },
+    {
+      "n": 175,
+      "slug": "nathan-and-david",
+      "title": "Nathan and King David: \"Thou Art the Man\"",
+      "prompt": "A prophet in simple robes speaking to a king on his throne in an ancient Israelite palace, the king's head bowed in sorrow and recognition, soft lamplight."
+    },
+    {
+      "n": 176,
+      "slug": "lao-tzu-the-best-rulers",
+      "title": "Lao Tzu on the Best Rulers",
+      "prompt": "An ancient Chinese ruler working in the fields beside farmers, a sage watching from beneath a tree, peaceful and harmonious."
+    },
+    {
+      "n": 177,
+      "slug": "confucius-and-mencius",
+      "title": "Confucius and Mencius: Rule by Virtue, Not Fear",
+      "prompt": "Confucius teaching students beneath an apricot tree, the North Star shining in the twilight sky above, a calm ancient Chinese courtyard."
+    },
+    {
+      "n": 178,
+      "slug": "plato-and-the-philosopher-king",
+      "title": "Plato and the Philosopher-King",
+      "prompt": "An ancient Greek philosopher standing on the deck of a ship sailing toward Syracuse at sunset, a scroll in hand, the Sicilian coast ahead."
+    },
+    {
+      "n": 179,
+      "slug": "ashoka-conquest-by-dhamma",
+      "title": "Ashoka: The Conqueror Who Chose Peace",
+      "prompt": "An Indian emperor kneeling in remorse beside a stone pillar carved with the lion capital, a Buddhist monk beside him, a peaceful landscape at dawn."
+    },
+    {
+      "n": 180,
+      "slug": "seneca-and-nero",
+      "title": "Seneca and Nero: A Teacher of Mercy",
+      "prompt": "A Roman Stoic philosopher handing a scroll to a young emperor in a marble room, morning light through columns, a thoughtful tension."
+    },
+    {
+      "n": 181,
+      "slug": "akbar-house-of-worship",
+      "title": "Akbar's House of Worship: All Faiths at One Table",
+      "prompt": "A grand Mughal hall with red sandstone arches where scholars of many faiths sit together on carpets in discussion before an emperor, warm light."
+    },
+    {
+      "n": 182,
+      "slug": "shakespeare-spiritual-wisdom",
+      "title": "The Spiritual Wisdom in Shakespeare's Writing",
+      "prompt": "An Elizabethan writer at a wooden desk by candlelight with a quill and manuscripts, a window open to a starry sky over a theatre, warm and contemplative."
+    },
+    {
+      "n": 183,
+      "slug": "shakespeare-who-was-he",
+      "title": "Shakespeare's Soul: Who Was He Before?",
+      "prompt": "A quill pen resting on an old manuscript beside a candle and a hidden-looking Rosicrucian rose on the book cover, Elizabethan study, mysterious and warm."
+    },
+    {
+      "n": 184,
+      "slug": "the-iliad-and-the-odyssey",
+      "title": "The Iliad and the Odyssey: The Stories and Their Wisdom",
+      "prompt": "An ancient Greek ship with a single sail crossing a calm wine-dark sea at sunset toward a distant island, a lone figure at the prow."
+    },
+    {
+      "n": 185,
+      "slug": "the-spiritual-homer",
+      "title": "The Spiritual Homer: The Odyssey of the Soul",
+      "prompt": "A sea cave of the nymphs with two doors, light streaming in from one, a lone traveller resting at its entrance, ancient Greek coast at dawn."
+    },
+    {
+      "n": 186,
+      "slug": "the-tree-of-life",
+      "title": "The Tree of Life: One Symbol, Many Traditions",
+      "prompt": "A great luminous tree of life with roots in a dark starry ground and branches full of fruit and light, golden sunrise behind it, symbolic and majestic."
+    },
+    {
+      "n": 187,
+      "slug": "the-four-worlds",
+      "title": "The Four Worlds: How the Light Comes Down",
+      "prompt": "Four levels of light descending from a radiant source above to the green Earth below, each layer slightly denser, like a waterfall of light through four terraces."
+    },
+    {
+      "n": 188,
+      "slug": "the-breaking-of-the-vessels",
+      "title": "The Breaking of the Vessels and the Mending of the World",
+      "prompt": "Glowing shards of a broken vessel of light falling as sparks through a starry sky, a pair of human hands on Earth gently gathering the sparks."
+    },
+    {
+      "n": 189,
+      "slug": "tree-of-life-in-scripture",
+      "title": "The Tree of Life in the Bible and the Qur'an",
+      "prompt": "A single beautiful tree beside a clear river in a garden at sunrise, fruit glowing among the leaves, a sense of paradise."
+    },
+    {
+      "n": 190,
+      "slug": "the-world-trees",
+      "title": "The World Trees: Yggdrasil, the Ashvattha, the Bodhi Tree and More",
+      "prompt": "A vast ash tree spanning the sky with many worlds among its branches, beside a fig tree with a meditating figure, cosmic and serene."
+    },
+    {
+      "n": 191,
+      "slug": "the-tree-in-the-western-mysteries",
+      "title": "The Tree in the Western Mysteries",
+      "prompt": "An alchemist's study with an old map of the Tree of Life on the wall, a rose cross, candles, a glass globe and open books, warm golden light."
+    },
+    {
+      "n": 192,
+      "slug": "living-the-tree-of-life",
+      "title": "Living the Tree of Life",
+      "prompt": "A person walking a forest path where ten small glowing lights mark the way, balancing gently on stepping stones across a stream, morning light."
+    },
+    {
+      "n": 193,
+      "slug": "the-32-paths-of-wisdom",
+      "title": "How God Built the Universe: The 22 Letters and the 32 Paths",
+      "prompt": "A dark cosmic void with luminous paths of light weaving between ten glowing spheres, forming a vast sacred structure, the birth of a universe."
+    },
+    {
+      "n": 194,
+      "slug": "sacred-geometry-what-history-records",
+      "title": "Sacred Geometry: What History Records",
+      "prompt": "An old scholar's desk with compass, ruler, ancient geometry diagrams and a carved stone pentagon, candlelight and a window onto Greek ruins."
+    },
+    {
+      "n": 195,
+      "slug": "the-seven-hermetic-principles",
+      "title": "The Seven Hermetic Principles: The Laws Behind Life",
+      "prompt": "An ancient Egyptian temple hall with seven golden columns, each lit by a soft beam of light, an emerald tablet glowing on an altar in the centre."
+    },
+    {
+      "n": 196,
+      "slug": "sacred-texts-what-history-records",
+      "title": "Sacred Texts: What History Records",
+      "prompt": "An old library of ancient scrolls and leather-bound books in Hebrew, Greek and Aramaic on high wooden shelves, a scholar studying by a window, warm light."
+    },
+    {
+      "n": 197,
+      "slug": "why-we-came",
+      "title": "Why We Came: Source Knowing Itself",
+      "prompt": "A single spark of light leaving a radiant golden source in a starry cosmos and travelling toward a small blue Earth, then a soft path of light returning home."
+    },
+    {
+      "n": 198,
+      "slug": "the-human-journey",
+      "title": "The Human Journey: From the First Fires to the First Cities",
+      "prompt": "Early humans gathered around a fire at the mouth of a cave at dusk, one painting animals on the rock wall, stars appearing in the sky."
+    },
+    {
+      "n": 199,
+      "slug": "gobekli-tepe",
+      "title": "Göbekli Tepe: The Temple Before the Cities",
+      "prompt": "The great carved stone T-shaped pillars of Gobekli Tepe in Turkey at sunrise, animal reliefs on the stones, a golden plain beyond."
+    },
+    {
+      "n": 200,
+      "slug": "cradles-of-civilization",
+      "title": "The Cradles of Civilization",
+      "prompt": "A panoramic scene of the first great civilisations side by side: a Sumerian ziggurat, Egyptian pyramids, an Indus city, a Chinese palace and a Maya temple, warm golden light."
+    },
+    {
+      "n": 201,
+      "slug": "the-axial-age",
+      "title": "The Axial Age: When the World Woke Up",
+      "prompt": "Sages of the Axial Age in one golden scene: the Buddha, Lao Tzu, Confucius, a Hebrew prophet and a Greek philosopher each in their own land, under the same sunrise."
+    },
+    {
+      "n": 202,
+      "slug": "atlantis",
+      "title": "Atlantis: The Legend and the Truth",
+      "prompt": "A shining island city of concentric rings of water and land with gleaming temples and harbours, seen at sunset from the sea, majestic and ancient."
+    },
+    {
+      "n": 203,
+      "slug": "lemuria-and-mu",
+      "title": "Lemuria and Mu: The Lost Lands of the Indian and Pacific Oceans",
+      "prompt": "A lush tropical island with ancient stone temples covered in flowers and vines, in a calm Pacific ocean at sunrise, mist and gentle light."
+    },
+    {
+      "n": 204,
+      "slug": "hyperborea",
+      "title": "Hyperborea: The Land Beyond the North Wind",
+      "prompt": "A blessed northern land of golden light beyond snowy mountains, gentle people in white robes in a green valley under a sun that never sets."
+    },
+    {
+      "n": 205,
+      "slug": "reading-the-legends",
+      "title": "How to Read the Legends: Truth, Myth and Memory",
+      "prompt": "An old storyteller reading from a large book by firelight to listening people, scenes from legends glowing faintly in the smoke above."
+    },
+    {
+      "n": 206,
+      "slug": "maat-wisdom-of-egypt",
+      "title": "Ma'at: The Wisdom of Ancient Egypt",
+      "prompt": "An ancient Egyptian scale weighing a heart against a single white feather in a temple hall, golden light, a calm and dignified scene."
+    },
+    {
+      "n": 207,
+      "slug": "sacred-sound-in-stone",
+      "title": "Sacred Sound in Stone: The Singing Chambers",
+      "prompt": "An underground stone temple chamber with smooth curved walls, a priestess humming softly, soft rings of light rippling across the stone, warm torchlight."
+    },
+    {
+      "n": 208,
+      "slug": "the-temple-within",
+      "title": "The Temple Within: A Practice and Honest Questions",
+      "prompt": "A person sitting in meditation inside a glowing temple of light within their own heart, shown as a translucent temple inside a calm meditating silhouette."
     }
   ]
 }

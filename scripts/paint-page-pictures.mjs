@@ -58,20 +58,25 @@ async function paint(prompt) {
 mkdirSync(path.join(dir, folder), { recursive: true });
 const list = readList();
 let painted = 0, skipped = 0, failed = 0;
-for (const p of data.pictures.filter((x) => x.n >= from && x.n <= last)) {
+function remember(p, rel) {
+  if (list.items.some((it) => String(it.file_path || it.file || "").replace(/^\/+|^public\//g, "") === rel)) return;
+  list.items.push({ subject: "New page pictures (Grok Imagine), waiting for Samadhi's approval", subject_slug: folder, file_path: `public/${rel}`,
+    title: `${String(p.n).padStart(3, "0")} · ${p.title} (for /teachings/${p.slug})`, artist_or_photographer: "Grok Imagine (xAI), made for SAMADHI LOVE",
+    license_name: "Original AI artwork made for SAMADHI LOVE", license_link: "", commons_file_page_url: "", changes: "Made from the numbered prompt in scripts/page-pictures.json." });
+  writeList(list); // saved after every picture, so a stopped run loses nothing
+}
+async function one(p) {
   const num = String(p.n).padStart(3, "0");
   const rel = `candidates/${folder}/${num}.jpg`;
   const full = path.join(root, "public", rel);
-  if (existsSync(full)) { skipped++; smallCopy(full); }
-  else {
-    try { writeFileSync(full, await paint(p.prompt)); smallCopy(full); painted++; console.log(`painted ${num} ${p.title}`); }
-    catch (err) { failed++; console.error(`could not paint ${num}: ${err.message}`); continue; }
-  }
-  if (!list.items.some((it) => String(it.file_path || it.file || "").replace(/^\/+|^public\//g, "") === rel)) {
-    list.items.push({ subject: "New page pictures (Grok Imagine), waiting for Samadhi's approval", subject_slug: folder, file_path: `public/${rel}`,
-      title: `${num} · ${p.title} (for /teachings/${p.slug})`, artist_or_photographer: "Grok Imagine (xAI), made for SAMADHI LOVE",
-      license_name: "Original AI artwork made for SAMADHI LOVE", license_link: "", commons_file_page_url: "", changes: "Made from the numbered prompt in scripts/page-pictures.json." });
+  if (existsSync(full)) { skipped++; smallCopy(full); remember(p, rel); return; }
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try { writeFileSync(full, await paint(p.prompt)); smallCopy(full); painted++; console.log(`painted ${num} ${p.title}`); remember(p, rel); return; }
+    catch (err) { if (attempt === 2) { failed++; console.error(`could not paint ${num}: ${err.message}`); } }
   }
 }
+// Four at a time: about a quarter of the waiting.
+const queue = data.pictures.filter((x) => x.n >= from && x.n <= last);
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await one(queue.shift()); }));
 writeList(list);
 console.log(`Done: ${painted} painted, ${skipped} already there, ${failed} failed.`);
