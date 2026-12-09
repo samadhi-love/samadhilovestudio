@@ -4,27 +4,6 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- The door ----------
-  // A natural lightning bolt: a jagged main channel that splits into thinner branches.
-  function bolt(x1, y1, x2, y2, width) {
-    const out = [];
-    const grow = (ax, ay, bx, by, w, depth) => {
-      const pts = [[ax, ay]], steps = Math.max(8, Math.round(Math.hypot(bx - ax, by - ay) / 22));
-      for (let i = 1; i < steps; i++) {
-        const t = i / steps, jag = (Math.random() - 0.5) * 46 * (1 - t * 0.5);
-        pts.push([ax + (bx - ax) * t + jag, ay + (by - ay) * t + (Math.random() - 0.5) * 8]);
-        if (depth < 2 && Math.random() < 0.13) {
-          const [px, py] = pts[pts.length - 1], len = 60 + Math.random() * 160, dir = Math.random() < 0.5 ? -1 : 1;
-          grow(px, py, px + dir * len * (0.5 + Math.random() * 0.6), py + len, w * 0.45, depth + 1);
-        }
-      }
-      pts.push([bx, by]);
-      const d = "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
-      out.push(`<path d="${d}" stroke="#b9a6ff" stroke-width="${(w * 2.6).toFixed(1)}" opacity=".45"/><path d="${d}" stroke="#fffaf0" stroke-width="${w.toFixed(1)}"/>`);
-    };
-    grow(x1, y1, x2, y2, width, 0);
-    return out.join("");
-  }
-
   document.addEventListener("click", (ev) => {
     const door = ev.target.closest && ev.target.closest("[data-tarot-door]");
     if (!door || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
@@ -32,17 +11,27 @@
     ev.preventDefault();
     if (door.classList.contains("opening")) return;
     door.classList.add("opening");
-    const flash = document.createElement("div");
-    flash.className = "tarot-flash"; flash.setAttribute("aria-hidden", "true");
-    const W = innerWidth, H = innerHeight, r = door.getBoundingClientRect();
-    flash.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><defs><filter id="tf-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#tf-glow)" fill="none" stroke-linecap="round" stroke-linejoin="round">${bolt(r.left + r.width * (0.3 + Math.random() * 0.4), -10, r.left + r.width / 2, r.top + r.height * 0.35, 3.2)}</g></svg>`;
-    setTimeout(() => document.body.appendChild(flash), 480);
-    setTimeout(() => { location.href = door.href; }, 1150);
+    // A thin golden line of light appears where the card stood, then widens out until it fills the screen.
+    const r = door.getBoundingClientRect();
+    const light = document.createElement("div");
+    light.className = "tarot-light"; light.setAttribute("aria-hidden", "true");
+    light.style.setProperty("--x", (r.left + r.width / 2) + "px");
+    light.innerHTML = '<span class="tl-glow"></span><span class="tl-line"></span>';
+    setTimeout(() => document.body.appendChild(light), 380);
+    setTimeout(() => { try { sessionStorage.setItem("tarotLight", "1"); } catch {} location.href = door.href; }, 1250);
   });
 
   // ---------- The reading room ----------
   const room = document.querySelector(".tarot-room");
   if (!room) return;
+  // Coming through the door: the room appears out of the golden light.
+  try {
+    if (sessionStorage.getItem("tarotLight") && !calm) {
+      sessionStorage.removeItem("tarotLight");
+      const glow = document.createElement("div"); glow.className = "tarot-arrive"; glow.setAttribute("aria-hidden", "true");
+      document.body.appendChild(glow); setTimeout(() => glow.remove(), 1400);
+    }
+  } catch {}
   const DECK = JSON.parse(document.getElementById("tarot-deck").textContent);
   const SPREADS = JSON.parse(document.getElementById("tarot-spreads").textContent);
   const $ = (s) => room.querySelector(s);
