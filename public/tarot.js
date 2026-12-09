@@ -59,6 +59,9 @@
   const table = $("[data-tr-table]"), reading = $("[data-tr-reading]"), text = $("[data-tr-text]"), note = $("[data-tr-note]");
   const feedback = $("[data-tr-feedback]"), again = $("[data-tr-again]");
   const feedbackHtml = feedback.innerHTML;
+  // Samadhi (Dec 9): "Ask the cards more", up to three follow-up questions about the same cards.
+  const more = $("[data-tr-more]"), qa = $("[data-tr-qa]"), moreForm = $("[data-tr-more-form]"), left = $("[data-tr-left]");
+  let history = [], firstQ = "";
   // Samadhi (Dec 8): the deck waits on the table, face down, until it is shuffled.
   const pileWrap = $("[data-tr-pile-wrap]"), pile = $("[data-tr-pile]");
   const SUIT = { wands: "Wands · Fire", cups: "Cups · Water", swords: "Swords · Air", pentacles: "Pentacles · Earth" };
@@ -82,6 +85,7 @@
     table.className = `tr-table tr-${spreadId}`;
     table.innerHTML = spread.positions.map((p, i) => `<div class="tr-slot tr-pos-${i + 1}"><div class="tr-tile" data-slot="${i}"><span class="tr-tile-back"></span></div><p class="tr-pos">${esc(p)}</p><p class="tr-short" data-short="${i}"></p></div>`).join("");
     reading.hidden = true; text.textContent = ""; note.hidden = true; feedback.hidden = true; feedback.innerHTML = feedbackHtml; again.hidden = true;
+    if (more) { more.hidden = true; qa.innerHTML = ""; history = []; moreForm.querySelector("textarea").disabled = false; moreForm.querySelector("button").disabled = false; left.textContent = "You can ask up to 3 more questions about these same cards."; }
     deckBox.hidden = false;
     if (pileWrap) pileWrap.hidden = true;
     say();
@@ -120,7 +124,8 @@
     busy = true;
     reading.hidden = false; text.textContent = ""; text.classList.add("waiting");
     reading.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-    const body = new URLSearchParams({ question: q.value.trim(), spread: spreadId, cards: JSON.stringify(drawn) });
+    firstQ = q.value.trim();
+    const body = new URLSearchParams({ question: firstQ, spread: spreadId, cards: JSON.stringify(drawn) });
     let full = "";
     const show = () => { text.innerHTML = full.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())}</p>`).join(""); };
     try {
@@ -135,7 +140,7 @@
           let ev; try { ev = JSON.parse(line); } catch { continue; }
           if (ev.type === "text") { text.classList.remove("waiting"); full += ev.text; show(); }
           else if (ev.type === "note") { note.textContent = ev.text; note.hidden = false; }
-          else if (ev.type === "done") feedback.hidden = false;
+          else if (ev.type === "done") { feedback.hidden = false; if (more && !ev.plain) more.hidden = false; }
         }
       }
     } catch { full = full || "The connection was lost. Please try again."; show(); }
@@ -146,6 +151,35 @@
     const b = ev.target.closest("[data-tr-felt]"); if (!b) return;
     fetch("/tarot/feedback", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ felt: b.dataset.trFelt, spread: spreadId, cards: drawn.map((d) => d.id).join(",") }) }).catch(() => {});
     feedback.innerHTML = "<span>Thank you. Your answer helps the reading room grow.</span>";
+  });
+  if (moreForm) moreForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const box = moreForm.querySelector("textarea"), question = box.value.trim();
+    if (!question || busy || history.length >= 3) return;
+    busy = true; box.value = "";
+    const item = document.createElement("div"); item.className = "tr-qa-item";
+    item.innerHTML = `<p class="tr-qa-q">${esc(question)}</p><div class="tr-text tr-qa-a waiting"></div>`;
+    qa.appendChild(item);
+    const out = item.querySelector(".tr-qa-a");
+    let answer = "";
+    const show = () => { out.innerHTML = answer.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())}</p>`).join(""); };
+    try {
+      const res = await fetch("/tarot/ask", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ question, first: firstQ, spread: spreadId, cards: JSON.stringify(drawn), history: JSON.stringify(history) }) });
+      if (!res.ok) { let m = "The question could not be answered right now."; try { m = (await res.json()).error || m; } catch {} answer = m; show(); return; }
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl); buf = buf.slice(nl + 1); let e; try { e = JSON.parse(line); } catch { continue; } if (e.type === "text") { out.classList.remove("waiting"); answer += e.text; show(); } }
+      }
+      history.push({ q: question, a: answer });
+    } catch { answer = answer || "The connection was lost. Please try again."; show(); }
+    finally {
+      out.classList.remove("waiting"); busy = false;
+      const n = 3 - history.length;
+      left.textContent = n > 0 ? `You can ask ${n} more question${n === 1 ? "" : "s"} about these cards.` : "That is three questions for these cards. Let them settle; you can draw a new reading any time.";
+      if (n <= 0) moreForm.querySelector("textarea").disabled = true, moreForm.querySelector("button").disabled = true;
+    }
   });
   $("[data-tr-shuffle]").addEventListener("click", shuffle);
   if (pile) pile.addEventListener("click", shuffle);

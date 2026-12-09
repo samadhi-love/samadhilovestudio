@@ -17,7 +17,8 @@ import { handleSongSharing } from "./lib/song-sharing.js";
 import { scheduleAudioUploadCleanup } from "./lib/song-uploads.js";
 import { openStoredSong } from "./lib/song-upload-storage.js";
 import { handleVisitorGuide, syncGuideSwitch } from "./lib/ai/visitor-guide.js";
-import { handleTarotRead, handleTarotFeedback } from "./lib/ai/tarot-reader.js";
+import { handleTarotRead, handleTarotFeedback, handleTarotAsk } from "./lib/ai/tarot-reader.js";
+import { handlePlaceSearch, handleChartCalc, handleChartRead, handleChartAsk, handleChartFeedback } from "./lib/ai/chart-reader.js";
 import { guideOpen } from "./lib/pages.js";
 import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js";
 import { readBody, parseForm, one } from "./lib/forms.js";
@@ -57,6 +58,7 @@ const files = {
   "/owner.js": ["public/owner.js", "text/javascript; charset=utf-8"],
   "/guide.js": ["public/guide.js", "text/javascript; charset=utf-8"],
   "/tarot.js": ["public/tarot.js", "text/javascript; charset=utf-8"],
+  "/birth-chart.js": ["public/birth-chart.js", "text/javascript; charset=utf-8"],
   "/research.js": ["public/research.js", "text/javascript; charset=utf-8"],
   "/images/chakras.jpg": ["public/images/chakras.jpg", "image/jpeg"],
   "/images/sanat-kumara.jpg": ["public/images/sanat-kumara.jpg", "image/jpeg"],
@@ -357,7 +359,7 @@ export async function handle(req, res) {
   setRequest(origin, pathname === "/" ? "/" : pathname);
   if (pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) return send(res, 200, robotsTxt(isPublic), "text/plain; charset=utf-8", { "Cache-Control": "public, max-age=3600" });
   const isOwner = pathname === "/owner" || pathname.startsWith("/owner/");
-  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname.startsWith("/music/api/") || pathname === "/guide/ask" || pathname === "/tarot/read" || pathname === "/tarot/feedback";
+  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname.startsWith("/music/api/") || pathname === "/guide/ask" || pathname === "/tarot/read" || pathname === "/tarot/feedback" || pathname === "/tarot/ask" || pathname.startsWith("/birth-chart/");
   const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && (isOwner || isShare));
   if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner || isShare ? "GET, HEAD, POST" : "GET, HEAD" });
 
@@ -382,9 +384,16 @@ export async function handle(req, res) {
     if (req.method !== "POST") return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "POST" });
     return handleVisitorGuide(req, res, send, { open: guideOpen });
   }
-  if (pathname === "/tarot/read" || pathname === "/tarot/feedback") {
+  if (pathname === "/tarot/read" || pathname === "/tarot/feedback" || pathname === "/tarot/ask") {
     if (req.method !== "POST") return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "POST" });
-    return pathname === "/tarot/read" ? handleTarotRead(req, res, send) : handleTarotFeedback(req, res, send);
+    return pathname === "/tarot/read" ? handleTarotRead(req, res, send) : pathname === "/tarot/ask" ? handleTarotAsk(req, res, send) : handleTarotFeedback(req, res, send);
+  }
+  // Samadhi (Dec 9, 2026): the Birth Chart room's calculations and readings.
+  if (pathname === "/birth-chart/places") return handlePlaceSearch(req, res, send, url);
+  if (["/birth-chart/chart", "/birth-chart/read", "/birth-chart/ask", "/birth-chart/feedback"].includes(pathname)) {
+    if (req.method !== "POST") return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "POST" });
+    const h = { "/birth-chart/chart": handleChartCalc, "/birth-chart/read": handleChartRead, "/birth-chart/ask": handleChartAsk, "/birth-chart/feedback": handleChartFeedback }[pathname];
+    return h(req, res, send);
   }
   if (pathname === "/guide" || pathname === "/search") await syncGuideSwitch();
   if (pathname === "/library") {
