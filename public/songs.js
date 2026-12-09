@@ -308,9 +308,35 @@
   filters.forEach(function (b) { b.addEventListener("click", function () { applyFilter(b.getAttribute("data-song-filter")); }); });
   if (filters.length) applyFilter("all");
   // ---------- The Book (only on /music). Its controls drive the same single audio element. ----------
+  // Samadhi (Dec 8): a real page turn. The page you are leaving is copied onto a loose sheet that turns over the spine.
+  var calmBook = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sheetOf(leaf) {
+    var c = leaf.cloneNode(true);
+    [c].concat([].slice.call(c.querySelectorAll("*"))).forEach(function (el) {
+      el.removeAttribute("id");
+      [].slice.call(el.attributes).forEach(function (a) { if (/^data-/.test(a.name)) el.removeAttribute(a.name); });
+    });
+    c.removeAttribute("class"); c.className = "bk-leaf";
+    return c;
+  }
+  function turnPage(oldSheet, dir) {
+    var page = bk.leaf.closest(".bk-page") || bk.leaf.parentNode;
+    page.querySelectorAll(".bk-turner").forEach(function (t) { t.remove(); });
+    var t = document.createElement("div");
+    t.className = "bk-turner " + (dir > 0 ? "bk-turner-next" : "bk-turner-prev");
+    t.setAttribute("aria-hidden", "true"); t.inert = true;
+    var face = document.createElement("div"); face.className = "bk-turner-face";
+    face.appendChild(dir > 0 ? oldSheet : sheetOf(bk.leaf));
+    var back = document.createElement("div"); back.className = "bk-turner-back";
+    t.appendChild(face); t.appendChild(back);
+    page.appendChild(t);
+    if (dir < 0) { bk.leaf.style.visibility = "hidden"; }
+    setTimeout(function () { t.remove(); bk.leaf.style.visibility = ""; }, 1250);
+  }
   function showSong(s, dir) {
     if (!bk || !s) return;
     var changed = !shown || shown.id !== s.id;
+    var oldSheet = changed && dir && !calmBook ? sheetOf(bk.leaf) : null;
     shown = s;
     if (window.SongEngagement) window.SongEngagement.showSong(s);
     bk.cover.src = s.cover;
@@ -321,10 +347,7 @@
     bk.guest.hidden = !(community && s.guestName); bk.guest.textContent = community && s.guestName ? "Shared by " + s.guestName : "";
     bk.note.hidden = !s.note; bk.note.textContent = s.note || "";
     bk.lyricsWrap.hidden = !s.lyrics; bk.lyrics.textContent = s.lyrics || ""; bk.lyricsWrap.open = false;
-    if (changed && dir) {
-      bk.leaf.classList.remove("bk-turn-next", "bk-turn-prev"); void bk.leaf.offsetWidth;
-      bk.leaf.classList.add(dir > 0 ? "bk-turn-next" : "bk-turn-prev");
-    }
+    if (changed && dir && oldSheet) turnPage(oldSheet, dir);
   }
   if (book) {
     var bq = function (sel) { return book.querySelector(sel); };
@@ -407,8 +430,19 @@
     if (book.getAttribute("data-bk-selected") && shown) { showSong(shown, 0); view("now", false); }
     coverBtn.addEventListener("click", function () {
       if (!book.classList.contains("is-closed")) return;
+      // Samadhi (Dec 8): the cover swings open slowly on its spine, like a real book, while the pages appear beneath.
+      if (!calmBook) {
+        var br = book.getBoundingClientRect(), cr = coverBtn.getBoundingClientRect();
+        var lid = coverBtn.cloneNode(true);
+        lid.removeAttribute("data-book-open"); lid.removeAttribute("id"); lid.setAttribute("aria-hidden", "true"); lid.tabIndex = -1; lid.inert = true;
+        lid.classList.add("songbook-lid");
+        lid.style.left = (cr.left - br.left) + "px"; lid.style.top = (cr.top - br.top) + "px";
+        lid.style.width = cr.width + "px"; lid.style.height = cr.height + "px";
+        book.appendChild(lid);
+        setTimeout(function () { lid.remove(); }, 2300);
+      }
       book.classList.add("is-opening"); setOpen(true, true);
-      setTimeout(function () { book.classList.remove("is-opening"); }, 900);
+      setTimeout(function () { book.classList.remove("is-opening"); }, 2300);
     });
     if (closeBtn) closeBtn.addEventListener("click", function () { setOpen(false, true); });
 

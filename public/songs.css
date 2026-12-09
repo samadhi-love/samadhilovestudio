@@ -117,8 +117,21 @@ body.songs-has-player .preview-flag { bottom: calc(var(--songs-player-height, 10
 
 /* Open book */
 .songbook-pages { position: relative; }
-.songbook.is-opening .songbook-pages { animation: bk-open .8s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes bk-open { from { opacity: 0; transform: rotateX(8deg) scale(.96); } to { opacity: 1; transform: none; } }
+.songbook.is-opening .songbook-pages { animation: bk-open 1.8s cubic-bezier(.3, .1, .2, 1) both; }
+@keyframes bk-open { 0% { opacity: 0; transform: scale(.97); } 35% { opacity: .15; } 100% { opacity: 1; transform: none; } }
+/* Samadhi (Dec 8): the cover lifts and swings open on its spine, slowly, showing the inside of the cover as it turns. */
+.songbook-lid { display: block !important; position: absolute; z-index: 30; margin: 0; pointer-events: none; transform-origin: left center; backface-visibility: visible;
+  animation: bk-lid 2.2s cubic-bezier(.45, .05, .25, 1) forwards; }
+.songbook-lid .songbook-cover-frame { animation: bk-lid-face 2.2s linear forwards; }
+@keyframes bk-lid {
+  0% { transform: perspective(2200px) rotateY(0) translateY(0); box-shadow: inset 14px 0 18px -8px rgba(0, 0, 0, .65), 0 30px 60px -20px rgba(0, 0, 0, .9); opacity: 1; }
+  12% { transform: perspective(2200px) rotateY(-8deg) translateY(-6px); }
+  49.9% { background: linear-gradient(160deg, #4a2617, #3a1d12 45%, #24110a); }
+  50% { transform: perspective(2200px) rotateY(-90deg) translateY(-6px); background: linear-gradient(100deg, #d9c49a, #efe1bf 40%, #cdb487); }
+  85% { opacity: 1; }
+  100% { transform: perspective(2200px) rotateY(-172deg) translateY(0); background: linear-gradient(100deg, #d9c49a, #efe1bf 40%, #cdb487); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6); opacity: 0; }
+}
+@keyframes bk-lid-face { 0%, 44% { opacity: 1; } 50%, 100% { opacity: 0; } }
 .bk-tabs { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
 .bk-tab { display: none; }
 .bk-tab, .bk-close { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(216, 170, 82, .5); background: transparent; color: var(--ink); font: 600 15px var(--body); cursor: pointer; }
@@ -227,6 +240,21 @@ body.songs-has-player .preview-flag { bottom: calc(var(--songs-player-height, 10
 .bk-msg { margin: 6px 0 0; text-align: center; font-style: italic; color: var(--bk-rubric); }
 .bk-msg:empty { display: none; }
 
+/* Samadhi (Dec 8): a real page turn. A loose sheet with the page you are leaving turns over the spine (left edge). */
+.bk-turner { position: absolute; inset: 0; z-index: 20; transform-origin: left center; transform-style: preserve-3d; pointer-events: none; }
+.bk-turner-next { animation: bk-turn-over 1.2s cubic-bezier(.45, .05, .3, 1) forwards; }
+.bk-turner-prev { animation: bk-turn-back 1.2s cubic-bezier(.45, .05, .3, 1) forwards; }
+.bk-turner-face, .bk-turner-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 0 6px 6px 0; overflow: hidden;
+  background: radial-gradient(130% 90% at 50% 40%, var(--bk-paper) 55%, var(--bk-paper-2)), var(--bk-paper); }
+.bk-turner-face { padding: 34px 34px 30px; display: flex; flex-direction: column; box-shadow: inset 28px 0 30px -24px rgba(70, 40, 10, .55); }
+.bk-turner-back { transform: rotateY(180deg); box-shadow: inset -28px 0 30px -24px rgba(70, 40, 10, .55); }
+.bk-turner-face::after, .bk-turner-back::after { content: ""; position: absolute; inset: 0; pointer-events: none; animation: bk-turn-shade 1.2s ease-in-out forwards; }
+@keyframes bk-turn-over { 0% { transform: perspective(2200px) rotateY(0); } 100% { transform: perspective(2200px) rotateY(-180deg); } }
+@keyframes bk-turn-back { 0% { transform: perspective(2200px) rotateY(-180deg); } 100% { transform: perspective(2200px) rotateY(0); } }
+@keyframes bk-turn-shade { 0% { background: rgba(60, 35, 10, 0); } 50% { background: linear-gradient(90deg, rgba(60, 35, 10, .35), rgba(60, 35, 10, 0) 60%); } 100% { background: rgba(60, 35, 10, 0); } }
+@media (max-width: 767px) { .bk-turner-face { padding: 24px 16px; } }
+@media (prefers-reduced-motion: reduce) { .songbook-lid, .bk-turner { display: none !important; } .songbook.is-opening .songbook-pages { animation: none; } }
+
 /* Soft page turn */
 .bk-leaf.bk-turn-next { animation: bk-turn-next .6s cubic-bezier(.3, .6, .2, 1); }
 .bk-leaf.bk-turn-prev { animation: bk-turn-prev .6s cubic-bezier(.3, .6, .2, 1); transform-origin: right center; }
@@ -318,3 +346,14 @@ body.songs-has-player .preview-flag { bottom: calc(var(--songs-player-height, 10
 .mod-word { display: inline-block; padding: 0 6px; border-radius: 6px; background: #3a1c1c; color: #ffc4c4; font-family: ui-monospace, monospace; }
 .mod-heard summary { cursor: pointer; color: #f2c46d; }
 .mod-heard p { white-space: pre-wrap; }
+
+/* Samadhi (Dec 8): the open book wider than it is tall on computers; a way out of the book besides the back button. */
+.bk-leave { display: inline-flex; align-items: center; margin-right: auto; text-decoration: none; }
+@media (min-width: 768px) {
+  .bk-page { min-height: 0; height: 600px; overflow: hidden; }
+  .bk-page-left { display: flex; flex-direction: column; }
+  .bk-contents { max-height: none; flex: 1; min-height: 0; }
+  .bk-page-right { overflow-y: auto; scrollbar-color: var(--bk-gilt-soft) transparent; }
+  .bk-plate { width: min(200px, 50%); margin-bottom: 10px; }
+  .bk-plate img { height: auto; aspect-ratio: 1; }
+}

@@ -8,7 +8,7 @@
   background: radial-gradient(circle at 50% 46%, #2a2a33 0 40%, #0e0f15 41.5% 43%, #1b1c24 60%, #101118);
   box-shadow: 0 0 0 1px #6b4a12, 0 4px 12px rgba(40,20,0,.35);
 }
-.bk-social [data-song-like].sh-button { --sh-size: 76px; }
+.bk-social [data-song-like].sh-button { --sh-size: 54px; } /* Samadhi (Dec 8): smaller */
 [data-song-like].sh-button:hover, [data-song-like].sh-button:active { transform: none; }
 .sh-knob {
   position: absolute; left: 8.6%; top: 7.7%; width: 82.7%; height: 82.7%;

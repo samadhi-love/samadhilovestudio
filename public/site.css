@@ -1991,3 +1991,14 @@ main:has(> .side-stars) { position: relative; }
 .tr-leave { max-width: 900px; margin: 0 auto 18px; }
 .tr-leave .btn { font-size: 15px; padding: 8px 16px; }
 .tr-fine + .tr-leave, .tr-leave + .tr-fine { margin-top: 18px; }
+
+/* Samadhi (Dec 8): the four home tabs as equal boxes, two on top and two below:
+   Start Here · Explore the Teachings / Listen to the Music · Open Tarot Reading. Phones keep one tab per line. */
+@media (min-width: 700px) {
+  header.hero .stone-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 760px; }
+  header.hero .stone-actions > .btn { width: 100%; box-sizing: border-box; justify-content: center; margin: 0; }
+}
+@media (max-width: 699px) {
+  header.hero .stone-actions { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  header.hero .stone-actions > .btn { width: 100%; box-sizing: border-box; margin: 0; }
+}

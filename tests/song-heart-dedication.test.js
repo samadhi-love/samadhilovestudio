@@ -43,7 +43,7 @@ test("row and now-playing heart buttons render a knob/count without text icons, 
 });
 test("heart sizing, pressed state, gold glow and reduced-motion rules animate only the knob and number", async () => {
   const css = await readFile(path("public/sacred-heart.css"), "utf8");
-  assert.match(css, /--sh-size: 44px/); assert.match(css, /\.bk-social.*--sh-size: 76px/);
+  assert.match(css, /--sh-size: 44px/); assert.match(css, /\.bk-social.*--sh-size: 54px/);
   assert.match(css, /border-radius: 6%/); assert.match(css, /left: 8\.6%; top: 7\.7%; width: 82\.7%; height: 82\.7%/);
   assert.match(css, /top: 54%/); assert.match(css, /--sh-size\) \* \.24/); assert.match(css, /--sh-size\) \* \.19/);
   assert.match(css, /:active \.sh-knob \{ transform: scale\(\.9\); filter: brightness\(\.85\)/);
