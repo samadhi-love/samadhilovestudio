@@ -49,6 +49,8 @@
   const table = $("[data-tr-table]"), reading = $("[data-tr-reading]"), text = $("[data-tr-text]"), note = $("[data-tr-note]");
   const feedback = $("[data-tr-feedback]"), again = $("[data-tr-again]");
   const feedbackHtml = feedback.innerHTML;
+  // Samadhi (Dec 8): the deck waits on the table, face down, until it is shuffled.
+  const pileWrap = $("[data-tr-pile-wrap]"), pile = $("[data-tr-pile]");
   const SUIT = { wands: "Wands · Fire", cups: "Cups · Water", swords: "Swords · Air", pentacles: "Pentacles · Earth" };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const rand = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
@@ -71,6 +73,7 @@
     table.innerHTML = spread.positions.map((p, i) => `<div class="tr-slot tr-pos-${i + 1}"><div class="tr-tile" data-slot="${i}"><span class="tr-tile-back"></span></div><p class="tr-pos">${esc(p)}</p><p class="tr-short" data-short="${i}"></p></div>`).join("");
     reading.hidden = true; text.textContent = ""; note.hidden = true; feedback.hidden = true; feedback.innerHTML = feedbackHtml; again.hidden = true;
     deckBox.hidden = false;
+    if (pileWrap) pileWrap.hidden = true;
     say();
     deckBox.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
   }
@@ -135,7 +138,8 @@
     feedback.innerHTML = "<span>Thank you. Your answer helps the reading room grow.</span>";
   });
   $("[data-tr-shuffle]").addEventListener("click", shuffle);
+  if (pile) pile.addEventListener("click", shuffle);
   $("[data-tr-auto]").addEventListener("click", drawForMe);
-  again.addEventListener("click", () => { table.hidden = true; reading.hidden = true; $(".tr-ask").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); q.focus(); });
+  again.addEventListener("click", () => { table.hidden = true; reading.hidden = true; if (pileWrap) pileWrap.hidden = false; $(".tr-ask").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); q.focus(); });
   fan.addEventListener("click", (ev) => { const b = ev.target.closest(".tr-back"); if (b) pick(+b.dataset.k); });
 })();

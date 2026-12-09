@@ -2002,3 +2002,14 @@ main:has(> .side-stars) { position: relative; }
   header.hero .stone-actions { display: grid; grid-template-columns: 1fr; gap: 12px; }
   header.hero .stone-actions > .btn { width: 100%; box-sizing: border-box; margin: 0; }
 }
+/* Samadhi (Dec 8): the deck waits on the table, face down, as you walk in. */
+.tr-pile-wrap { display: flex; flex-direction: column; align-items: center; margin: 0 auto 30px; }
+.tr-pile-wrap[hidden] { display: none; }
+.tr-pile { position: relative; width: 130px; aspect-ratio: 19 / 32; padding: 0; border: 0; background: none; cursor: pointer; margin-bottom: 18px; }
+.tr-pile-card { position: absolute; inset: 0; border-radius: 8px; border: 1px solid #8f7442;
+  background: radial-gradient(circle, rgba(242, 196, 109, .5) 0 12%, transparent 13%), repeating-linear-gradient(45deg, rgba(242, 196, 109, .16) 0 2px, transparent 2px 7px), linear-gradient(#3a2f4f, #1d1628);
+  transform: translate(calc(var(--n) * -1.5px), calc(var(--n) * -2px)) rotate(calc((var(--n) - 4) * .6deg)); box-shadow: 0 2px 0 #2a1d10, 0 8px 18px rgba(0, 0, 0, .45); transition: transform .3s; }
+.tr-pile:hover .tr-pile-card, .tr-pile:focus-visible .tr-pile-card { transform: translate(calc(var(--n) * -3px), calc(var(--n) * -3.5px)) rotate(calc((var(--n) - 4) * 1.4deg)); }
+.tr-pile:focus-visible { outline: 2px solid #ffe39a; outline-offset: 10px; border-radius: 10px; }
+.tr-pile-note { margin: 0; text-align: center; color: #e8d7b0; font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .tr-pile-card { transition: none; } }
