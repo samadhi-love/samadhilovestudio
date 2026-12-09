@@ -1754,5 +1754,5 @@ test("tarot (Dec 8, 2026): 78 cards with every layer, no Hebrew, a door on the h
   const tarot = pages.route("/tarot", new URLSearchParams());
   assert.match(tarot, /data-tr-shuffle/);
   assert.ok(sitemapPaths().includes("/tarot"));
-  if (/hero-with-portrait/.test(home)) assert.match(home, /class="tarot-door" href="\/tarot"/);
+  assert.match(home, /class="btn stone-btn tarot-tab" href="\/tarot" data-tarot-door/);
 });
