@@ -10,6 +10,7 @@ Read [WRITING-GUIDE.md](WRITING-GUIDE.md) before writing or changing any page.
 ## Run and check
 - Run: `npm install` once (one package: `@replit/object-storage`), then `node server.js` (Node 20+).
 - Check: `npm test` (all tests must pass before publishing).
+- Real offline sound rendering: from the workspace root, `pnpm --filter @workspace/scripts test:sound`. See [fixtures, browser setup and tolerances](docs/sound-offline-checks.md).
 
 ## Settings (Replit Secrets and environment variables; never put them in the code)
 | Name | What it does |

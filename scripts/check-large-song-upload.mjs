@@ -11,6 +11,10 @@ import path from "node:path";
 import os from "node:os";
 
 if (!process.argv.includes("--run")) throw Error("Explicit opt-in required: node scripts/check-large-song-upload.mjs --run");
+if (process.argv.includes("--restart")) {
+  const { checkUploadRestarts } = await import("./upload-restart/check.mjs");
+  await checkUploadRestarts();
+} else {
 const MiB = 1024 * 1024, run = promisify(execFile), marker = "Upload check " + randomUUID();
 const ownerPassword = randomUUID();
 process.env.OWNER_PASSWORD = ownerPassword; // transient fixture process, not stored Secrets
@@ -183,4 +187,5 @@ try {
   assert.equal(recordVersion(after.data), recordVersion(before.data), "All original songs, submissions, settings, posts and links must be identical after cleanup");
   console.log("Original database contents unchanged; temporary test songs/submissions cleaned up.");
   await metadataPool().end();
+}
 }
