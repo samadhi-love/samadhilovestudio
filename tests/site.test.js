@@ -1165,7 +1165,8 @@ test("The Names of God: beside Teachings, ten equal traditions, the Holy Name ne
     assert.ok(!/Yahweh|Jehovah|Yahveh/i.test(page.body), `${t.slug}: no pronunciation of the Holy Name`);
     const imgs = [...(page.body.split('<article class="article">')[1] || "").matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
     // No images of God; only the Indigenous page carries a nature picture (Samadhi's own, light over the prairie).
-    assert.deepEqual(imgs, t.id === "indigenous" ? ["/images/wakan-tanka.jpg"] : [], `${t.slug}: pictures`);
+    // Since Dec 9 2026 the other pages may carry one page picture of pure light and colour (no people), and nothing else.
+    assert.deepEqual(imgs.filter((src) => !/^\/candidates\/page-pictures\/0(1[3-9]|2[0-2])\.w960\.jpg$/.test(src)), t.id === "indigenous" ? ["/images/wakan-tanka.jpg"] : [], `${t.slug}: pictures`);
     // The foot of the page (from "Explore the connection" on) carries no sacred script.
     const foot = page.body.slice(page.body.lastIndexOf("Explore the connection"));
     assert.ok(!/[֐-׿؀-ۿऀ-ॿ਀-੿一-鿿]/.test(foot), `${t.slug}: no sacred script at the foot`);
@@ -1825,7 +1826,8 @@ test("Page pictures (Dec 9): 208 numbered, placed frameless at the top of pages 
   assert.deepEqual(data.pictures.map((p) => p.n), Array.from({ length: 208 }, (_, i) => i + 1));
   const slugs = new Set(categories.flatMap((c) => c.items.map((i) => i.slug)));
   for (const p of data.pictures) assert.ok(slugs.has(p.slug), `${p.n} ${p.slug} is a real page`);
-  assert.equal(pagePictureFor("the-names-of-god-in-islam"), null, "Names of God keep no pictures");
+  const ng = JSON.parse(readFileSync(new URL("../scripts/page-pictures.json", import.meta.url), "utf8")).pictures.filter((p) => p.n >= 13 && p.n <= 22);
+  for (const p of ng) assert.match(p.prompt, /no people, no figures, no faces/, `${p.n}: light only`);
   if (pagePictureFor("archangel-michael")) {
     const page = await call("/teachings/archangel-michael");
     assert.match(page.body, /<figure class="blend-pic"><img src="\/candidates\/page-pictures\/122\.w960\.jpg"/);

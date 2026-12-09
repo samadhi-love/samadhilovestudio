@@ -2,13 +2,14 @@
 // a test of 5 first, then the rest). Realistic, the site's warm golden light, no text, nothing dark or childish.
 //
 //   FAL_KEY must be set in Replit Secrets.   Run:  node scripts/paint-page-pictures.mjs 1-5
+//   To remake pictures already made (the old one is kept as NNN.v1.jpg):  node scripts/paint-page-pictures.mjs 13-22 --again
 //
 // The numbered prompts live in scripts/page-pictures.json (001 = the first page in the prompt doc).
 // Pictures go to public/candidates/page-pictures/NNN.jpg and are listed in public/candidates/candidates.json
 // under "page-pictures", so Samadhi sees them in "Choose your pictures" at /owner/choose. They are NOT placed
 // on any page by this script: each one goes on its page only after Samadhi approves it.
 // Nothing is deleted or replaced: a picture that already exists is skipped, so a second run never pays twice.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +24,7 @@ const data = JSON.parse(readFileSync(path.join(root, "scripts", "page-pictures.j
 const [from, to] = String(process.argv[2] || "").split("-").map((x) => parseInt(x, 10));
 if (!from) { console.error("Say which numbers to paint, for example: node scripts/paint-page-pictures.mjs 1-5"); process.exit(1); }
 const last = to || from;
+const again = process.argv.includes("--again");
 
 const key = process.env.FAL_KEY || process.env.FAL_API_KEY;
 if (!key) { console.error("FAL_KEY is not set. Add your fal.ai key in Replit Secrets as FAL_KEY, then run this again."); process.exit(1); }
@@ -69,6 +71,9 @@ async function one(p) {
   const num = String(p.n).padStart(3, "0");
   const rel = `candidates/${folder}/${num}.jpg`;
   const full = path.join(root, "public", rel);
+  if (existsSync(full) && again) { // --again: keep the old picture as NNN.v1.jpg and paint a new one
+    for (const ext of [".jpg", ".w960.jpg"]) { const f = full.replace(/\.jpg$/, ext); if (existsSync(f)) renameSync(f, f.replace(/(\.w960)?\.jpg$/, ".v1$1.jpg")); }
+  }
   if (existsSync(full)) { skipped++; smallCopy(full); remember(p, rel); return; }
   for (let attempt = 1; attempt <= 2; attempt++) {
     try { writeFileSync(full, await paint(p.prompt)); smallCopy(full); painted++; console.log(`painted ${num} ${p.title}`); remember(p, rel); return; }
