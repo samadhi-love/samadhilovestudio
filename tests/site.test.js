@@ -1810,4 +1810,7 @@ test("Many Paths to the Sacred: its own tab after The Names of God, three pages,
   const main = await call("/teachings/many-paths-to-the-sacred");
   for (const p of ["Judaism", "Christianity", "Islam", "Hindu traditions", "Buddhism", "Jainism", "Sikhism", "Bah", "Zoroastrianism", "Daoism", "Confucian traditions", "Shinto", "Yoruba traditions", "Indigenous spiritual traditions"]) assert.match(main.body, new RegExp(p), p);
   assert.equal((await call("/library?tab=many-paths")).status, 200);
+  // Dec 9 2026: the mystical hearts, the messengers' words, the Golden Rule and Samadhi's vision.
+  for (const p of ["Kabbalah and Hasidism", "Christian mystics", "Sufism", "Bhakti", "One message of love", "The Golden Rule: one law in every faith", "Samadhi&#39;s vision|Samadhi's vision", "not from a prophetic source|do not come from a prophetic source"]) assert.match(main.body, new RegExp(p), p);
+  assert.match((await call("/teachings/how-teachings-are-kept-and-how-they-change")).body, /do not come from a prophetic source/);
 });
