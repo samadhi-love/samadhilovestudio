@@ -2164,3 +2164,14 @@ main:has(> .side-stars) { position: relative; }
           mask-composite: intersect; }
 .article .sl-photo-frame { border: 0; border-radius: 0; box-shadow: none; }
 .article .cover-small { margin-left: auto; margin-right: auto; }
+
+/* Samadhi (Dec 10, 2026): the Arabic reading rooms, right to left. */
+.tarot-room[lang="ar"], .bc-room[lang="ar"] { font-family: "Noto Naskh Arabic", "Amiri", "Geeza Pro", "Arabic Typesetting", "Segoe UI", Tahoma, serif; line-height: 1.85; }
+.tarot-room[lang="ar"] .tr-text, .bc-room[lang="ar"] .tr-text { font-style: normal; }
+.tarot-room[lang="ar"] .tr-text.waiting::after, .tarot-room[lang="ar"] .tr-qa-a.waiting::after { content: "الأوراق تتكلم…"; font-style: normal; }
+.tarot-room[lang="ar"] .tr-qa-q::before { content: "سألت: "; }
+.bc-room[lang="ar"] .tr-text.waiting::after { content: "النجوم تتكلم…"; font-style: normal; }
+.bc-room[lang="ar"] .tr-qa-q::before { content: "سألت: "; }
+.bc-room[lang="ar"] .bc-table th, .bc-room[lang="ar"] .bc-table td { text-align: right; }
+.bc-room[lang="ar"] .bc-wheel { direction: ltr; }
+.bc-room[lang="ar"] .bc-place-list li, .bc-room[lang="ar"] .bc-settings dd { unicode-bidi: plaintext; }
