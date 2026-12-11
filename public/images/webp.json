@@ -517,6 +517,13 @@
   "psnr": 40.1,
   "sha1": "bdb9fffcc1ae93dd"
  },
+ "soul-nautilus.jpg": {
+  "webp": "soul-nautilus.jpg.webp",
+  "bytes": 96616,
+  "original": 226797,
+  "psnr": 40.6,
+  "sha1": "51d3ee7f3ad8c5b2"
+ },
  "soul-stairs.jpg": {
   "webp": "soul-stairs.jpg.webp",
   "bytes": 31560,
