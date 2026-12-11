@@ -74,7 +74,9 @@
 
   let order = [], drawn = [], spreadId = "three", spread = SPREADS.three, busy = false;
 
-  const face = (c, rev) => `<span class="tr-face${rev ? " is-rev" : ""}"><span class="tr-num">${c.arcana === "major" ? esc(c.roman) : c.number <= 10 ? c.number : UI.ranks[c.number - 11]}</span><span class="tr-name">${esc(c.name)}</span><span class="tr-suit">${c.arcana === "major" ? UI.major : SUIT[c.suit]}</span><span class="tr-astro">${esc(c.astro)}</span></span>`;
+  // If a card picture ever fails to load, the written card face underneath shows instead.
+  document.addEventListener("error", (e) => { const t = e.target; if (t && t.matches && t.matches("img[data-tr-pic]")) { t.closest(".tr-face")?.classList.remove("tr-face-pic"); t.remove(); } }, true);
+  const face = (c, rev) => `<span class="tr-face${rev ? " is-rev" : ""}${c.pic ? " tr-face-pic" : ""}">${c.pic ? `<img src="${esc(c.pic)}" alt="${esc(c.name)}" width="360" height="620" decoding="async" data-tr-pic>${UI.lang === "ar" ? `<span class="tr-cap">${esc(c.name)}</span>` : ""}` : ""}<span class="tr-num">${c.arcana === "major" ? esc(c.roman) : c.number <= 10 ? c.number : UI.ranks[c.number - 11]}</span><span class="tr-name">${esc(c.name)}</span><span class="tr-suit">${c.arcana === "major" ? UI.major : SUIT[c.suit]}</span><span class="tr-astro">${esc(c.astro)}</span></span>`;
 
   function shuffle() {
     if (busy) return;

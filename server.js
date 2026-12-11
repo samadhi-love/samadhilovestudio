@@ -272,6 +272,10 @@ const files = {
   "/images/home-cosmic-portrait.jpg": ["public/images/home-cosmic-portrait.jpg", "image/jpeg"],
 };
 
+// Samadhi (Dec 10, 2026): the 78 original 1909 tarot card pictures (public domain).
+for (const suit of ["wands", "cups", "swords", "pentacles"]) for (let r = 1; r <= 14; r++) { const id = `${suit}-${String(r).padStart(2, "0")}`; files[`/images/rws-1909/${id}.jpg`] = [`public/images/rws-1909/${id}.jpg`, "image/jpeg"]; }
+for (let n = 0; n <= 21; n++) { const id = `major-${String(n).padStart(2, "0")}`; files[`/images/rws-1909/${id}.jpg`] = [`public/images/rws-1909/${id}.jpg`, "image/jpeg"]; }
+
 const security = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
