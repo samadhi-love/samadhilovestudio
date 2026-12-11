@@ -82,7 +82,8 @@
     return fetch("/music/api/" + kind, {
       method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify(body)
-    }).then(function (r) { return r.json().then(function (data) { if (!r.ok || !data.ok) throw Error(data.error || "Please try again."); return data; }); });
+    }).catch(function () { throw Error("Song counts could not be updated. Check your connection and try again."); })
+      .then(function (r) { return r.json().then(function (data) { if (!r.ok || !data.ok) throw Error(data.error || "Please try again."); return data; }); });
   }
   function refresh() {
     if (document.hidden || !Object.keys(songs).length) return;
@@ -137,12 +138,14 @@
     if (like) {
       var id = like.getAttribute("data-song-like"), song = songs[id];
       if (!song || busy[id]) return;
-      busy[id] = true; like.disabled = true;
+      // Keep native keyboard focus while the per-song guard blocks duplicate
+      // activation from either copy. Disabling a focused button drops focus.
+      busy[id] = true; like.setAttribute("aria-busy", "true");
       var liking = !song.liked;
       post("like", { id: id, liked: liking }).then(function (data) {
-        apply(data); if (liking && data.liked) beat(id);
+        message(""); apply(data); if (liking && data.liked) beat(id);
       }).catch(function (e) { message(e.message); })
-        .finally(function () { delete busy[id]; like.disabled = false; });
+        .finally(function () { delete busy[id]; like.removeAttribute("aria-busy"); });
       return;
     }
     var share = event.target.closest && event.target.closest("[data-song-share]");

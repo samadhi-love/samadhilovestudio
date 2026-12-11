@@ -53,14 +53,16 @@ test("heart sizing, pressed state, gold glow and reduced-motion rules animate on
   assert.doesNotMatch(css, /\.sh-button\.is-beating\s*\{/);
 });
 
-function heartBrowser({ reduce = false, fail = false } = {}) {
+function heartBrowser({ reduce = false, fail = false, networkFail = false } = {}) {
   const attrs = { "data-song-like": "alpha", "aria-pressed": "false" }, timers = new Map(), requests = [], listeners = {};
+  const transport = { fail, networkFail };
   let timerId = 0;
   const buttons = [0, 1].map(() => {
     const classes = new Set(), count = { textContent: "1,239" }, properties = { ...attrs };
     return { properties, count, classes, disabled: false, offsetWidth: 44,
       classList: { add: x => classes.add(x), remove: x => classes.delete(x), toggle(x, on) { on ? classes.add(x) : classes.delete(x); } },
       getAttribute: x => properties[x], setAttribute: (x, v) => { properties[x] = v; },
+      removeAttribute: x => { delete properties[x]; },
       querySelector(selector) { assert.equal(selector, "[data-like-count]", "no obsolete text icon lookup"); return count; } };
   });
   const plays = { textContent: "" }, likes = { textContent: "" }, message = { textContent: "" };
@@ -74,9 +76,10 @@ function heartBrowser({ reduce = false, fail = false } = {}) {
     clearTimeout(id) { timers.delete(id); },
     fetch: async (url, options) => {
       const body = JSON.parse(options.body); requests.push({ url, body, options });
-      return { ok: !fail, json: async () => fail ? { ok: false, error: "Please try again." } : { ok: true, id: "alpha", likes: body.liked ? 1240 : 1239, plays: 12345, liked: body.liked } };
+      if (transport.networkFail) throw TypeError("Failed to fetch");
+      return { ok: !transport.fail, json: async () => transport.fail ? { ok: false, error: "Please try again." } : { ok: true, id: "alpha", likes: body.liked ? 1240 : 1239, plays: 12345, liked: body.liked } };
     } };
-  return { browser, buttons, timers, requests, message, plays, click: (button = buttons[0]) => listeners.click({ target: { closest: selector => selector === "[data-song-like]" ? button : null } }) };
+  return { browser, buttons, timers, requests, message, plays, transport, click: (button = buttons[0]) => listeners.click({ target: { closest: selector => selector === "[data-song-like]" ? button : null } }) };
 }
 test("successful like beats both copies, updates visible/accessible counts, then stops; unlike never beats", async () => {
   const b = heartBrowser();
@@ -103,6 +106,35 @@ test("reduced-motion likes still update counts without a beat, and failed reques
   const failed = heartBrowser({ fail: true }); vm.runInNewContext(source, failed.browser); failed.click(); await new Promise(setImmediate);
   assert.equal(failed.buttons[0].count.textContent, "1,239"); assert.equal(failed.buttons[0].properties["aria-pressed"], "false");
   assert.equal(failed.buttons[0].disabled, false); assert.equal(failed.message.textContent, "Please try again."); assert.equal(failed.timers.size, 0);
+});
+test("pending likes preserve keyboard focusability and clear busy state after success", async () => {
+  const b = heartBrowser();
+  vm.runInNewContext(await readFile(path("public/song-engagement.js"), "utf8"), b.browser);
+  b.click();
+  assert.equal(b.buttons[0].disabled, false, "a focused native button must not be disabled");
+  assert.equal(b.buttons[0].properties["aria-busy"], "true");
+  b.click(b.buttons[1]);
+  assert.equal(b.requests.length, 1, "the per-song guard protects both copies");
+  await new Promise(setImmediate);
+  assert.equal(b.buttons[0].properties["aria-busy"], undefined);
+});
+test("HTTP and network failures keep verified counts and clear their error on a successful retry", async () => {
+  for (const networkFail of [false, true]) {
+    const b = heartBrowser({ fail: !networkFail, networkFail });
+    vm.runInNewContext(await readFile(path("public/song-engagement.js"), "utf8"), b.browser);
+    b.click(); await new Promise(setImmediate);
+    assert.equal(b.message.textContent, networkFail
+      ? "Song counts could not be updated. Check your connection and try again." : "Please try again.");
+    assert.equal(b.buttons[0].count.textContent, "1,239");
+    assert.equal(b.buttons[0].properties["aria-pressed"], "false");
+    assert.equal(b.buttons[0].properties["aria-busy"], undefined);
+    assert.equal(b.buttons[0].disabled, false);
+    b.transport.fail = false; b.transport.networkFail = false;
+    b.click(); await new Promise(setImmediate);
+    assert.equal(b.message.textContent, "");
+    assert.equal(b.buttons[0].count.textContent, "1,240");
+    assert.equal(b.buttons[0].properties["aria-pressed"], "true");
+  }
 });
 test("dedication preserves the requested text inside the book rather than in outside scrolls", () => {
   const spread = dedicationSpread(), html = songsBody({ songs: [song], genres });
