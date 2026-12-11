@@ -86,3 +86,29 @@ test("the report names a source for every section, and the AI only sees calculat
   assert.equal(buildReport("2026-02-30").error, "That date does not exist. Please check the day and month.");
   assert.ok(buildReport("hello").error);
 });
+
+// Samadhi (Dec 11, 2026): "Ask about your day", up to three follow-up questions, with a "?" that explains it.
+test("Ask about your day: three questions at most, answered from the calculated day, nothing stored", async () => {
+  const { PassThrough } = await import("node:stream");
+  const { handleSacredDayAsk, resetSacredDayLimits } = await import("../lib/ai/sacredday-reader.js");
+  resetSacredDayLimits();
+  const ask = (fields, stream) => new Promise((resolve) => {
+    const req = new PassThrough(); req.headers = { host: "x.test", origin: "https://x.test", "content-type": "application/x-www-form-urlencoded" }; req.socket = { remoteAddress: "9.9.9.9" };
+    let status = 200, body = "";
+    const res = { writableEnded: false, writeHead: (s) => { status = s; }, write: (t) => { body += t; }, end: (t) => { if (t) body += t; res.writableEnded = true; resolve({ status, body }); } };
+    const send = (r, s, b) => { status = s; body = b; resolve({ status, body }); };
+    handleSacredDayAsk(req, res, send, { stream }).catch(() => resolve({ status: 500, body }));
+    req.end(new URLSearchParams(fields).toString());
+  });
+  const four = JSON.stringify([1, 2, 3].map((i) => ({ q: "q" + i, a: "a" + i })));
+  const full = await ask({ date: "2012-12-21", question: "And love?", history: four });
+  assert.equal(full.status, 429);
+  const bad = await ask({ date: "not a date", question: "What does it mean?" });
+  assert.equal(bad.status, 400);
+  const empty = await ask({ date: "2012-12-21", question: "" });
+  assert.equal(empty.status, 400);
+  const page = readFileSync(new URL("../public/sacred-day.js", import.meta.url), "utf8");
+  assert.match(page, /data-sd-help/);
+  assert.match(page, /role="tooltip"/);
+  assert.match(page, /Your question is not stored/);
+});

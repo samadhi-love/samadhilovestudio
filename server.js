@@ -41,7 +41,7 @@ import { scheduleAudioUploadCleanup } from "./lib/song-uploads.js";
 import { openStoredSong } from "./lib/song-upload-storage.js";
 import { handleVisitorGuide, syncGuideSwitch } from "./lib/ai/visitor-guide.js";
 import { handleTarotRead, handleTarotFeedback, handleTarotAsk } from "./lib/ai/tarot-reader.js";
-import { handleSacredDayCalc, handleSacredDayRead } from "./lib/ai/sacredday-reader.js";
+import { handleSacredDayCalc, handleSacredDayRead, handleSacredDayAsk } from "./lib/ai/sacredday-reader.js";
 import { handlePlaceSearch, handleChartCalc, handleChartRead, handleChartAsk, handleChartFeedback } from "./lib/ai/chart-reader.js";
 import { guideOpen } from "./lib/pages.js";
 import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js";
@@ -393,7 +393,7 @@ export async function handle(req, res) {
   setRequest(origin, pathname === "/" ? "/" : pathname);
   if (pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) return send(res, 200, robotsTxt(isPublic), "text/plain; charset=utf-8", { "Cache-Control": "public, max-age=3600" });
   const isOwner = pathname === "/owner" || pathname.startsWith("/owner/");
-  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname.startsWith("/music/api/") || pathname === "/guide/ask" || pathname === "/tarot/read" || pathname === "/tarot/feedback" || pathname === "/tarot/ask" || pathname.startsWith("/birth-chart/") || pathname === "/sacred-day/calc" || pathname === "/sacred-day/read";
+  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname.startsWith("/music/api/") || pathname === "/guide/ask" || pathname === "/tarot/read" || pathname === "/tarot/feedback" || pathname === "/tarot/ask" || pathname.startsWith("/birth-chart/") || pathname === "/sacred-day/calc" || pathname === "/sacred-day/read" || pathname === "/sacred-day/ask";
   const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && (isOwner || isShare));
   if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner || isShare ? "GET, HEAD, POST" : "GET, HEAD" });
 
@@ -430,9 +430,9 @@ export async function handle(req, res) {
     return h(req, res, send);
   }
   // Samadhi (Dec 11, 2026): the Sacred Day room's calculations and combined teaching.
-  if (pathname === "/sacred-day/calc" || pathname === "/sacred-day/read") {
+  if (pathname === "/sacred-day/calc" || pathname === "/sacred-day/read" || pathname === "/sacred-day/ask") {
     if (req.method !== "POST") return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "POST" });
-    return pathname === "/sacred-day/calc" ? handleSacredDayCalc(req, res, send) : handleSacredDayRead(req, res, send);
+    return pathname === "/sacred-day/calc" ? handleSacredDayCalc(req, res, send) : pathname === "/sacred-day/ask" ? handleSacredDayAsk(req, res, send) : handleSacredDayRead(req, res, send);
   }
   if (pathname === "/guide" || pathname === "/search") await syncGuideSwitch();
   if (pathname === "/library") {

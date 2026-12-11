@@ -2206,3 +2206,10 @@ html[dir="rtl"] body { overflow-x: clip; }
 .sd-line { max-width: 900px; margin: 0 auto 20px; }
 .sd-room [hidden] { display: none !important; }
 @media print { .sd-room .sd-form, .sd-room .sd-nav, .sd-room .tr-actions { display: none !important; } }
+/* Samadhi (Dec 11, 2026): the "?" beside "Ask about your day", explained on hover, focus or tap. */
+.sd-help-wrap { position: relative; display: inline-block; vertical-align: middle; margin-inline-start: .35em; }
+.sd-help { width: 1.6em; height: 1.6em; border-radius: 50%; border: 1px solid rgba(232, 200, 120, .7); background: rgba(232, 200, 120, .12); color: #f3d98a; font: 600 .85em/1 Georgia, serif; cursor: help; padding: 0; }
+.sd-help:hover, .sd-help:focus-visible { background: rgba(232, 200, 120, .28); outline: 2px solid rgba(243, 217, 138, .6); outline-offset: 2px; }
+.sd-tip { position: absolute; z-index: 20; inset-inline-start: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: min(300px, 80vw); padding: .75em .9em; border-radius: 10px; background: #1d1630; border: 1px solid rgba(232, 200, 120, .5); color: #f4ead2; font: 400 .95rem/1.5 Georgia, serif; letter-spacing: 0; text-transform: none; text-align: start; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; }
+.sd-help-wrap:hover .sd-tip, .sd-help:focus-visible + .sd-tip, .sd-help-wrap.is-open .sd-tip { opacity: 1; visibility: visible; }
+@media (max-width: 520px) { .sd-tip { inset-inline-start: auto; inset-inline-end: -1em; transform: none; } }
