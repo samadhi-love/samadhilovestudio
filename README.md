@@ -35,6 +35,10 @@ Pictures live in `public/candidates/<folder>/`, with their credits in `public/ca
 - Restore: `npm run restore:pictures` puts back any missing or changed picture (`-- --all` to rewrite every file).
 - Download a zip to your own computer: sign in at `/owner` and tap **Download pictures (zip)**.
 
+## Lighter pictures (WebP twins)
+- `python3 scripts/make-webp.py` (needs Pillow) makes a lighter WebP twin beside each JPG/PNG in `public/images` that it can shrink by 20% or more without a visible change, and lists them in `public/images/webp.json`. Originals are never changed.
+- The server sends the twin to browsers that accept WebP, at the same address; everyone else gets the original. A twin is used only while its original is the exact file it was made from, so a swapped picture simply shows as itself. Run the script again after adding pictures.
+
 ## Star family portraits and star maps
 - `lib/starmaps.js` draws the star map for each of the six star homes from real star positions; it sits beside the telescope photo under "Their home in the sky".
 - `scripts/paint-star-families.mjs` paints 3 portraits per star family (18) with FLUX 1.1 Pro Ultra on fal.ai. Needs `FAL_KEY` in Replit Secrets. Run `node scripts/paint-star-families.mjs`; it skips pictures already painted and never deletes anything. The portraits appear first in Choose your pictures (/owner/choose).

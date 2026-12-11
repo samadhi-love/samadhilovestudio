@@ -4,11 +4,34 @@ import http from "node:http";
 import { startAutoMeaning, nudgeAutoMeaning } from "./lib/ai/autosync.js";
 import { catchUpSoon } from "./lib/ai/schedule.js";
 import { getStore as getAiStore } from "./lib/store.js";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { smallCopyFile } from "./lib/responsive.js";
 // The site's own fonts (audit M1): /fonts/NAME.woff2 and the three font lists.
 const fontFile = (p) => { const m = /^\/fonts\/([a-z0-9-]+)\.(woff2|css)$/.exec(p); return m ? [`public/fonts/${m[1]}.${m[2]}`, m[2] === "css" ? "text/css; charset=utf-8" : "font/woff2"] : null; };
+// Performance (Dec 11): the site's own files are read and fingerprinted once, then kept in memory
+// (they only change with a republish). The lighter WebP twins of pictures are listed in public/images/webp.json.
+const staticCache = new Map();
+let staticBytes = 0;
+const STATIC_CACHE_LIMIT = 48 * 1024 * 1024; // keeps memory use modest; anything beyond is read from disk as before
+async function staticFile(file, { recheck = true } = {}) {
+  const full = path.isAbsolute(file) ? file : path.join(root, file);
+  let hit = staticCache.get(file);
+  // A file swapped while the site runs (a script adding pictures) is noticed: size and date are re-checked each time.
+  if (hit && recheck) { const st = await stat(full); if (st.size !== hit.body.length || st.mtimeMs !== hit.mtime) { staticCache.delete(file); staticBytes -= hit.body.length; hit = null; } }
+  if (!hit) {
+    const body = await readFile(full);
+    // A fingerprint of the file: a browser that already has this version gets a tiny "not changed" reply.
+    const digest = createHash("sha1").update(body).digest();
+    hit = { body, etag: `"${digest.toString("base64url").slice(0, 16)}"`, sha: digest.toString("hex").slice(0, 16), mtime: recheck ? (await stat(full)).mtimeMs : 0 };
+    if (body.length <= 4 * 1024 * 1024 && staticBytes + body.length <= STATIC_CACHE_LIMIT) { staticCache.set(file, hit); staticBytes += body.length; }
+  }
+  return hit;
+}
+let webpTwins = {};
+try { webpTwins = JSON.parse(readFileSync(new URL("./public/images/webp.json", import.meta.url), "utf8")); } catch { webpTwins = {}; }
+const webpTwin = (file) => { const m = /^public\/images\/(.+)$/.exec(file); const t = m && webpTwins[m[1]]; return t ? `public/images/${t.webp}` : null; };
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -217,9 +240,9 @@ const files = {
   "/images/home-sound-scroll.jpg": ["public/images/home-sound-scroll.jpg", "image/jpeg"],
   "/images/home-om-book.jpg": ["public/images/home-om-book.jpg", "image/jpeg"],
   "/images/home-temple-stars.jpg": ["public/images/home-temple-stars.jpg", "image/jpeg"],
-  "/images/about-scroll-top.png": ["public/images/about-scroll-top.png", "image/jpeg"],
-  "/images/about-scroll-mid.png": ["public/images/about-scroll-mid.png", "image/jpeg"],
-  "/images/about-scroll-bot.png": ["public/images/about-scroll-bot.png", "image/jpeg"],
+  "/images/about-scroll-top.png": ["public/images/about-scroll-top.png", "image/png"],
+  "/images/about-scroll-mid.png": ["public/images/about-scroll-mid.png", "image/png"],
+  "/images/about-scroll-bot.png": ["public/images/about-scroll-bot.png", "image/png"],
   "/images/violet-flame.jpg": ["public/images/violet-flame.jpg", "image/jpeg"],
   "/images/wakan-tanka.jpg": ["public/images/wakan-tanka.jpg", "image/jpeg"],
   "/images/sun-cross.jpg": ["public/images/sun-cross.jpg", "image/jpeg"],
@@ -413,15 +436,20 @@ export async function handle(req, res) {
   const family = /^\/images\/star-families\/([a-z0-9-]+)\.jpg$/.exec(pathname);
   const known = files[pathname] || (family && [`public/images/star-families/${family[1]}.jpg`, "image/jpeg"]) || replacementFile(pathname) || smallCopyFile(pathname) || fontFile(pathname);
   if (known) {
-    const [file, type] = known;
+    let [file, type] = known;
+    // Performance (Dec 11): browsers that accept WebP get the lighter twin of a JPG/PNG picture, same address,
+    // same picture (see scripts/make-webp.py). Others get the original.
+    let twin = /^image\/(jpeg|png)$/.test(type) ? webpTwin(file) : null;
+    // The twin is used only while the original is still the picture it was made from.
+    if (twin) { try { if ((await staticFile(file)).sha !== webpTwins[file.slice("public/images/".length)].sha1) twin = null; } catch { twin = null; } }
+    const varyAccept = Boolean(twin);
+    if (twin && /\bimage\/webp\b/.test(String(req.headers.accept || ""))) { file = twin; type = "image/webp"; }
     try {
-      const body = await readFile(path.join(root, file));
-      // A fingerprint of the file: a browser that already has this version gets a tiny "not changed" reply.
-      const etag = `"${createHash("sha1").update(body).digest("base64url").slice(0, 16)}"`;
+      const { body, etag } = await staticFile(file);
       // Audit M2: a versioned file (?v=…) never changes, so it is kept a year; pictures a day (they can be swapped
       // under the same name), checked again cheaply with the fingerprint.
       const cache = /[?&]v=/.test(req.url) || type === "font/woff2" ? "public, max-age=31536000, immutable" : type.startsWith("image/") ? "public, max-age=86400" : "public, max-age=3600";
-      const extra = { "Cache-Control": cache, ETag: etag };
+      const extra = { "Cache-Control": cache, ETag: etag, ...(varyAccept ? { Vary: "Accept" } : {}) };
       if (String(req.headers["if-none-match"] || "").split(/,\s*/).includes(etag)) { res.writeHead(304, { ...security, ...extra }); return res.end(); }
       return send(res, 200, body, type, extra, `${pathname}|${etag}`);
     } catch { return send(res, 404, pages.notFound(), undefined); }
@@ -486,7 +514,14 @@ export async function handle(req, res) {
     if (!full) return send(res, 404, pages.notFound());
     const ext = path.extname(full).toLowerCase();
     const type = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
-    try { return send(res, 200, await readFile(full), type, { "Cache-Control": "public, max-age=86400" }); }
+    try {
+      // Performance (Dec 11): a fingerprint, so a returning visitor's browser re-checks a picture cheaply
+      // instead of downloading it again every day.
+      const { body, etag } = await staticFile(full);
+      const extra = { "Cache-Control": "public, max-age=86400", ETag: etag };
+      if (String(req.headers["if-none-match"] || "").split(/,\s*/).includes(etag)) { res.writeHead(304, { ...security, ...extra }); return res.end(); }
+      return send(res, 200, body, type, extra);
+    }
     catch { return send(res, 404, pages.notFound()); }
   }
 

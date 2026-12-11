@@ -1,0 +1,877 @@
+{
+ "about-scroll-bot.png": {
+  "webp": "about-scroll-bot.png.webp",
+  "bytes": 24116,
+  "original": 163677,
+  "psnr": 40.8,
+  "sha1": "95cac1d3254804fe"
+ },
+ "about-scroll-mid.png": {
+  "webp": "about-scroll-mid.png.webp",
+  "bytes": 100666,
+  "original": 1034890,
+  "psnr": 41.5,
+  "sha1": "06b2687c6c9a33ed"
+ },
+ "about-scroll-top.png": {
+  "webp": "about-scroll-top.png.webp",
+  "bytes": 29340,
+  "original": 174048,
+  "psnr": 41.4,
+  "sha1": "314b67922568696b"
+ },
+ "abraham-tent.jpg": {
+  "webp": "abraham-tent.jpg.webp",
+  "bytes": 211866,
+  "original": 302193,
+  "psnr": 38.2,
+  "sha1": "ead43b492802b8fe"
+ },
+ "ankh.jpg": {
+  "webp": "ankh.jpg.webp",
+  "bytes": 102928,
+  "original": 148193,
+  "psnr": 39.1,
+  "sha1": "9ba2845e8d59bfcd"
+ },
+ "athena-owl.jpg": {
+  "webp": "athena-owl.jpg.webp",
+  "bytes": 175792,
+  "original": 278302,
+  "psnr": 38.8,
+  "sha1": "f07f3e587fd7b15b"
+ },
+ "babaji.jpg": {
+  "webp": "babaji.jpg.webp",
+  "bytes": 16582,
+  "original": 24931,
+  "psnr": 39.3,
+  "sha1": "3de0aca24490ed55"
+ },
+ "breath-deer.jpg": {
+  "webp": "breath-deer.jpg.webp",
+  "bytes": 159972,
+  "original": 234455,
+  "psnr": 38.7,
+  "sha1": "559423bd58f64f06"
+ },
+ "breath-mountains.jpg": {
+  "webp": "breath-mountains.jpg.webp",
+  "bytes": 122448,
+  "original": 203694,
+  "psnr": 39.7,
+  "sha1": "373790615e1291a7"
+ },
+ "breath-ocean.jpg": {
+  "webp": "breath-ocean.jpg.webp",
+  "bytes": 105784,
+  "original": 187632,
+  "psnr": 40.0,
+  "sha1": "3560cbb08202ef2e"
+ },
+ "chakra-1-root.jpg": {
+  "webp": "chakra-1-root.jpg.webp",
+  "bytes": 56466,
+  "original": 91847,
+  "psnr": 38.8,
+  "sha1": "3195bf5f54a10a5a"
+ },
+ "chakra-2-sacral.jpg": {
+  "webp": "chakra-2-sacral.jpg.webp",
+  "bytes": 29618,
+  "original": 61717,
+  "psnr": 40.9,
+  "sha1": "2d0178912d67d4e0"
+ },
+ "chakra-3-solar-plexus.jpg": {
+  "webp": "chakra-3-solar-plexus.jpg.webp",
+  "bytes": 39936,
+  "original": 84909,
+  "psnr": 39.7,
+  "sha1": "f2ca392f6f8883a7"
+ },
+ "chakra-4-heart.jpg": {
+  "webp": "chakra-4-heart.jpg.webp",
+  "bytes": 49218,
+  "original": 87722,
+  "psnr": 39.0,
+  "sha1": "21c0bed71b580353"
+ },
+ "chakra-5-throat.jpg": {
+  "webp": "chakra-5-throat.jpg.webp",
+  "bytes": 27310,
+  "original": 63737,
+  "psnr": 41.0,
+  "sha1": "98019c99d998d0fa"
+ },
+ "chakra-6-third-eye.jpg": {
+  "webp": "chakra-6-third-eye.jpg.webp",
+  "bytes": 41394,
+  "original": 77205,
+  "psnr": 39.9,
+  "sha1": "7b0a94a592a5ad51"
+ },
+ "chakra-7-crown.jpg": {
+  "webp": "chakra-7-crown.jpg.webp",
+  "bytes": 49590,
+  "original": 99889,
+  "psnr": 39.2,
+  "sha1": "09d2509d469fc6c3"
+ },
+ "chakras-meditator.jpg": {
+  "webp": "chakras-meditator.jpg.webp",
+  "bytes": 144902,
+  "original": 255862,
+  "psnr": 38.9,
+  "sha1": "4c481fe8a39911d3"
+ },
+ "chakras.jpg": {
+  "webp": "chakras.jpg.webp",
+  "bytes": 45626,
+  "original": 62230,
+  "psnr": 39.7,
+  "sha1": "c9c819ab94563407"
+ },
+ "child-joy-baby.jpg": {
+  "webp": "child-joy-baby.jpg.webp",
+  "bytes": 117098,
+  "original": 211749,
+  "psnr": 39.9,
+  "sha1": "d8c8ce9af8aca96b"
+ },
+ "child-joy-family.jpg": {
+  "webp": "child-joy-family.jpg.webp",
+  "bytes": 121474,
+  "original": 222335,
+  "psnr": 39.7,
+  "sha1": "a0cad6d496102221"
+ },
+ "child-joy-garden.jpg": {
+  "webp": "child-joy-garden.jpg.webp",
+  "bytes": 144914,
+  "original": 249087,
+  "psnr": 39.1,
+  "sha1": "62f62438155c91fc"
+ },
+ "children-only-love.jpg": {
+  "webp": "children-only-love.jpg.webp",
+  "bytes": 150016,
+  "original": 262781,
+  "psnr": 39.2,
+  "sha1": "67175c210112bfa1"
+ },
+ "cross-of-light.jpg": {
+  "webp": "cross-of-light.jpg.webp",
+  "bytes": 154502,
+  "original": 261768,
+  "psnr": 38.4,
+  "sha1": "0edb8982d8dd2da4"
+ },
+ "daily-lamp.jpg": {
+  "webp": "daily-lamp.jpg.webp",
+  "bytes": 52804,
+  "original": 129617,
+  "psnr": 42.2,
+  "sha1": "12ae6bc6033ccb89"
+ },
+ "dove-lamb.jpg": {
+  "webp": "dove-lamb.jpg.webp",
+  "bytes": 118516,
+  "original": 203856,
+  "psnr": 39.8,
+  "sha1": "dfbdfd3b650d5d70"
+ },
+ "flute-bow-lotus.jpg": {
+  "webp": "flute-bow-lotus.jpg.webp",
+  "bytes": 164740,
+  "original": 260744,
+  "psnr": 39.2,
+  "sha1": "f8f3f38b736c2fe3"
+ },
+ "greed-gold.jpg": {
+  "webp": "greed-gold.jpg.webp",
+  "bytes": 111074,
+  "original": 188103,
+  "psnr": 40.0,
+  "sha1": "0b172ab2dd7675a5"
+ },
+ "heart-light.jpg": {
+  "webp": "heart-light.jpg.webp",
+  "bytes": 41060,
+  "original": 121031,
+  "psnr": 42.8,
+  "sha1": "5b38ae1ae7f2b1bd"
+ },
+ "hero-galaxy.jpg": {
+  "webp": "hero-galaxy.jpg.webp",
+  "bytes": 52720,
+  "original": 72857,
+  "psnr": 39.6,
+  "sha1": "8e2a85b6abf7a6cc"
+ },
+ "hero-portrait.jpg": {
+  "webp": "hero-portrait.jpg.webp",
+  "bytes": 87168,
+  "original": 323318,
+  "psnr": 43.0,
+  "sha1": "37196dab50fe76ff"
+ },
+ "hero-scroll.jpg": {
+  "webp": "hero-scroll.jpg.webp",
+  "bytes": 176388,
+  "original": 286694,
+  "psnr": 38.9,
+  "sha1": "f90ab554cf819826"
+ },
+ "hoarding-alone.jpg": {
+  "webp": "hoarding-alone.jpg.webp",
+  "bytes": 199042,
+  "original": 286291,
+  "psnr": 38.5,
+  "sha1": "d4887604d2468f56"
+ },
+ "home-om-book.jpg": {
+  "webp": "home-om-book.jpg.webp",
+  "bytes": 76650,
+  "original": 109850,
+  "psnr": 38.1,
+  "sha1": "25109fadecda653e"
+ },
+ "home-temple-stars.jpg": {
+  "webp": "home-temple-stars.jpg.webp",
+  "bytes": 69112,
+  "original": 102009,
+  "psnr": 38.2,
+  "sha1": "a7e74fc8a24f465c"
+ },
+ "i-am-chart.jpg": {
+  "webp": "i-am-chart.jpg.webp",
+  "bytes": 101178,
+  "original": 237082,
+  "psnr": 39.9,
+  "sha1": "4533c4f736b146d7"
+ },
+ "isaac-well.jpg": {
+  "webp": "isaac-well.jpg.webp",
+  "bytes": 193696,
+  "original": 282242,
+  "psnr": 38.5,
+  "sha1": "4ba87e9b846c2a36"
+ },
+ "jacob-ladder.jpg": {
+  "webp": "jacob-ladder.jpg.webp",
+  "bytes": 226794,
+  "original": 324829,
+  "psnr": 38.0,
+  "sha1": "9674f87f96d05417"
+ },
+ "john-jordan.jpg": {
+  "webp": "john-jordan.jpg.webp",
+  "bytes": 177672,
+  "original": 281610,
+  "psnr": 38.3,
+  "sha1": "43cb9890ce4a15af"
+ },
+ "library-column.png": {
+  "webp": "library-column.png.webp",
+  "bytes": 62240,
+  "original": 337294,
+  "psnr": 46.0,
+  "sha1": "9c499df829b340cc"
+ },
+ "library-desk.jpg": {
+  "webp": "library-desk.jpg.webp",
+  "bytes": 137692,
+  "original": 214540,
+  "psnr": 39.3,
+  "sha1": "d18e123d0936e665"
+ },
+ "lotus-sunrise.jpg": {
+  "webp": "lotus-sunrise.jpg.webp",
+  "bytes": 54460,
+  "original": 126257,
+  "psnr": 42.1,
+  "sha1": "71421e5fc84855cf"
+ },
+ "man-without-bread.jpg": {
+  "webp": "man-without-bread.jpg.webp",
+  "bytes": 129340,
+  "original": 210960,
+  "psnr": 39.9,
+  "sha1": "d6deb3313c4ea843"
+ },
+ "mary-lily.jpg": {
+  "webp": "mary-lily.jpg.webp",
+  "bytes": 100630,
+  "original": 186279,
+  "psnr": 40.8,
+  "sha1": "495096525072e9c6"
+ },
+ "new-heart.jpg": {
+  "webp": "new-heart.jpg.webp",
+  "bytes": 169984,
+  "original": 250910,
+  "psnr": 38.7,
+  "sha1": "86383e78bff4cd90"
+ },
+ "noah-ark.jpg": {
+  "webp": "noah-ark.jpg.webp",
+  "bytes": 137826,
+  "original": 234900,
+  "psnr": 39.0,
+  "sha1": "4c4015412502bcb4"
+ },
+ "numerology-nine.jpg": {
+  "webp": "numerology-nine.jpg.webp",
+  "bytes": 129380,
+  "original": 236837,
+  "psnr": 39.2,
+  "sha1": "cdcf6a530f676007"
+ },
+ "om-coin.png": {
+  "webp": "om-coin.png.webp",
+  "bytes": 16606,
+  "original": 26127,
+  "psnr": 99.0,
+  "sha1": "175086f02b5c88c2"
+ },
+ "peace-dove.jpg": {
+  "webp": "peace-dove.jpg.webp",
+  "bytes": 27358,
+  "original": 76300,
+  "psnr": 44.3,
+  "sha1": "fd4444e00bd86236"
+ },
+ "plant-medicine/brain.jpg": {
+  "webp": "plant-medicine/brain.jpg.webp",
+  "bytes": 148516,
+  "original": 186918,
+  "psnr": 38.2,
+  "sha1": "82c3ddb707db20f6"
+ },
+ "plant-medicine/integration.jpg": {
+  "webp": "plant-medicine/integration.jpg.webp",
+  "bytes": 106412,
+  "original": 151107,
+  "psnr": 39.2,
+  "sha1": "51d1b640b0a2fe8c"
+ },
+ "plant-medicine/lsd.jpg": {
+  "webp": "plant-medicine/lsd.jpg.webp",
+  "bytes": 115786,
+  "original": 171450,
+  "psnr": 39.3,
+  "sha1": "48a9995d1220ba8a"
+ },
+ "plant-medicine/overview.jpg": {
+  "webp": "plant-medicine/overview.jpg.webp",
+  "bytes": 126982,
+  "original": 164866,
+  "psnr": 38.7,
+  "sha1": "8834b80b4d16f98a"
+ },
+ "plant-medicine/psilocybin.jpg": {
+  "webp": "plant-medicine/psilocybin.jpg.webp",
+  "bytes": 115084,
+  "original": 155919,
+  "psnr": 39.0,
+  "sha1": "900cd72278a32ecd"
+ },
+ "plant-medicine/safety.jpg": {
+  "webp": "plant-medicine/safety.jpg.webp",
+  "bytes": 97188,
+  "original": 144655,
+  "psnr": 39.6,
+  "sha1": "496c0b8a1abab070"
+ },
+ "pyramid-chamber-light.jpg": {
+  "webp": "pyramid-chamber-light.jpg.webp",
+  "bytes": 319422,
+  "original": 420169,
+  "psnr": 38.3,
+  "sha1": "4674750b138f4c43"
+ },
+ "rose-cross.jpg": {
+  "webp": "rose-cross.jpg.webp",
+  "bytes": 114588,
+  "original": 203083,
+  "psnr": 39.7,
+  "sha1": "ac7e1de29d15b018"
+ },
+ "rose-heart.jpg": {
+  "webp": "rose-heart.jpg.webp",
+  "bytes": 55464,
+  "original": 137760,
+  "psnr": 42.1,
+  "sha1": "dc5e4400b3b9a6b2"
+ },
+ "sacred-books.jpg": {
+  "webp": "sacred-books.jpg.webp",
+  "bytes": 83414,
+  "original": 148232,
+  "psnr": 41.6,
+  "sha1": "29d8652de403b5ee"
+ },
+ "sacred-fire.jpg": {
+  "webp": "sacred-fire.jpg.webp",
+  "bytes": 165916,
+  "original": 266158,
+  "psnr": 38.9,
+  "sha1": "42635bb93e38c823"
+ },
+ "sacred-hearts.jpg": {
+  "webp": "sacred-hearts.jpg.webp",
+  "bytes": 77826,
+  "original": 120768,
+  "psnr": 38.2,
+  "sha1": "b4448f5fc062e145"
+ },
+ "sanat-kumara.jpg": {
+  "webp": "sanat-kumara.jpg.webp",
+  "bytes": 137816,
+  "original": 289540,
+  "psnr": 39.9,
+  "sha1": "b44ae1b3ce80a22a"
+ },
+ "sea-plastic.jpg": {
+  "webp": "sea-plastic.jpg.webp",
+  "bytes": 215664,
+  "original": 308477,
+  "psnr": 38.2,
+  "sha1": "23e211922ea0b803"
+ },
+ "seven-heavens.jpg": {
+  "webp": "seven-heavens.jpg.webp",
+  "bytes": 132810,
+  "original": 239283,
+  "psnr": 38.9,
+  "sha1": "6ff5e2b0d725f498"
+ },
+ "sign-book.png": {
+  "webp": "sign-book.png.webp",
+  "bytes": 24552,
+  "original": 36719,
+  "psnr": 99.0,
+  "sha1": "73818cf1fbb9e229"
+ },
+ "sign-breath.png": {
+  "webp": "sign-breath.png.webp",
+  "bytes": 15750,
+  "original": 25265,
+  "psnr": 99.0,
+  "sha1": "7ebb43ba638f9719"
+ },
+ "sign-compass.png": {
+  "webp": "sign-compass.png.webp",
+  "bytes": 8192,
+  "original": 33624,
+  "psnr": 40.8,
+  "sha1": "930f71e41331c3d5"
+ },
+ "sign-flame.png": {
+  "webp": "sign-flame.png.webp",
+  "bytes": 21414,
+  "original": 29953,
+  "psnr": 99.0,
+  "sha1": "f3200eb579e532f3"
+ },
+ "sign-flower.png": {
+  "webp": "sign-flower.png.webp",
+  "bytes": 8580,
+  "original": 34308,
+  "psnr": 40.8,
+  "sha1": "ad37ea8e6b9d2b0e"
+ },
+ "sign-laurel.png": {
+  "webp": "sign-laurel.png.webp",
+  "bytes": 8036,
+  "original": 32224,
+  "psnr": 40.5,
+  "sha1": "4e30b35ceffd5172"
+ },
+ "sign-lotus.png": {
+  "webp": "sign-lotus.png.webp",
+  "bytes": 7752,
+  "original": 32201,
+  "psnr": 41.1,
+  "sha1": "8052c1022aac4e1f"
+ },
+ "sign-temple.png": {
+  "webp": "sign-temple.png.webp",
+  "bytes": 6110,
+  "original": 30648,
+  "psnr": 40.4,
+  "sha1": "49bcae32673276c6"
+ },
+ "silver-cord.jpg": {
+  "webp": "silver-cord.jpg.webp",
+  "bytes": 56752,
+  "original": 146712,
+  "psnr": 41.8,
+  "sha1": "4e39d15032fa3ebd"
+ },
+ "song-default.png": {
+  "webp": "song-default.png.webp",
+  "bytes": 15308,
+  "original": 37178,
+  "psnr": 40.1,
+  "sha1": "bdb9fffcc1ae93dd"
+ },
+ "soul-stairs.jpg": {
+  "webp": "soul-stairs.jpg.webp",
+  "bytes": 31560,
+  "original": 106950,
+  "psnr": 43.8,
+  "sha1": "c773b8f581309d67"
+ },
+ "sound-bowls.jpg": {
+  "webp": "sound-bowls.jpg.webp",
+  "bytes": 139340,
+  "original": 205053,
+  "psnr": 39.9,
+  "sha1": "19375990747b6b5c"
+ },
+ "sound-crystal.jpg": {
+  "webp": "sound-crystal.jpg.webp",
+  "bytes": 99316,
+  "original": 182740,
+  "psnr": 40.3,
+  "sha1": "634f796267d7ef87"
+ },
+ "sound-forks.jpg": {
+  "webp": "sound-forks.jpg.webp",
+  "bytes": 71894,
+  "original": 161645,
+  "psnr": 41.2,
+  "sha1": "e89002a11b06c927"
+ },
+ "sound-gong.jpg": {
+  "webp": "sound-gong.jpg.webp",
+  "bytes": 164536,
+  "original": 251808,
+  "psnr": 38.6,
+  "sha1": "4cb2bbb64681de8f"
+ },
+ "sound-ripples.jpg": {
+  "webp": "sound-ripples.jpg.webp",
+  "bytes": 50292,
+  "original": 110463,
+  "psnr": 42.2,
+  "sha1": "ab019d7c9eaeb979"
+ },
+ "star-essassani.jpg": {
+  "webp": "star-essassani.jpg.webp",
+  "bytes": 125578,
+  "original": 222328,
+  "psnr": 39.4,
+  "sha1": "dd61e56287d14058"
+ },
+ "star-families/andromedans.jpg": {
+  "webp": "star-families/andromedans.jpg.webp",
+  "bytes": 83732,
+  "original": 123146,
+  "psnr": 40.0,
+  "sha1": "91a0b252fc5e506c"
+ },
+ "star-families/arcturians.jpg": {
+  "webp": "star-families/arcturians.jpg.webp",
+  "bytes": 76440,
+  "original": 116777,
+  "psnr": 40.1,
+  "sha1": "d0478728b163bcaf"
+ },
+ "star-families/humans.jpg": {
+  "webp": "star-families/humans.jpg.webp",
+  "bytes": 72280,
+  "original": 108533,
+  "psnr": 39.3,
+  "sha1": "3ddd7a499f4da8fc"
+ },
+ "star-families/lyrans.jpg": {
+  "webp": "star-families/lyrans.jpg.webp",
+  "bytes": 98170,
+  "original": 129796,
+  "psnr": 38.6,
+  "sha1": "b45d394260ecad23"
+ },
+ "star-families/orions-of-light.jpg": {
+  "webp": "star-families/orions-of-light.jpg.webp",
+  "bytes": 108378,
+  "original": 149453,
+  "psnr": 39.4,
+  "sha1": "6eb3b46e31aa7bd2"
+ },
+ "star-families/pleiadians.jpg": {
+  "webp": "star-families/pleiadians.jpg.webp",
+  "bytes": 113644,
+  "original": 149346,
+  "psnr": 39.1,
+  "sha1": "96fa950ba4c3a1c9"
+ },
+ "star-families/sirians.jpg": {
+  "webp": "star-families/sirians.jpg.webp",
+  "bytes": 78642,
+  "original": 118010,
+  "psnr": 40.4,
+  "sha1": "ed35e43d4ffd2a84"
+ },
+ "star-federation-spare-1.jpg": {
+  "webp": "star-federation-spare-1.jpg.webp",
+  "bytes": 87766,
+  "original": 181565,
+  "psnr": 40.4,
+  "sha1": "cfe86ba0089ab5d9"
+ },
+ "star-federation-spare-2.jpg": {
+  "webp": "star-federation-spare-2.jpg.webp",
+  "bytes": 110198,
+  "original": 215890,
+  "psnr": 39.8,
+  "sha1": "6565085968f06f5c"
+ },
+ "star-federation.jpg": {
+  "webp": "star-federation.jpg.webp",
+  "bytes": 131074,
+  "original": 232563,
+  "psnr": 39.2,
+  "sha1": "f238f814ce6a372a"
+ },
+ "star-shadow-light.jpg": {
+  "webp": "star-shadow-light.jpg.webp",
+  "bytes": 53922,
+  "original": 132700,
+  "psnr": 42.3,
+  "sha1": "db0d15fee2708433"
+ },
+ "step-pyramid-saqqara.jpg": {
+  "webp": "step-pyramid-saqqara.jpg.webp",
+  "bytes": 285200,
+  "original": 375312,
+  "psnr": 38.3,
+  "sha1": "ad798bf1531bbc29"
+ },
+ "sunrise-praise.jpg": {
+  "webp": "sunrise-praise.jpg.webp",
+  "bytes": 104228,
+  "original": 208436,
+  "psnr": 39.8,
+  "sha1": "9502a957a95e8132"
+ },
+ "tau-cross.jpg": {
+  "webp": "tau-cross.jpg.webp",
+  "bytes": 116310,
+  "original": 178017,
+  "psnr": 40.4,
+  "sha1": "ae7c0ff618fcffb0"
+ },
+ "temple-jerusalem.jpg": {
+  "webp": "temple-jerusalem.jpg.webp",
+  "bytes": 178848,
+  "original": 266712,
+  "psnr": 38.0,
+  "sha1": "d882951b6ca51b20"
+ },
+ "theosophy-blavatsky-desk.jpg": {
+  "webp": "theosophy-blavatsky-desk.jpg.webp",
+  "bytes": 160150,
+  "original": 237696,
+  "psnr": 40.0,
+  "sha1": "43c04f5c15874406"
+ },
+ "veil-channeling.jpg": {
+  "webp": "veil-channeling.jpg.webp",
+  "bytes": 90042,
+  "original": 175517,
+  "psnr": 40.4,
+  "sha1": "5d304afdfb0b0e65"
+ },
+ "veil-eye.jpg": {
+  "webp": "veil-eye.jpg.webp",
+  "bytes": 238606,
+  "original": 305233,
+  "psnr": 39.6,
+  "sha1": "2781105918ecb10f"
+ },
+ "veil-language.jpg": {
+  "webp": "veil-language.jpg.webp",
+  "bytes": 161432,
+  "original": 277083,
+  "psnr": 38.4,
+  "sha1": "1b170c1198807191"
+ },
+ "veil-tunnel.jpg": {
+  "webp": "veil-tunnel.jpg.webp",
+  "bytes": 151204,
+  "original": 256152,
+  "psnr": 38.8,
+  "sha1": "648d34a7d6a9e144"
+ },
+ "violet-flame.jpg": {
+  "webp": "violet-flame.jpg.webp",
+  "bytes": 103258,
+  "original": 191068,
+  "psnr": 40.1,
+  "sha1": "d8b5d473f6348208"
+ },
+ "wakan-tanka.jpg": {
+  "webp": "wakan-tanka.jpg.webp",
+  "bytes": 89738,
+  "original": 152947,
+  "psnr": 38.2,
+  "sha1": "200f160a69e7707b"
+ },
+ "world-soul-cross.jpg": {
+  "webp": "world-soul-cross.jpg.webp",
+  "bytes": 149982,
+  "original": 259880,
+  "psnr": 38.6,
+  "sha1": "256a22d7eef96596"
+ },
+ "xp-42-doors.jpg": {
+  "webp": "xp-42-doors.jpg.webp",
+  "bytes": 204412,
+  "original": 300610,
+  "psnr": 38.1,
+  "sha1": "cd4a58964b5330d9"
+ },
+ "xp-alchemy.jpg": {
+  "webp": "xp-alchemy.jpg.webp",
+  "bytes": 176116,
+  "original": 269856,
+  "psnr": 38.5,
+  "sha1": "0d6cb12801b41ede"
+ },
+ "xp-angkor.jpg": {
+  "webp": "xp-angkor.jpg.webp",
+  "bytes": 146628,
+  "original": 249294,
+  "psnr": 38.7,
+  "sha1": "9f3916c47aa99474"
+ },
+ "xp-ashram-door.jpg": {
+  "webp": "xp-ashram-door.jpg.webp",
+  "bytes": 172776,
+  "original": 274219,
+  "psnr": 38.4,
+  "sha1": "00a38d0ab63527a9"
+ },
+ "xp-astrolabe.jpg": {
+  "webp": "xp-astrolabe.jpg.webp",
+  "bytes": 126590,
+  "original": 215682,
+  "psnr": 39.7,
+  "sha1": "cb38091c5163ea7f"
+ },
+ "xp-cairo-study.jpg": {
+  "webp": "xp-cairo-study.jpg.webp",
+  "bytes": 155918,
+  "original": 259019,
+  "psnr": 39.0,
+  "sha1": "9f181f5e34cb8a85"
+ },
+ "xp-cordoba.jpg": {
+  "webp": "xp-cordoba.jpg.webp",
+  "bytes": 143982,
+  "original": 251498,
+  "psnr": 39.4,
+  "sha1": "4eab194893e31a40"
+ },
+ "xp-desert-arch.jpg": {
+  "webp": "xp-desert-arch.jpg.webp",
+  "bytes": 176170,
+  "original": 276057,
+  "psnr": 38.5,
+  "sha1": "91735050c91b6cf0"
+ },
+ "xp-desert-cell.jpg": {
+  "webp": "xp-desert-cell.jpg.webp",
+  "bytes": 192314,
+  "original": 288803,
+  "psnr": 38.0,
+  "sha1": "cb44e2570c65f743"
+ },
+ "xp-forest-whistle.jpg": {
+  "webp": "xp-forest-whistle.jpg.webp",
+  "bytes": 189274,
+  "original": 290353,
+  "psnr": 38.4,
+  "sha1": "f774462970f96b92"
+ },
+ "xp-gnostic-jar.jpg": {
+  "webp": "xp-gnostic-jar.jpg.webp",
+  "bytes": 156810,
+  "original": 249301,
+  "psnr": 38.6,
+  "sha1": "cf8b469f3133c7b7"
+ },
+ "xp-holy-lights.jpg": {
+  "webp": "xp-holy-lights.jpg.webp",
+  "bytes": 129962,
+  "original": 225880,
+  "psnr": 39.0,
+  "sha1": "e2fd231d6255f8a8"
+ },
+ "xp-lotus-sea.jpg": {
+  "webp": "xp-lotus-sea.jpg.webp",
+  "bytes": 91828,
+  "original": 188898,
+  "psnr": 40.2,
+  "sha1": "005195f8f2b3128b"
+ },
+ "xp-lyre-stars.jpg": {
+  "webp": "xp-lyre-stars.jpg.webp",
+  "bytes": 158472,
+  "original": 267529,
+  "psnr": 39.2,
+  "sha1": "aa45b553046a494d"
+ },
+ "xp-machu-picchu.jpg": {
+  "webp": "xp-machu-picchu.jpg.webp",
+  "bytes": 180296,
+  "original": 281126,
+  "psnr": 38.1,
+  "sha1": "9cc01e0fb69aefa8"
+ },
+ "xp-persian-library.jpg": {
+  "webp": "xp-persian-library.jpg.webp",
+  "bytes": 206112,
+  "original": 302667,
+  "psnr": 38.0,
+  "sha1": "e8f13d09e2d3c5b6"
+ },
+ "xp-prayer-beads.jpg": {
+  "webp": "xp-prayer-beads.jpg.webp",
+  "bytes": 131996,
+  "original": 222789,
+  "psnr": 39.6,
+  "sha1": "c6de85f4850a0598"
+ },
+ "xp-rock-temple.jpg": {
+  "webp": "xp-rock-temple.jpg.webp",
+  "bytes": 173356,
+  "original": 271483,
+  "psnr": 38.4,
+  "sha1": "272823d1d6b24800"
+ },
+ "xp-stonehenge.jpg": {
+  "webp": "xp-stonehenge.jpg.webp",
+  "bytes": 113630,
+  "original": 205983,
+  "psnr": 39.5,
+  "sha1": "0d437b19a620157b"
+ },
+ "xp-weighing-heart.jpg": {
+  "webp": "xp-weighing-heart.jpg.webp",
+  "bytes": 132378,
+  "original": 229610,
+  "psnr": 39.3,
+  "sha1": "7fe98be460e60236"
+ },
+ "zoroaster.jpg": {
+  "webp": "zoroaster.jpg.webp",
+  "bytes": 70660,
+  "original": 92708,
+  "psnr": 38.0,
+  "sha1": "f04c7c0014d315d2"
+ }
+}

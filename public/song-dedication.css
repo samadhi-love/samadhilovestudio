@@ -1,5 +1,5 @@
 /* Google's Great Vibes is hosted locally, like the existing site fonts. */
-@font-face { font-family: "Great Vibes"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/great-vibes-400-normal.ttf") format("truetype"); }
+@font-face { font-family: "Great Vibes"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/great-vibes-400-normal.woff2") format("woff2"), url("/fonts/great-vibes-400-normal.ttf") format("truetype"); }
 /* Dedication spread inside the Book of Songs. Scoped to .bk-dedication-* / .bk-ded-* / .bk-spread-tabs / .bk-expression-quiet. */
 [data-book-spread][hidden] { display: none !important; }
 

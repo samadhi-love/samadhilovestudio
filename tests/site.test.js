@@ -1852,3 +1852,29 @@ test("Those Who Came From the Heavens: its own tab after Pyramids, six pages, so
   assert.match((await call("/teachings/the-ancient-astronaut-teaching")).body, /Heiser/);
   assert.equal((await call("/library?tab=came-from-the-heavens")).status, 200);
 });
+
+// Performance (Dec 11, 2026): lighter WebP twins at the same address; the original picture stays for everyone else.
+test("pictures: browsers that accept WebP get the lighter twin, others the original, and the twin matches its original", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { createHash } = await import("node:crypto");
+  const list = JSON.parse(readFileSync(new URL("../public/images/webp.json", import.meta.url), "utf8"));
+  assert.ok(Object.keys(list).length > 50);
+  for (const [name, t] of Object.entries(list)) {
+    const original = readFileSync(new URL(`../public/images/${name}`, import.meta.url));
+    assert.equal(createHash("sha1").update(original).digest("hex").slice(0, 16), t.sha1, `${name}: twin made from this exact picture`);
+    assert.ok(readFileSync(new URL(`../public/images/${t.webp}`, import.meta.url)).length < original.length * 0.8, `${name}: twin is lighter`);
+  }
+  const webp = await call("/images/about-scroll-mid.png", { headers: { accept: "image/avif,image/webp,*/*" } });
+  assert.equal(webp.status, 200); assert.equal(webp.headers["Content-Type"], "image/webp"); assert.equal(webp.headers.Vary, "Accept");
+  const png = await call("/images/about-scroll-mid.png", { headers: { accept: "image/png,*/*" } });
+  assert.equal(png.status, 200); assert.equal(png.headers["Content-Type"], "image/png");
+  assert.ok(webp.raw.length < png.raw.length / 5);
+  const again = await call("/images/about-scroll-mid.png", { headers: { accept: "image/webp", "if-none-match": webp.headers.ETag } });
+  assert.equal(again.status, 304);
+});
+test("the music page's handwriting font comes in the compact format, with the original as a fallback", async () => {
+  const css = (await call("/song-dedication.css")).body;
+  assert.match(css, /great-vibes-400-normal\.woff2"\) format\("woff2"\), url\("\/fonts\/great-vibes-400-normal\.ttf"\)/);
+  const font = await call("/fonts/great-vibes-400-normal.woff2");
+  assert.equal(font.status, 200); assert.equal(font.headers["Content-Type"], "font/woff2");
+});
