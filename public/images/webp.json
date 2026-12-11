@@ -524,6 +524,13 @@
   "psnr": 40.6,
   "sha1": "51d3ee7f3ad8c5b2"
  },
+ "soul-release.jpg": {
+  "webp": "soul-release.jpg.webp",
+  "bytes": 94950,
+  "original": 183446,
+  "psnr": 40.3,
+  "sha1": "e2cf8396fec3db5f"
+ },
  "soul-stairs.jpg": {
   "webp": "soul-stairs.jpg.webp",
   "bytes": 31560,

@@ -123,6 +123,7 @@ const files = {
   "/images/daily-lamp.jpg": ["public/images/daily-lamp.jpg", "image/jpeg"],
   "/images/soul-door.jpg": ["public/images/soul-door.jpg", "image/jpeg"],
   "/images/soul-stairs.jpg": ["public/images/soul-stairs.jpg", "image/jpeg"],
+  "/images/soul-release.jpg": ["public/images/soul-release.jpg", "image/jpeg"],
   "/images/soul-nautilus.jpg": ["public/images/soul-nautilus.jpg", "image/jpeg"],
   "/images/soul-prodigal-son.jpg": ["public/images/soul-prodigal-son.jpg", "image/jpeg"],
   "/images/soul-blue-marble.jpg": ["public/images/soul-blue-marble.jpg", "image/jpeg"],
