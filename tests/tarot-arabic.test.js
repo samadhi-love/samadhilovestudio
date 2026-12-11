@@ -65,3 +65,16 @@ test("the Arabic birth chart room and report speak Arabic over the same calculat
     assert.doesNotMatch(plain.replace(/Astronomy Engine|VSOP87|NOVAS/g, ""), /\b(the|in|house|Sun|Moon)\b/);
   }
 });
+
+test("the Arabic pages have an Arabic frame and language tags; the English pages are unchanged", async () => {
+  const { pages, setRequest } = await import("../lib/pages.js");
+  const render = (p) => { setRequest("https://samadhi-love.com", p); const r = pages.route(p, new URLSearchParams()); return typeof r === "string" ? r : r?.html ?? r?.body ?? String(r); };
+  const ar = render("/ar/tarot"), en = render("/tarot");
+  assert.match(ar, /<html lang="ar" dir="rtl">/);
+  assert.match(ar, /hreflang="ar" href="[^"]*\/ar\/tarot"/);
+  assert.match(ar, /غرف القراءة/);
+  assert.match(ar, /هذا مكان مقدّس/);
+  assert.match(en, /<html lang="en">/);
+  assert.match(en, /hreflang="ar"/);
+  assert.match(en, />Library of Light</);
+});

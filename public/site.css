@@ -2175,3 +2175,8 @@ main:has(> .side-stars) { position: relative; }
 .bc-room[lang="ar"] .bc-table th, .bc-room[lang="ar"] .bc-table td { text-align: right; }
 .bc-room[lang="ar"] .bc-wheel { direction: ltr; }
 .bc-room[lang="ar"] .bc-place-list li, .bc-room[lang="ar"] .bc-settings dd { unicode-bidi: plaintext; }
+/* Arabic pages: the moving band and the hidden skip link keep their left-to-right place, so nothing spills sideways. */
+html[dir="rtl"] .ticker { direction: ltr; }
+html[dir="rtl"] .ticker-item { direction: rtl; }
+html[dir="rtl"] .skip:not(:focus) { left: auto; right: -9999px; }
+html[dir="rtl"] body { overflow-x: clip; }
