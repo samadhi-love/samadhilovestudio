@@ -28,6 +28,7 @@ Read [WRITING-GUIDE.md](WRITING-GUIDE.md) before writing or changing any page.
 - Pages and layout: `lib/pages.js`; styles `public/site.css`; cosmic scenes `public/sky.js`.
 - Owner page (sign-in, posting, uploads, export): `lib/owner.js`, `lib/posts.js`, `lib/forms.js`, `public/owner.js`.
 - YouTube, podcasts and social links set in code: `lib/media.js` (the owner page can also set them).
+- The Sacred Day room (`/sacred-day`): calculations `lib/sacredday/calc.js`, meanings `lib/sacredday/meanings.js` (all original wording; no Dreamspell text copied; no Hebrew calendar, by Samadhi's wish), report `lib/sacredday/report.js`, page `lib/sacredday/page.js`, server `lib/ai/sacredday-reader.js`, browser `public/sacred-day.js`.
 
 ## Pictures and their backup
 Pictures live in `public/candidates/<folder>/`, with their credits in `public/candidates/candidates.json`. They are **not** in GitHub, so they are backed up in Replit App Storage:
