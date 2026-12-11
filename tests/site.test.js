@@ -1822,8 +1822,8 @@ test("Page pictures (Dec 9): 208 numbered, placed frameless at the top of pages 
   const { pagePictureFor } = await import("../lib/pagepictures.js");
   const { readFileSync } = await import("node:fs");
   const data = JSON.parse(readFileSync(new URL("../scripts/page-pictures.json", import.meta.url), "utf8"));
-  assert.equal(data.pictures.length, 208);
-  assert.deepEqual(data.pictures.map((p) => p.n), Array.from({ length: 208 }, (_, i) => i + 1));
+  assert.equal(data.pictures.length, 214); // 209-214 added Dec 10 2026 for Those Who Came From the Heavens
+  assert.deepEqual(data.pictures.map((p) => p.n), Array.from({ length: 214 }, (_, i) => i + 1));
   const slugs = new Set(categories.flatMap((c) => c.items.map((i) => i.slug)));
   for (const p of data.pictures) assert.ok(slugs.has(p.slug), `${p.n} ${p.slug} is a real page`);
   const ng = JSON.parse(readFileSync(new URL("../scripts/page-pictures.json", import.meta.url), "utf8")).pictures.filter((p) => p.n >= 13 && p.n <= 22);
