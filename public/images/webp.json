@@ -41,6 +41,62 @@
   "psnr": 38.8,
   "sha1": "f07f3e587fd7b15b"
  },
+ "attention-captured.jpg": {
+  "webp": "attention-captured.jpg.webp",
+  "bytes": 76878,
+  "original": 172660,
+  "psnr": 40.9,
+  "sha1": "c8c0875222d1a342"
+ },
+ "attention-gate.jpg": {
+  "webp": "attention-gate.jpg.webp",
+  "bytes": 75886,
+  "original": 165505,
+  "psnr": 40.6,
+  "sha1": "ddc8124d436155fb"
+ },
+ "attention-gathered.jpg": {
+  "webp": "attention-gathered.jpg.webp",
+  "bytes": 34186,
+  "original": 101050,
+  "psnr": 43.4,
+  "sha1": "d8a61c8db068fb54"
+ },
+ "attention-healing.jpg": {
+  "webp": "attention-healing.jpg.webp",
+  "bytes": 128882,
+  "original": 223609,
+  "psnr": 39.5,
+  "sha1": "b7a52accfd03bb35"
+ },
+ "attention-letters.jpg": {
+  "webp": "attention-letters.jpg.webp",
+  "bytes": 126718,
+  "original": 230700,
+  "psnr": 39.2,
+  "sha1": "d43436efc55f1f94"
+ },
+ "attention-palace.jpg": {
+  "webp": "attention-palace.jpg.webp",
+  "bytes": 148604,
+  "original": 252556,
+  "psnr": 38.9,
+  "sha1": "b61031bd63a0a451"
+ },
+ "attention-thought.jpg": {
+  "webp": "attention-thought.jpg.webp",
+  "bytes": 71372,
+  "original": 155475,
+  "psnr": 41.0,
+  "sha1": "69c57149a39e25e6"
+ },
+ "attention-voice.jpg": {
+  "webp": "attention-voice.jpg.webp",
+  "bytes": 81670,
+  "original": 177130,
+  "psnr": 40.3,
+  "sha1": "b587ff6c64a4847e"
+ },
  "babaji.jpg": {
   "webp": "babaji.jpg.webp",
   "bytes": 16582,
