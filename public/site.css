@@ -2213,3 +2213,12 @@ html[dir="rtl"] body { overflow-x: clip; }
 .sd-tip { position: absolute; z-index: 20; inset-inline-start: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: min(300px, 80vw); padding: .75em .9em; border-radius: 10px; background: #1d1630; border: 1px solid rgba(232, 200, 120, .5); color: #f4ead2; font: 400 .95rem/1.5 Georgia, serif; letter-spacing: 0; text-transform: none; text-align: start; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; }
 .sd-help-wrap:hover .sd-tip, .sd-help:focus-visible + .sd-tip, .sd-help-wrap.is-open .sd-tip { opacity: 1; visibility: visible; }
 @media (max-width: 520px) { .sd-tip { inset-inline-start: auto; inset-inline-end: -1em; transform: none; } }
+/* Samadhi (Dec 11, 2026): the Sacred Day pictures, the Dresden Codex and El Castillo. */
+.sd-fig { margin: 0 0 1.2em; }
+.sd-fig img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid rgba(232, 200, 120, .35); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.sd-fig figcaption { margin-top: .55em; font-size: .92rem; line-height: 1.5; opacity: .9; }
+.sd-credit { display: block; margin-top: .2em; font-size: .82rem; opacity: .75; }
+.sd-fig-codex { float: right; width: min(240px, 38%); margin: .2em 0 1em 1.5em; }
+.sd-fig-wide { margin-top: .8em; }
+@media (max-width: 620px) { .sd-fig-codex { float: none; width: 50%; margin: 0 auto 1.2em; } }
+.bc-intro::after { content: ""; display: block; clear: both; }

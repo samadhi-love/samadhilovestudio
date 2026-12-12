@@ -130,6 +130,8 @@ const files = {
   "/images/soul-prodigal-son.jpg": ["public/images/soul-prodigal-son.jpg", "image/jpeg"],
   "/images/soul-blue-marble.jpg": ["public/images/soul-blue-marble.jpg", "image/jpeg"],
   "/images/soul-wheel-of-life.jpg": ["public/images/soul-wheel-of-life.jpg", "image/jpeg"],
+  "/images/sd-dresden-codex.jpg": ["public/images/sd-dresden-codex.jpg", "image/jpeg"],
+  "/images/sd-chichen-itza.jpg": ["public/images/sd-chichen-itza.jpg", "image/jpeg"],
   "/images/i-am-chart.jpg": ["public/images/i-am-chart.jpg", "image/jpeg"],
   "/images/rose-heart.jpg": ["public/images/rose-heart.jpg", "image/jpeg"],
   "/images/rose-cross.jpg": ["public/images/rose-cross.jpg", "image/jpeg"],

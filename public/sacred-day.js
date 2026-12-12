@@ -7,6 +7,8 @@
   const input = form.querySelector("input[name=date]");
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body) });
+  // Samadhi (Dec 11, 2026): El Castillo, the Maya calendar built in stone, beside the traditional Maya count.
+  const MAYA_FIG = `<figure class="sd-fig sd-fig-wide"><img src="/images/sd-chichen-itza.jpg" width="1280" height="681" alt="El Castillo, the stepped pyramid of Kukulcan at Chichen Itza, under a blue sky" loading="lazy" decoding="async"><figcaption><b>El Castillo</b>, the Temple of Kukulcan at Chichén Itzá, Yucatán: a calendar built in stone. Its four stairways of 91 steps, with the platform at the top, make 365, the days of the solar year. <span class="sd-credit">Photo: Daniel Schwen, CC BY-SA, via Wikimedia Commons.</span></figcaption></figure>`;
   const showError = (m) => { err.textContent = m; err.hidden = !m; };
 
   form.querySelector("[data-sd-today]").addEventListener("click", () => {
@@ -35,7 +37,7 @@
 <div data-sd-qa aria-live="polite"></div>
 <form data-sd-ask><label for="sd-ask-q" class="sr-only">Ask about your day</label><textarea id="sd-ask-q" rows="2" maxlength="400" placeholder="For example: What does my galactic signature say about my purpose?"></textarea>
 <div class="tr-actions"><button type="submit" class="btn stone-btn stone-btn-glow">Ask</button></div><p class="fine" data-sd-left>You can ask up to 3 questions about this day.</p></form></div></div>
-${d.sections.map((s) => `<section class="bc-stone sd-sec" id="sd-${s.id}"><h3>${esc(s.title)}</h3><p class="sd-headline">${esc(s.headline)}</p>
+${d.sections.map((s) => `<section class="bc-stone sd-sec" id="sd-${s.id}"><h3>${esc(s.title)}</h3><p class="sd-headline">${esc(s.headline)}</p>${s.id === "maya" ? MAYA_FIG : ""}
 <dl>${s.items.map((i) => `<dt>${esc(i.label)}</dt><dd${i.affirmation ? ' class="sd-aff"' : ""}>${esc(i.text)}</dd>`).join("")}</dl>
 ${s.link ? `<p><a href="${esc(s.link.href)}">${esc(s.link.text)} &#8594;</a></p>` : ""}
 <p class="fine sd-src"><b>Source:</b> ${esc(s.source)}</p></section>`).join("")}
