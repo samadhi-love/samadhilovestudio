@@ -28,6 +28,8 @@
     finally { btn.disabled = false; }
   });
 
+  // Samadhi (Dec 11, 2026): the picture of the meaning of the day sign, made with AI; never shown as the ancient glyph.
+  const signFig = (p) => `<figure class="sd-fig sd-fig-sign"><img src="${esc(p.src)}" width="720" height="720" alt="${esc(p.alt)}" loading="lazy" decoding="async"><figcaption><b>${esc(p.name)}</b>: a picture of the meaning of this sign, not the ancient Maya glyph. <span class="sd-credit">Picture made with AI.</span></figcaption></figure>`;
   function render(d) {
     const nav = d.sections.map((s) => `<a href="#sd-${s.id}">${esc(s.title.split(":")[0])}</a>`).join("");
     result.innerHTML = `<div class="bc-stone sd-head"><h2>${esc(d.title)}</h2><p class="sd-kin">${esc(d.sections[0].headline)}</p>
@@ -37,7 +39,7 @@
 <div data-sd-qa aria-live="polite"></div>
 <form data-sd-ask><label for="sd-ask-q" class="sr-only">Ask about your day</label><textarea id="sd-ask-q" rows="2" maxlength="400" placeholder="For example: What does my galactic signature say about my purpose?"></textarea>
 <div class="tr-actions"><button type="submit" class="btn stone-btn stone-btn-glow">Ask</button></div><p class="fine" data-sd-left>You can ask up to 3 questions about this day.</p></form></div></div>
-${d.sections.map((s) => `<section class="bc-stone sd-sec" id="sd-${s.id}"><h3>${esc(s.title)}</h3><p class="sd-headline">${esc(s.headline)}</p>${s.id === "maya" ? MAYA_FIG : ""}
+${d.sections.map((s) => `<section class="bc-stone sd-sec" id="sd-${s.id}"><h3>${esc(s.title)}</h3><p class="sd-headline">${esc(s.headline)}</p>${s.id === "maya" ? MAYA_FIG : ""}${s.pic ? signFig(s.pic) : ""}
 <dl>${s.items.map((i) => `<dt>${esc(i.label)}</dt><dd${i.affirmation ? ' class="sd-aff"' : ""}>${esc(i.text)}</dd>`).join("")}</dl>
 ${s.link ? `<p><a href="${esc(s.link.href)}">${esc(s.link.text)} &#8594;</a></p>` : ""}
 <p class="fine sd-src"><b>Source:</b> ${esc(s.source)}</p></section>`).join("")}

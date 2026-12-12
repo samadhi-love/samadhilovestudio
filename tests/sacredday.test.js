@@ -112,3 +112,21 @@ test("Ask about your day: three questions at most, answered from the calculated 
   assert.match(page, /role="tooltip"/);
   assert.match(page, /Your question is not stored/);
 });
+
+test("Sacred Day: each day sign has its meaning picture, served, labelled as made with AI and not the glyph", async () => {
+  const fs = await import("node:fs");
+  const M = await import("../lib/sacredday/meanings.js");
+  const seen = new Set();
+  for (let i = 0; i < 20; i++) {
+    const p = M.signPicture(i);
+    assert.ok(fs.existsSync("public" + p.src), p.src);
+    assert.ok(p.alt.length > 20);
+    seen.add(p.src);
+  }
+  assert.equal(seen.size, 20);
+  const server = fs.readFileSync("server.js", "utf8");
+  for (const s of seen) assert.ok(server.includes(`"${s}"`), "served: " + s);
+  const js = fs.readFileSync("public/sacred-day.js", "utf8");
+  assert.match(js, /not the ancient Maya glyph/);
+  assert.match(js, /Picture made with AI/);
+});

@@ -2220,5 +2220,7 @@ html[dir="rtl"] body { overflow-x: clip; }
 .sd-credit { display: block; margin-top: .2em; font-size: .82rem; opacity: .75; }
 .sd-fig-codex { float: right; width: min(240px, 38%); margin: .2em 0 1em 1.5em; }
 .sd-fig-wide { margin-top: .8em; }
-@media (max-width: 620px) { .sd-fig-codex { float: none; width: 50%; margin: 0 auto 1.2em; } }
+.sd-fig-sign { float: right; width: min(260px, 40%); margin: .2em 0 1em 1.5em; }
+.sd-sec::after { content: ""; display: block; clear: both; }
+@media (max-width: 620px) { .sd-fig-codex, .sd-fig-sign { float: none; width: 50%; margin: 0 auto 1.2em; } .sd-fig-sign { width: 70%; } }
 .bc-intro::after { content: ""; display: block; clear: both; }
