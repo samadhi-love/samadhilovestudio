@@ -852,7 +852,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
           <PageTitle icon={<ListMusic/>} title="Your songs" subtitle="Every song you make becomes a star. Private until you choose to share." action={<div className="actions">{uploadButton}</div>}/>
           <div className="chips library-scope">
             <button className={`chip ${!explicitView && !archiveView && !videosView ? "active" : ""}`} aria-pressed={!explicitView && !archiveView && !videosView} onClick={() => { setExplicitView(false); setArchiveView(false); setVideosView(false); setTag(""); }}>Active creations</button>
-            <button className={`chip ${videosView ? "active" : ""}`} data-testid="chip-my-videos" aria-pressed={videosView} onClick={() => { setVideosView(true); setArchiveView(false); setExplicitView(false); }}>🎬 My Videos</button>
+            <button className={`chip ${videosView ? "active" : ""}`} data-testid="chip-my-videos" aria-pressed={videosView} onClick={() => { setVideosView(true); setArchiveView(false); setExplicitView(false); if(!pendingSave.current&&!hasDraft.current)void load(); }}>🎬 My Videos</button>
             <HelpControl subject="Needs cleanup" tip="View songs flagged by the clean-content check so you can review and edit them."><button className={`chip ${explicitView && !archiveView ? "active" : ""}`} aria-pressed={explicitView && !archiveView} onClick={() => { setExplicitView(true); setArchiveView(false); setVideosView(false); setTag(""); }}>Needs review</button></HelpControl>
             <button className={`chip ${archiveView ? "active" : ""}`} aria-pressed={archiveView} onClick={() => { setArchiveView(true); setVideosView(false); }}>Recently deleted</button>
           </div>
