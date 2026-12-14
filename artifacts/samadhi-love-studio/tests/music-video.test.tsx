@@ -25,8 +25,8 @@ function makeProject(musicVideo?: Partial<MusicVideoSettings>): LyricProject {
 const job = (over: Partial<VisualJob>): VisualJob => ({ id: crypto.randomUUID(), song: song.id, source, mode: "image", prompt: "", format: "wide", createdAt: new Date().toISOString(), status: "ready", asset: "asset-" + Math.random().toString(36).slice(2, 8), ...over });
 
 test("twenty realistic looks, each with real lettering and a real fallback background", () => {
-  assert.equal(realisticLooks.length, 20);
-  assert.equal(new Set(realisticLooks.map(look => look.id)).size, 20);
+  assert.equal(realisticLooks.length, 30);
+  assert.equal(new Set(realisticLooks.map(look => look.id)).size, 30);
   for (const look of realisticLooks) {
     assert.ok(getCaptionTemplate(look.caption), look.id + " lettering");
     assert.ok(Object.hasOwn(videoThemes, look.theme), look.id + " background");

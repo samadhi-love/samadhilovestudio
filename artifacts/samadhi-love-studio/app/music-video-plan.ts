@@ -34,6 +34,17 @@ export const realisticLooks: RealisticLook[] = [
   real("harbor-boats", "Harbor Boats", "Fishing boats · sea town", "a small seaside harbor with colorful fishing boats, calm water and evening light", "silver-cinema", "ocean"),
   real("cafe-evening", "Evening Café", "Coffee · street life", "a cozy street café in the evening, warm lamps, coffee cups, people talking softly", "clear-voice", "amber"),
   real("dance-party", "Dance Party", "Lights · joy", "a joyful dance party with colorful lights, people dancing and smiling, confetti in the air", "prism-flow", "portal"),
+  // 10 more looks (Samadhi, Dec 14 2026)
+  real("cedars-lebanon", "Cedars of Lebanon", "Ancient cedars · mountain mist", "an ancient cedar forest high in the Lebanese mountains, huge old cedar trees, soft mist and gentle morning light", "world-glyphs", "emerald"),
+  real("pyramids-sunset", "Pyramids at Sunset", "Giza · golden sky", "the great pyramids of Giza at sunset, golden sky, warm desert sand and long soft shadows", "world-glyphs", "desert"),
+  real("temple-ruins", "Ancient Temple Ruins", "Stone columns · morning sun", "ancient stone temple ruins with giant columns like Baalbek, warm morning sun and a clear blue sky", "silver-cinema", "temple"),
+  real("milky-way-desert", "Milky Way Desert Night", "Starry sky · quiet glow", "a clear desert night with the Milky Way stretching across the sky, countless stars and a soft glow on the horizon", "quiet-space", "celestial"),
+  real("northern-lights", "Northern Lights", "Aurora · snowy lake", "green and violet northern lights dancing over a calm snowy lake, stars above and quiet pine trees", "prism-flow", "lake"),
+  real("waterfall-valley", "Waterfall Valley", "Rainbow mist · green cliffs", "a tall waterfall in a lush green valley, rainbow in the mist, mossy cliffs and bright daylight", "vertical-garden", "nature"),
+  real("lavender-fields", "Lavender Fields", "Purple rows · evening light", "endless rows of purple lavender fields under warm evening light, soft breeze and a distant farmhouse", "ink-echo", "lavender"),
+  real("mediterranean-coast", "Mediterranean Coast", "Stone harbor · turquoise sea", "an old stone harbor town on the Mediterranean like Byblos, turquoise sea, small boats and warm sunshine", "silver-cinema", "ocean"),
+  real("cherry-blossom", "Cherry Blossom Path", "Pink petals · peaceful walk", "a quiet path under blooming cherry trees, pink petals gently falling, soft spring light", "bubble-daydream", "rose"),
+  real("misty-lake", "Misty Lake at Dawn", "Still water · soft fog", "a still lake at dawn with a wooden dock, soft fog over the water and pale gold light", "quiet-space", "dawn"),
 ];
 
 export const realisticLookById = (id: string) => realisticLooks.find(look => look.id === id);
