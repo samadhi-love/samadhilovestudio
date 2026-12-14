@@ -260,3 +260,5 @@
 .make-choice button small { font-weight: 400; opacity: .8; }
 .make-choice button.active { border-color: var(--cv-gold, #f4d27a); box-shadow: 0 0 0 1px var(--cv-gold, #f4d27a) inset; }
 @media (max-width: 520px) { .make-choice { grid-template-columns: minmax(0, 1fr); } }
+.my-videos-day { display: grid; gap: 10px; margin-top: 18px; }
+.my-videos-day-title { margin: 0; font-size: 1.05rem; }

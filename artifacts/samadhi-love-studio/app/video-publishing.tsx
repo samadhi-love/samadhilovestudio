@@ -52,13 +52,14 @@ export function VideoPublishing({ output, title, caption, platform, setPlatform,
     }
   }
   return <div className="video-publishing">
-    <h3>Export &amp; share your lyric video</h3>
-    {output.savedUrl && <VideoLinkActions url={output.savedUrl} title={title} />}
+    <h3>Download &amp; share your video</h3>
     <div className="actions">
-      <a className="primary" href={output.url} download={filename}><Download size={15}/> Save {output.extension.toUpperCase()}</a>
+      <a className="primary" href={output.url} download={filename} data-testid="button-download-video"><Download size={15}/> Download video ({output.extension.toUpperCase()})</a>
       {canShareFile && <HelpControl subject="Share video file" tip="Open your device’s share menu with the video attached. If it can't, the video is saved to your Downloads instead."><button className="secondary" type="button" disabled={blocked} data-testid="button-share-video-file" onClick={share}><Share2 size={15}/> Share video file</button></HelpControl>}
       {!blocked && <HelpControl subject="Open email draft" tip="Open a draft in your email app. Attach the downloaded video there before sending."><a className="secondary" href={email}><Mail size={15}/> Open email draft</a></HelpControl>}
     </div>
+    <p className="muted creation-note">Saves to your Downloads folder. It's also kept in Your songs → 🎬 My Videos.</p>
+    {output.savedUrl && <VideoLinkActions url={output.savedUrl} title={title} />}
     <HelpField label="Social platform" tip="Choose a destination to open its upload page. You review and publish the video there."><select value={platform} onChange={event => setPlatform(event.target.value as VideoPlatform)}>
       {Object.entries(videoPlatforms).map(([id, item]) => <option value={id} key={id}>{item.label}</option>)}</select></HelpField>
     <div className="actions">
@@ -69,8 +70,8 @@ export function VideoPublishing({ output, title, caption, platform, setPlatform,
       }}><Copy size={15}/> Copy post caption</button></HelpControl>
     </div>
     <ul className="muted creation-note publish-steps">
-      <li><strong>Post it:</strong> Save {output.extension.toUpperCase()} → open the site below → upload the saved video.</li>
-      <li><strong>Email it:</strong> Save {output.extension.toUpperCase()} → Open email draft → attach the video from your Downloads. (Websites can’t attach files to emails for you.)</li>
+      <li><strong>Post it:</strong> Download video → open the site below → upload the saved video.</li>
+      <li><strong>Email it:</strong> Download video → Open email draft → attach the video from your Downloads. (Websites can’t attach files to emails for you.)</li>
     </ul>
     {format === "wide" && <YouTubeThumbnail videoUrl={output.url} title={cleanTitle} />}
     {output.extension === "webm" && <p className="muted creation-note">This export is WebM. Use an MP4-capable browser or convert it if the destination requires MP4.</p>}
