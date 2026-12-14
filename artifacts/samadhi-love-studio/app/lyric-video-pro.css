@@ -1467,3 +1467,10 @@
 .lyric-video-pro .music-video-panel .mv-scene-tools { display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px; }
 .lyric-video-pro .music-video-panel .mv-scene-tools button,.lyric-video-pro .music-video-panel .mv-scene-edit button { padding:4px 9px;font-size:12px; }
 .lyric-video-pro .music-video-panel .mv-scene-edit textarea { width:100%;font-size:13px; }
+
+.lvp-music-video-cta { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid #d9b45a88; background: linear-gradient(135deg, #3a2468cc, #1d1640cc); color: #f4ecff; text-align: left; cursor: pointer; }
+.lvp-music-video-cta > span:first-child { font-size: 28px; line-height: 1; }
+.lvp-music-video-cta strong { display: block; font-size: 16px; color: #f3d98a; }
+.lvp-music-video-cta small { display: block; margin-top: 3px; color: #cfc4ea; font-size: 13px; }
+.lvp-music-video-cta:hover:not(:disabled) { border-color: #f3d98a; }
+.lvp-music-video-cta:disabled { opacity: .6; cursor: default; }

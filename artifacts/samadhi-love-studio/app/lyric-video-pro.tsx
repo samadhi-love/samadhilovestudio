@@ -251,6 +251,12 @@ function LyricVideoProContent(props: Props) {
     setStep(target); setFineTune(true);
     requestAnimationFrame(() => document.getElementById("lvp-finetune")?.scrollIntoView({ block: "start", behavior: cosmicScrollBehavior() }));
   }
+  /** Opens the music video maker (it lives in Fine-tune → Look) and brings it into view. */
+  function openMusicVideo() {
+    setStep(3); setFineTune(true);
+    const show = (tries: number) => { const el = document.getElementById("music-video-panel"); if (el) el.scrollIntoView({ block: "start", behavior: cosmicScrollBehavior() }); else if (tries) requestAnimationFrame(() => show(tries - 1)); };
+    requestAnimationFrame(() => show(30));
+  }
   function openCaptionEditor(index?:number){setStep(2);setFineTune(true);setCaptionEditRequest({id:++captionEditSequence.current,index});}
   const [mobilePreview,setMobilePreview]=useState(true);
   useEffect(()=>{if(window.matchMedia("(max-width:640px)").matches)setResolution(720);},[]);
@@ -2478,6 +2484,10 @@ function LyricVideoProContent(props: Props) {
                           video: file => uploadProductVideo(file, "cover"),
                           clear: () => edit(applyLyricBackground(project, project.theme, "all", time)),
                         }}/>
+                      <button type="button" className="lvp-music-video-cta" data-testid="button-open-music-video" disabled={busy} onClick={openMusicVideo}>
+                        <span aria-hidden="true">🎬</span>
+                        <span><strong>Make a music video</strong><small>Real scenes that tell your song's story · your own photos · singing shots · lyrics on or off</small></span>
+                      </button>
                       <details className="lvp-finetune" id="lvp-finetune" open={fineTune} onToggle={e => setFineTune((e.currentTarget as HTMLDetailsElement).open)} data-testid="details-fine-tune">
                       <summary>Fine-tune · fix words, timing, fonts, animation, AI visuals, ads, versions</summary>
                       <nav className="lvp-stepper" aria-label="Fine-tune sections">
