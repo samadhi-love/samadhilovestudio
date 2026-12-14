@@ -130,3 +130,16 @@ test("Sacred Day: each day sign has its meaning picture, served, labelled as mad
   assert.match(js, /not the ancient Maya glyph/);
   assert.match(js, /Picture made with AI/);
 });
+
+test("Sacred Day: each day sign has its carved glyph, served and labelled as inspired, not an exact copy", async () => {
+  const fs = await import("node:fs");
+  const M = await import("../lib/sacredday/meanings.js");
+  const server = fs.readFileSync("server.js", "utf8");
+  for (let i = 0; i < 20; i++) {
+    const g = M.signPicture(i).glyph;
+    assert.ok(fs.existsSync("public" + g), g);
+    assert.ok(server.includes(`"${g}"`), "served: " + g);
+  }
+  const js = fs.readFileSync("public/sacred-day.js", "utf8");
+  assert.match(js, /inspired by the ancient Maya glyph, not an exact copy/);
+});
