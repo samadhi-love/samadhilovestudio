@@ -119,16 +119,17 @@ async function mounted(element,fn){
   finally{await act(async()=>app.unmount());dom.window.close();for(const [key,descriptor]of descriptors)descriptor?Object.defineProperty(globalThis,key,descriptor):delete globalThis[key];}
 }
 
-test("all nine screens retain their real IDs and a calm five-entry navigation",async()=>{
+test("all ten screens retain their real IDs and a calm six-entry navigation (Music Video is its own option, Dec 14 2026)",async()=>{
   const css=await source("cosmic-theme.css");
   for(const screen of ui.screens){
     assert.ok(css.includes(`data-cosmic-screen=${screen}`),screen);
     const doc=domOf(ui.StudioNavigation,{...navProps,activeView:ui.screenHome[screen],activeScreen:screen,beginner:false}).window.document;
-    assert.equal(doc.querySelectorAll(".studio-mobile-dock button").length,5);
-    for(const id of ["create","songs","lyric-video","record","explore"])assert.ok(doc.querySelector(`[data-testid="nav-${id}"]`));
+    assert.equal(doc.querySelectorAll(".studio-mobile-dock button").length,6);
+    for(const id of ["create","songs","lyric-video","music-video","record","explore"])assert.ok(doc.querySelector(`[data-testid="nav-${id}"]`));
     assert.match(doc.querySelector('[data-testid="nav-songs"]').textContent,/Songs/);
     assert.match(doc.querySelector('[data-testid="nav-lyric-video"]').textContent,/LyriVid/);
-    assert.equal(doc.querySelectorAll(".simple-main-navigation button").length,5,"never more than five primary items");
+    assert.equal(doc.querySelectorAll(".simple-main-navigation button").length,6,"never more than six primary items");
+    assert.match(doc.querySelector('[data-testid="nav-music-video"]').textContent,/Music Video/);
     for(const hidden of ["world-sounds","mix-edit","promote"])assert.equal(doc.querySelector(`[data-testid="nav-${hidden}"]`),null,hidden);
     assert.ok(doc.querySelector('[data-testid="toggle-account"]'),"settings, plan, guide live in one Account group");
     if(screen==="plan-credits"){assert.ok(doc.querySelector('[data-testid="nav-settings"]'));assert.ok(doc.querySelector('[data-testid="nav-plan-credits"]'));}

@@ -57,14 +57,14 @@ async function setup() {
   const { createRoot } = await import("react-dom/client");
   return { dom, root: createRoot(document.getElementById("root")!) };
 }
-test("navigation always shows exactly five screens; Account holds Settings, Plan & Credits and Guide; advanced options never add menu items", async () => {
+test("navigation always shows six screens (Music Video added Dec 14 2026); Account holds Settings, Plan & Credits and Guide; advanced options never add menu items", async () => {
   const h = await setup(); const opened: string[] = [];
   const props = { activeView: "overview" as const, owner: false, navigate: () => true, openScreen: (s: string) => { opened.push(s); return true; }, settings: () => {}, guide: () => {} };
   for (const beginner of [true, false]) {
     await act(async () => h.root.render(<StudioNavigation {...props} beginner={beginner} changeBeginner={() => {}}/>));
-    for (const id of ["create", "songs", "lyric-video", "record", "explore"]) assert(document.querySelector(`[data-testid="nav-${id}"]`), id);
+    for (const id of ["create", "songs", "lyric-video", "music-video", "record", "explore"]) assert(document.querySelector(`[data-testid="nav-${id}"]`), id);
     for (const id of ["world-sounds", "mix-edit", "promote"]) assert.equal(document.querySelector(`[data-testid="nav-${id}"]`), null, id);
-    assert.equal(document.querySelectorAll(".simple-main-navigation button").length, 5);
+    assert.equal(document.querySelectorAll(".simple-main-navigation button").length, 6);
   }
   assert.equal(document.querySelector('[data-testid="nav-plan-credits"]'), null, "account group starts closed");
   await act(async () => (document.querySelector('[data-testid="toggle-account"]') as HTMLElement).click());

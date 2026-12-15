@@ -16,7 +16,7 @@ const sectionLabels: Record<SectionView, string> = {
   recording: "Record · Voice", podcast: "Record · Podcast", "vocal-studio": "Record · Vocal Studio Pro", "my-voices": "Record · My Voices", "echo-voices": "Record · Echo & Voices",
   multitrack: "Songs · Mix & edit", compare: "Songs · Mix & edit · Compare",
   songs: "Songs", workflow: "Songs · Song steps", releases: "Songs · Release checklist", distribution: "Songs · Export & release tools",
-  promote: "Songs · Logo & ad", radio: "Explore", "lyric-video": "LyriVid",
+  promote: "Songs · Logo & ad", radio: "Explore", "lyric-video": "LyriVid", "music-video": "Music Video",
 };
 const screenGuidance: Record<Screen, { label: string; tip: string }> = {
   create: { label: "Create", tip: "Start with one song idea. Simple keeps choices light; Custom opens lyrics, language, vocals, prompts and Pro production. Nothing is sent until you press Create." },
@@ -27,6 +27,7 @@ const screenGuidance: Record<Screen, { label: string; tip: string }> = {
   promote: { label: "Logo & ad", tip: "Prepare artwork or an ad brief here. Review everything before exporting or sharing; nothing is published automatically." },
   explore: { label: "Explore", tip: "Listen, discover and visit Party Mix. Community sharing and the Listening Room keep their existing access rules." },
   "plan-credits": { label: "Plan & Credits", tip: "Review membership and usage. Viewing plans does not start billing." },
+  "music-video": { label: "Music Video", tip: "Choose how to make it: from your lyrics, your own description, a scene and characters, or your own people. Pick a song, see the cost, then make it." },
   "lyric-video": { label: "LyriVid", tip: "Choose a look for a local preview. Check caption wording and timing before export; a visual preview does not verify singing alignment." },
 };
 
@@ -58,14 +59,16 @@ const svg = (paths: React.ReactNode): NavIcon => Object.assign(({ size = 18 }) =
 const CreateGlyph = svg(<><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5Z"/><path d="M19 16.5c.2 1.6 1 2.3 2.5 2.5-1.5.2-2.3 1-2.5 2.5-.2-1.5-1-2.3-2.5-2.5 1.5-.2 2.3-.9 2.5-2.5Z"/></>);
 const SongsGlyph = svg(<><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6-4.5-4.1 6-.7Z"/></>);
 const VideoGlyph = svg(<><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></>);
+const FilmGlyph = svg(<><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M8 5v4.5M16 5v4.5M8 14.5V19M16 14.5V19"/></>);
 const RecordGlyph = svg(<><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></>);
 const ExploreGlyph = svg(<><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)"/><circle cx="20" cy="7" r=".9" fill="currentColor"/></>);
 
-/** Exactly five primary destinations. Every other screen opens from inside one of them. */
+/** Six primary destinations (Music Video became its own option on Dec 14 2026). Every other screen opens from inside one of them. */
 export const primaryScreens: { screen: Screen; label: string; icon: NavIcon }[] = [
   { screen: "create", label: "Create", icon: CreateGlyph },
   { screen: "songs", label: "Songs", icon: SongsGlyph },
   { screen: "lyric-video", label: "LyriVid", icon: VideoGlyph },
+  { screen: "music-video", label: "Music Video", icon: FilmGlyph },
   { screen: "record", label: "Record", icon: RecordGlyph },
   { screen: "explore", label: "Explore", icon: ExploreGlyph },
 ];

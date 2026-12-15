@@ -1474,3 +1474,25 @@
 .lvp-music-video-cta small { display: block; margin-top: 3px; color: #cfc4ea; font-size: 13px; }
 .lvp-music-video-cta:hover:not(:disabled) { border-color: #f3d98a; }
 .lvp-music-video-cta:disabled { opacity: .6; cursor: default; }
+
+/* Music Video first screen (Dec 14 2026): ways, scenes and cast up front, in the Studio's purple and gold. */
+.lyric-video-pro .mvs { margin:18px 0 8px;display:grid;gap:12px; }
+.lyric-video-pro .mvs h2 { margin:10px 0 0;font-size:clamp(18px,2.2vw,22px); }
+.lyric-video-pro .mvs-ways { display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px; }
+.lyric-video-pro .mvs-way { display:grid;gap:6px;justify-items:start;text-align:left;padding:16px 18px;border-radius:16px;min-height:118px;
+  border:1px solid #80709c70;background:linear-gradient(135deg,#1b2d48ed,#291b40e8);color:#f0f3ff; }
+.lyric-video-pro .mvs-way span { font-size:24px;line-height:1; }
+.lyric-video-pro .mvs-way small { color:#c9c4dc;font-size:13px;line-height:1.4; }
+
+.lyric-video-pro .mvs-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px; }
+.lyric-video-pro .mvs-look { position:relative;display:grid;gap:3px;text-align:left;padding:12px 12px 10px;border-radius:12px;width:100%;
+  border:1px solid #80709c70;background:linear-gradient(160deg,#22355a,#2c1d47);color:#f0f3ff; }
+.lyric-video-pro .mvs-look small { opacity:.78;font-size:11px;line-height:1.35; }
+.lyric-video-pro .mvs-new { position:absolute;top:-7px;right:8px;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.04em;
+  background:#e9c46a;color:#1c1530; }
+.lyric-video-pro .mvs-cast { display:flex;flex-wrap:wrap;gap:8px; }
+.lyric-video-pro .mvs-chip { padding:8px 14px;border-radius:999px;border:1px solid #80709c70;background:#241a3d;color:#f0f3ff; }
+.lyric-video-pro .mvs-describe { display:grid;gap:8px; }
+.lyric-video-pro .mvs-describe textarea { width:100%; }
+.lyric-video-pro .mvs-note { padding:12px 14px;border-radius:12px;border:1px dashed #80709c;color:#e6e2f5; }
+.lyric-video-pro .mvs button.selected,.lyric-video-pro[data-skin] .mvs button.selected { border-color:#e9c46a;box-shadow:0 0 0 1px #e9c46a inset,0 0 18px #e9c46a33; }

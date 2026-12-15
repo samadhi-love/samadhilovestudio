@@ -12,6 +12,7 @@ import {registerVideoExport} from "./video-export-history";
 import {activeAdMedia} from "./active-visual-source";
 import { activeSceneClip, sceneClipAssets } from "./scene-clips";
 import { MusicVideoPanel, applyMusicVideoChoice } from "./music-video-panel";
+import { MusicVideoStart, emptyStartChoice, startStory, type MusicVideoStartChoice } from "./music-video-start";
 import {SocialVideoTools} from "./creator-video-tools";
 import {applyPlayVisual} from "./creative-video-handoff";
 import {applySocialVideoPreset,applyVideoShape,creatorVideoLooks,shortClipRange,suggestedHookStart} from "./creator-video-presets";
@@ -158,6 +159,8 @@ type Props = {
   advanced?:boolean;
   socialVideoRequest?: {songId:string;id:string;look?:string;purpose?:VideoPurposeId;photoAsset?:string;footage?:{asset:string;duration:number};audioId?:string;start?:number;seconds?:number;musicVideo?:{kind:"lyric"|"music";lookId:string;describe:string;story:string;images:string[]}}|null;
   autoCaptionRequest?: { songId: string; id: string } | null;
+  /** Music Video, its own menu option (Dec 14 2026): scenes first, then a song, then the maker opens. */
+  musicVideo?: boolean;
   songs: Song[];
   initialSongId: string;
   saving: boolean;
@@ -205,7 +208,7 @@ function LyricVideoProContent(props: Props) {
     (s) => s.audioFormat && !s.deletedAt && !isExplicitSong(s),
   );
   const [mode, setMode] = useState<"start" | "existing" | "create" | "classic">(
-      initialSongId ? "existing" : "start",
+      initialSongId || props.musicVideo ? "existing" : "start",
     ),
     [songId, setSongId] = useState(initialSongId),
     [step, setStep] = useState(0);
@@ -335,6 +338,19 @@ function LyricVideoProContent(props: Props) {
     pro: undefined,
   };
   const busy = !!operation || progress !== null || saving;
+  // Music Video: the scene picked on the first screen, and whether the maker has been opened for this song.
+  const [musicStart, setMusicStart] = useState<MusicVideoStartChoice>(emptyStartChoice);
+  const musicVideoOpenedFor = useRef("");
+  useEffect(() => {
+    if (!props.musicVideo || !project?.pro || !song || project.pro.sourceSongId !== song.id) return;
+    const key = song.id + ":" + project.pro.sourceAudioId;
+    if (musicVideoOpenedFor.current === key) return;
+    musicVideoOpenedFor.current = key;
+    const mv = project.pro.musicVideo;
+    const story = startStory(musicStart);
+    edit(applyMusicVideoChoice(project, { kind: "music", lookId: musicStart.look || mv?.lookId || "", describe: "", story: story || mv?.story || "", images: mv?.images ?? [] }));
+    openMusicVideo();
+  }, [props.musicVideo, project, song]); // eslint-disable-line react-hooks/exhaustive-deps
   function edit(next: LyricProject) {
     const previous = current.current;
     if (previous?.pro?.alignment?.reviewed && next.pro?.alignment?.reviewed &&
@@ -1861,10 +1877,13 @@ function LyricVideoProContent(props: Props) {
           <span className="lvp-eyebrow">
             <Sparkles size={16} /> {brand.name} · VISUAL PRODUCTION
           </span>
-          <h1>
+          {props.musicVideo ? <><h1>
+            Make a <em>music video</em>
+          </h1>
+          <p className="hologram-guide">Real scenes that tell your song&apos;s story · your own photos · singing shots · lyrics on or off.</p></> : <><h1>
             Make your <em>video</em>
           </h1>
-          <p className="hologram-guide">Pick a vibe. Your lyrics light up in time with your voice.</p>
+          <p className="hologram-guide">Pick a vibe. Your lyrics light up in time with your voice.</p></>}
           <details className="lvp-quick-guide"><summary>How to make a lyric video</summary><ol><li>Choose a Studio song, create one, or upload your authorized recording.</li><li>Choose Auto lyric video. Saved lyrics guide synchronization; uploads can use supplied lyrics or transcription.</li><li>Open Caption editor to correct words and timing.</li><li>Choose a background and lyric style, then YouTube widescreen or upright Shorts / Reels.</li><li>Export the video file, play it, then download or share it for upload.</li></ol><p>Automatic alignment and transcription use the connected provider and applicable credits. Review sung words, dialects and pauses before exporting.</p></details>
           <span className="lvp-feature-badge">
             Sacred backgrounds · Cosmic scenes · Animated lyric styles
@@ -1920,7 +1939,8 @@ function LyricVideoProContent(props: Props) {
         />
       ) : (
         <>
-          {(mode === "start" || mode === "create" || !song) && (
+          {props.musicVideo && !song && <MusicVideoStart choice={musicStart} change={setMusicStart} disabled={busy}/>}
+          {!props.musicVideo && (mode === "start" || mode === "create" || !song) && (
             <div className="lvp-start-grid">
               <button
                 type="button"
@@ -1976,7 +1996,7 @@ function LyricVideoProContent(props: Props) {
             </div>
           )}
           {props.advanced&&props.createSong&&<details><summary>Specialized production tools</summary><button type="button" disabled={busy} onClick={()=>setMode("create")}>Caption-ready production</button></details>}
-          {(mode === "start" || (mode === "existing" && !song)) && (
+          {!props.musicVideo && (mode === "start" || (mode === "existing" && !song)) && (
             <section className="lvp-visual-library" id="lyric-visual-library">
               <h2>Find your video’s look</h2>
               {/* The one background box: backgrounds, complete looks and animated designs. */}

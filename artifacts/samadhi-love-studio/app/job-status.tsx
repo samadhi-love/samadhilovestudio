@@ -5,7 +5,7 @@ import {lostConnectionMessage,readJobReply} from "./credits/job-wait";
 type Job={id:string;type:string;status:string;song_id:string;error_message?:string;updated_at?:number};
 /** Finished work shows briefly, then leaves on its own; anything can be closed with ✕. */
 export const finishedShownMs=2*60*1000;
-/** A job that didn't finish stays visible for a day, then leaves on its own (Dec 14 2026: old
+/** A job that didn't finish stays visible for a day (or while its time is unknown), then leaves on its own (Dec 14 2026: old
  * failures kept coming back on every device, because ✕ only hides a message in one browser). */
 export const failedShownMs=24*60*60*1000;
 /** Which saved-work messages to show: running work always; finished work for 2 minutes; work that
@@ -14,7 +14,7 @@ export function shownJobs(jobs:Job[],dismissed:Set<string>,now:number):Job[]{
   const recent=(job:Job,ms:number)=>typeof job.updated_at==="number"&&now-job.updated_at<ms;
   const replaced=(job:Job)=>jobs.some(other=>other.id!==job.id&&other.type===job.type&&other.song_id===job.song_id&&other.status==="done"&&(other.updated_at??0)>=(job.updated_at??0));
   return jobs.filter(j=>!j.error_message?.startsWith("Retry started:")&&!dismissed.has(j.id)&&(
-    j.status==="done"?recent(j,finishedShownMs):j.status==="failed"?recent(j,failedShownMs)&&!replaced(j):true)).slice(0,4);
+    j.status==="done"?recent(j,finishedShownMs):j.status==="failed"?(typeof j.updated_at!=="number"||recent(j,failedShownMs))&&!replaced(j):true)).slice(0,4);
 }
 const finishedLabel=(type:string)=>type==="music-generation"?"✓ Your song is ready. Find it in Songs.":type==="video-render"?"✓ Your video is ready.":type==="lyric-sync"?"✓ Your lyrics are timed.":"✓ Finished.";
 const dismissedKey=(workspace:string)=>`samadhi-dismissed-jobs:${workspace}`;

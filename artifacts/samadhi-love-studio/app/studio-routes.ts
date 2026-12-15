@@ -1,6 +1,6 @@
 /** Central compatibility resolver: every legacy view ID, query/hash deep link and page URL
  * resolves to one of the consolidated screens and the internal subsection that renders it. */
-export const screens = ["create", "world-sounds", "record", "mix-edit", "songs", "promote", "explore", "plan-credits", "lyric-video"] as const;
+export const screens = ["create", "world-sounds", "record", "mix-edit", "songs", "promote", "explore", "plan-credits", "lyric-video", "music-video"] as const;
 export type Screen = typeof screens[number];
 
 /** Internal subsection views (engine-owning). Legacy IDs are preserved as subsections. */
@@ -10,7 +10,7 @@ export const sectionViews = [
   "recording", "podcast", "vocal-studio", "my-voices", "echo-voices",
   "multitrack", "compare",
   "songs", "workflow", "releases", "distribution",
-  "promote", "radio", "lyric-video",
+  "promote", "radio", "lyric-video", "music-video",
 ] as const;
 export type SectionView = typeof sectionViews[number];
 
@@ -27,19 +27,19 @@ export const screenSections: Record<Screen, Subsection[]> = {
   record: [],
   "mix-edit": [{ view: "multitrack", label: "Timeline" }, { view: "compare", label: "Compare mixes" }],
   songs: [{ view: "songs", label: "All songs" }, { view: "workflow", label: "Song steps board" }],
-  promote: [], explore: [], "plan-credits": [], "lyric-video": [],
+  promote: [], explore: [], "plan-credits": [], "lyric-video": [], "music-video": [],
 };
 const sectionScreen: Record<SectionView, Screen> = {
   overview: "create", create: "create", "prompt-lab": "create", "vocal-director": "create", templates: "create",
   "music-library": "world-sounds", "rhythm-atlas": "world-sounds", "international-tent": "world-sounds", "meditative-vibes": "world-sounds",
   recording: "record", podcast: "record", "vocal-studio": "record", "my-voices": "record", "echo-voices": "record", multitrack: "mix-edit", compare: "mix-edit",
-  songs: "songs", workflow: "songs", releases: "songs", distribution: "songs", promote: "promote", radio: "explore", "lyric-video": "lyric-video",
+  songs: "songs", workflow: "songs", releases: "songs", distribution: "songs", promote: "promote", radio: "explore", "lyric-video": "lyric-video", "music-video": "music-video",
 };
 /** Which screen a subsection belongs to. */
 export function screenOf(view: SectionView): Screen { return sectionScreen[view] ?? "create"; }
 export const screenHome: Record<Screen, SectionView> = {
   create: "overview", "world-sounds": "music-library", record: "recording", "mix-edit": "multitrack",
-  songs: "songs", promote: "promote", explore: "radio", "plan-credits": "songs", "lyric-video": "lyric-video",
+  songs: "songs", promote: "promote", explore: "radio", "plan-credits": "songs", "lyric-video": "lyric-video", "music-video": "music-video",
 };
 /** Screens that only appear when Pro tools are on (still reachable via links). */
 export const proScreens: Screen[] = ["world-sounds", "mix-edit", "promote"];
@@ -50,6 +50,7 @@ export const createPanels: Partial<Record<SectionView, "prompts" | "vocals" | "r
 
 const sectionAliases: Record<string, SectionView> = {
   library: "music-library", atlas: "rhythm-atlas", rhythms: "rhythm-atlas", international: "international-tent", tent: "international-tent",
+  "music-videos": "music-video", musicvideo: "music-video", "make-video": "music-video",
   meditation: "meditative-vibes", meditative: "meditative-vibes", voice: "recording", recipes: "templates", vocals: "vocal-director",
   prompts: "prompt-lab", timeline: "multitrack", "mix-lab": "compare", release: "releases", export: "distribution", steps: "workflow",
   detailed: "create", "artist-dashboard": "songs", voices: "my-voices", "my-voice": "my-voices", echo: "echo-voices", "voice-changer": "echo-voices",

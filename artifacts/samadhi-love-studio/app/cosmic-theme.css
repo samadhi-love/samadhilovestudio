@@ -30,6 +30,7 @@
 .shell[data-cosmic-screen=create]{--cosmic-accent:#a77bff;--cosmic-accent-2:#c9a8ff;--cosmic-neb:rgba(167,123,255,.34);--cosmic-neb-2:rgba(255,95,210,.12);--cosmic-neb-pos:88% -6%;--cosmic-title:"THE NEBULA FORGE"}
 .shell[data-cosmic-screen=songs]{--cosmic-accent:#5b8cff;--cosmic-accent-2:#7fe9ff;--cosmic-neb:rgba(46,84,210,.36);--cosmic-neb-2:rgba(127,233,255,.1);--cosmic-neb-pos:12% 0%;--cosmic-title:"YOUR SONG SKY"}
 .shell[data-cosmic-screen=lyric-video]{--cosmic-accent:#3fc8d8;--cosmic-accent-2:#7fe9ff;--cosmic-neb:rgba(43,184,224,.3);--cosmic-neb-2:rgba(91,140,255,.14);--cosmic-neb-pos:50% -10%;--cosmic-title:"THE OBSERVATORY"}
+.shell[data-cosmic-screen=music-video]{--cosmic-accent:#e9c46a;--cosmic-accent-2:#ffe3a3;--cosmic-neb:rgba(233,196,106,.22);--cosmic-neb-2:rgba(160,110,255,.16);--cosmic-neb-pos:50% -10%;--cosmic-title:"THE CINEMA"}
 .shell[data-cosmic-screen=record]{--cosmic-accent:#ff5fd2;--cosmic-accent-2:#ff9fe6;--cosmic-neb:rgba(255,95,210,.28);--cosmic-neb-2:rgba(167,123,255,.14);--cosmic-neb-pos:80% 10%;--cosmic-title:"THE RESONANCE CHAMBER"}
 .shell[data-cosmic-screen=explore]{--cosmic-accent:#e6b866;--cosmic-accent-2:#ffe9a8;--cosmic-neb:rgba(255,206,120,.2);--cosmic-neb-2:rgba(167,123,255,.22);--cosmic-neb-pos:20% 8%;--cosmic-title:"THE GALAXY MAP"}
 .shell[data-cosmic-screen=world-sounds]{--cosmic-accent:#6ad6b4;--cosmic-accent-2:#a8f0d8;--cosmic-neb:rgba(106,214,180,.18);--cosmic-neb-2:rgba(255,233,168,.1);--cosmic-neb-pos:70% 0%;--cosmic-title:"THE WORLD CONSTELLATION"}
