@@ -5,7 +5,7 @@
  * Free for signed-in members with a daily message limit.
  */
 import { realisticLooks } from "../music-video-plan";
-import { castChoices, musicVideoWays, type MusicVideoStartChoice } from "../music-video-start";
+import { castChoices, musicVideoWays, type MusicVideoStartChoice } from "../music-video-choices";
 
 export const helperDailyLimit = 40;
 export const helperMaxTurns = 16;

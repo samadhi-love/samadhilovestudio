@@ -76,7 +76,7 @@ import { InternationalMusicTent } from "./international-music-tent";
 import { PromptLab, VocalDirector } from "./music-creation-tools";
 import { StudioHelper } from "./studio-helper";
 import type { HelperAction } from "./helper/helper-core";
-import type { MusicVideoStartChoice } from "./music-video-start";
+import type { MusicVideoStartChoice } from "./music-video-choices";
 import { emptyDiscovery, type CreateSeed } from "./music-workspace-data";
 
 import { StudioNavigation, ScreenContextHelp, ScreenSections, ContextBack, workspaceNavigation, type WorkspaceView as View } from "./studio-navigation";
