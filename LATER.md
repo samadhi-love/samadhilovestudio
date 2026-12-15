@@ -4,7 +4,7 @@ Everything Samadhi and Claude agreed to do "later", in one place, so nothing dep
 **Every Claude working on the Studio or the website: read this first, add to it when something is postponed,
 and tick items off (with the date) when they are done. Never delete an item without Samadhi's OK.**
 
-Last updated: 4 Dec 2026.
+Last updated: 15 Dec 2026.
 
 ## Waiting for Samadhi's decision
 
@@ -16,6 +16,19 @@ Last updated: 4 Dec 2026.
   the Bija Mantra page. Discussed 2 and 4 Dec; not built.
 - [ ] **Website: public launch**, on hold until Samadhi says he is ready.
 - [ ] **Website: Arabic version.** Wanted, but later.
+
+## Camera (Record → Camera): next stages, each only after Samadhi approves it
+
+Stage 1 (record → MP4 → Save to Photos) built 15 Dec 2026. Still to do:
+- [ ] **Real-device check of Stage 1**: iPhone Safari (record, pause, lock screen mid-take, Save Video to Photos),
+  iPad, Windows Chrome/Edge (MP4 should be H.264 + AAC), Android Chrome, a Focusrite Scarlett plugged in.
+- [ ] **Stage 2: Teleprompter** (scrolls while talking, speed/size/colours, mirror, saved scripts; never recorded).
+- [ ] **Stage 3: Wisdom Image Creator** (text layers, fonts, gold borders, glows, Arabic font bundled, PNG/JPEG export).
+- [ ] **Stage 4: Editor** (trim, split, arrange clips, transitions, combine an imported phone video with pictures).
+- [ ] **Stage 5: Captions** English + Arabic (show cost before any paid speech-to-text is switched on), SRT/VTT.
+- [ ] **Stage 6: Templates** (neutral ones for everyone; SAMADHI LOVE set private to the owner account).
+- [ ] Camera takes are kept on the device only; optional upload to the account / My Videos.
+- [ ] Optional screen recording (computer only), and pinch-to-resize the small window.
 
 ## Studio: to build
 

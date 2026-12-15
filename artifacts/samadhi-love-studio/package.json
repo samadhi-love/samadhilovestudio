@@ -58,7 +58,8 @@
     "test:quick-mode": "node scripts/test-quick-create-mode.mjs",
     "test:helper": "node scripts/test-studio-helper.mjs",
     "test:living-colors": "node --experimental-strip-types --test tests/living-colors.test.mjs",
-    "test:music-video-start": "node scripts/test-music-video-start.mjs"
+    "test:music-video-start": "node scripts/test-music-video-start.mjs",
+    "test:camera": "node scripts/test-camera-studio.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1169.0",

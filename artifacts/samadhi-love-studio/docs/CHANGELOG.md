@@ -14,6 +14,34 @@ request → what changed → the commit → the tests that prove it.
 
 ---
 
+## 2026-12-15
+
+### Record → Camera (Stage 1 of the video studio)
+- **Request:** "build without replit … straight into the codes, test functionality and all go" — after approving
+  the plan to put the ChatGPT "Live Studio" idea inside Versual Studio as a Record option (Stage 1: record →
+  real MP4 → Save to Photos).
+- **What changed:** new **Camera** choice in Record (visible in Simple view). Picture + camera + voice + words +
+  music are drawn on one canvas and recorded together. Six layouts (picture + small camera, camera + small
+  picture, side by side, top and bottom, camera full screen, picture + voice only); the small window can be
+  dragged, resized, and is rectangle / rounded / circle with gold border and shadow. Several pictures can be
+  stepped through while recording. Front/back camera, camera and microphone choice, mute, camera off, level
+  meter with clipping warning, 3-2-1 countdown, timer, pause/resume, restart, full screen (phone-safe),
+  background music mixed under the voice and lowered automatically while speaking. Takes are written to the
+  device every second (a crash or locked phone keeps the part recorded and offers it back), then turned into an
+  ordinary MP4 (H.264 + AAC copied, not re-encoded, where the recorder made them). Share button opens the phone's
+  share sheet (Save Video to Photos, AirDrop, WhatsApp…), with Download as fallback. Project (layout, words,
+  pictures, music, settings) saves automatically on the device. Arabic words render right-to-left. Owner's
+  signature defaults to SAMADHI LOVE; other members get their own name. The screen stays awake while
+  recording; switching apps pauses the take safely.
+- **Files:** `app/camera/*`, `app/studio-routes.ts`, `app/studio-screens.tsx`, `app/studio-navigation.tsx`,
+  `app/studio.tsx`, `app/video-export-storage.ts` (optional name / keep / size-limit, backward compatible).
+- **Tests:** `pnpm run test:camera` (11), `test:consolidation` updated for the new Record choice, `test:phone-export`,
+  `test:cosmic-studio`, `test:integrity`, typecheck and production build. Real Chrome run with a fake camera:
+  turn on → picture + words + music → record → pause (timer holds) → change layout mid-take → stop → finished
+  1080×1920 video with picture and sound, listed, restored after reload. H.264/AAC recordings (what iPhone Safari
+  makes) become a normal MP4 that decodes cleanly; a recording cut off mid-way is recovered and plays.
+- **Not yet tested on a real iPhone / Windows PC** (see the Later List).
+
 ## 2026-11-20
 
 ### "Make your video" box beside "Begin a song"

@@ -13,7 +13,7 @@ export type WorkspaceView = SectionView;
 const sectionLabels: Record<SectionView, string> = {
   overview: "Create", create: "Detailed production", "prompt-lab": "Prompt helpers", "vocal-director": "Vocals", templates: "Start from a recipe",
   "music-library": "Create · World sounds", "rhythm-atlas": "Create · World sounds · Rhythms", "international-tent": "Create · World sounds · International", "meditative-vibes": "Create · World sounds · Meditative",
-  recording: "Record · Voice", podcast: "Record · Podcast", "vocal-studio": "Record · Vocal Studio Pro", "my-voices": "Record · My Voices", "echo-voices": "Record · Echo & Voices",
+  recording: "Record · Voice", podcast: "Record · Podcast", "vocal-studio": "Record · Vocal Studio Pro", "my-voices": "Record · My Voices", "echo-voices": "Record · Echo & Voices", camera: "Record · Camera",
   multitrack: "Songs · Mix & edit", compare: "Songs · Mix & edit · Compare",
   songs: "Songs", workflow: "Songs · Song steps", releases: "Songs · Release checklist", distribution: "Songs · Export & release tools",
   promote: "Songs · Logo & ad", radio: "Explore", "lyric-video": "LyriVid", "music-video": "Music Video",
@@ -21,7 +21,7 @@ const sectionLabels: Record<SectionView, string> = {
 const screenGuidance: Record<Screen, { label: string; tip: string }> = {
   create: { label: "Create", tip: "Start with one song idea. Simple keeps choices light; Custom opens lyrics, language, vocals, prompts and Pro production. Nothing is sent until you press Create." },
   "world-sounds": { label: "World sounds", tip: "Browse a sound or rhythm, then choose Use in my song to fill Create. This does not generate music or use credits." },
-  record: { label: "Record", tip: "Choose Voice or Podcast before recording. Your takes stay private; stop recording before switching workspaces." },
+  record: { label: "Record", tip: "Choose Voice, Camera or Podcast before recording. Your takes stay private; stop recording before switching workspaces." },
   "mix-edit": { label: "Mix & edit", tip: "Use these advanced tools to edit saved audio. Keep the original take and compare versions before choosing a result." },
   songs: { label: "Songs", tip: "Your saved songs stay private. Listen, reopen a song to edit, make a video, or review its Release checklist." },
   promote: { label: "Logo & ad", tip: "Prepare artwork or an ad brief here. Review everything before exporting or sharing; nothing is published automatically." },

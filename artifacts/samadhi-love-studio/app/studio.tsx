@@ -90,6 +90,7 @@ import { SongSky, SongSkyToggle } from "./song-sky";
 const RecordingDesk = lazy(() => import("./recording-desk").then(m => ({ default: m.RecordingDesk })));
 const Multitrack = lazy(() => import("./multitrack").then(m => ({ default: m.Multitrack })));
 const LyricVideoPro = lazy(() => import("./lyric-video-pro").then(m => ({ default: m.LyricVideoPro })));
+const CameraStudio = lazy(() => import("./camera/camera-studio").then(m => ({ default: m.CameraStudio })));
 const opening = <p className="muted" role="status">Opening…</p>;
 const noFolders: Folder[] = [];
 
@@ -734,7 +735,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
           {view === "radio" && !song && !pane && <ExploreScreen simple={beginner} tab={exploreTab} setTab={t=>{setExploreTab(t);try{window.history.replaceState(null,"",`${window.location.pathname}?studio=explore${t==="radio"?"":"&section="+t}`);}catch{}}} signOut={signOut} owner={!creatorName}/>}
           {view === "radio" && !song && !pane && exploreTab==="radio" && <><PageTitle icon={<Radio/>} title="Versual Radio" subtitle={radioSource==="personal"?"A continuous rotation of the sounds you choose. Your own corner of the universe.":"One shared programme of reviewed submissions from the Studio community."} action={radioSource==="personal"?uploadButton:undefined}/><RadioSourceSwitch value={radioSource} change={chooseRadioSource}/></>}
           {sharedOpened && <SharedRadio active={view === "radio" && !song && !pane && exploreTab==="radio" && radioSource==="community" && !capturing}/>}
-          <RadioWorkspace active={view === "radio" && !song && !pane && exploreTab==="radio" && radioSource==="personal"} songs={cleanLibrary} station={data.station} saving={saving} pauseForRecording={capturing || !!song || ["recording", "podcast", "multitrack", "vocal-studio", "lyric-video", "meditative-vibes"].includes(view)}
+          <RadioWorkspace active={view === "radio" && !song && !pane && exploreTab==="radio" && radioSource==="personal"} songs={cleanLibrary} station={data.station} saving={saving} pauseForRecording={capturing || !!song || ["recording", "podcast", "camera", "multitrack", "vocal-studio", "lyric-video", "meditative-vibes"].includes(view)}
             save={station => commit({ ...data, station }, "Station updated")}/>
         </PanelErrorBoundary>}
         {loaded && !song && !pane && screenOf(view)==="record" && <RecordSwitch view={view} beginner={beginner} capturing={capturing} navigate={navigate}/>}
@@ -785,6 +786,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
           view === "prompt-lab" ? <PromptLab key={promptSeed?.idea ?? "new"} seed={promptSeed} data={data.discovery ?? emptyDiscovery} saving={saving} save={saveDiscovery} copy={copy}
             send={seed => navigate("create", false, seed)}/> :
           view === "vocal-director" ? <VocalDirector ready={elevenLabs.connected && elevenLabs.status.musicAccess === "available"} connect={connectionSettings} copy={copy} send={seed => navigate("create", false, seed)}/> :
+          view === "camera" ? <PanelErrorBoundary panel="camera"><Suspense fallback={opening}><CameraStudio signature={creatorName ?? "SAMADHI LOVE"} onCapture={active => { captureActive.current = active; setCapturing(active); }}/></Suspense></PanelErrorBoundary> :
           view === "echo-voices" ? <EchoVoices saveSong={async(file,title)=>{const result=await sendAudio(file,title.slice(0,100),null);if(!result?.songId)throw new Error("The take could not be saved. Try again.");}} makeVideo={audioLyricVideo}/> :
           view === "my-voices" ? <MyVoices useInSong={()=>{navigate("vocal-studio");}} makeVideo={voiceLyricVideo}/> :
           view === "recording" || view === "podcast" || view === "multitrack" || view === "vocal-studio" ? null : view === "promote" ? <PromoteScreen songs={cleanLibrary} songId={coverSongId} setSongId={setCoverSongId} creatorName={creatorName??"SAMADHI LOVE"} working={setCoverBusy} saveSong={saveSong} createAd={seed=>{if(navigate("overview"))setQuickSeed({...seed,id:uid()});}} openVideo={id=>{if(navigate("lyric-video")){setLyricSongId(id);setSocialVideoRequest({id:uid(),songId:id});}}}/> : view === "radio" ? creatorName || exploreTab!=="radio" ? null : <ListenerSettings songs={cleanLibrary}/> : view === "lyric-video" || view === "music-video" ?

@@ -124,10 +124,14 @@ async function openWorkerSink(name: string, makeWorker: () => WorkerLike): Promi
   };
 }
 
-export async function createVideoFile(env: VideoFileEnv = browserEnv()) {
+/** Options for callers that keep the file (Camera takes): their own name, a larger limit, no clean-up on page hide. */
+export type VideoFileOptions = {name?: string; keep?: boolean; maxBytes?: number};
+
+export async function createVideoFile(env: VideoFileEnv = browserEnv(), options: VideoFileOptions = {}) {
   if (!env.getDirectory) throw new Error(noDiskExport);
   const root = await env.getDirectory();
-  const name = "studio-export-" + env.randomId() + ".mp4";
+  const name = options.name ?? "studio-export-" + env.randomId() + ".mp4";
+  const limit = options.maxBytes ?? maxVideoBytes;
   const handle = await root.getFileHandle(name, {create: true});
   let sink = await openWritableSink(handle);
   if (!sink && env.makeWorker) {
@@ -152,7 +156,7 @@ export async function createVideoFile(env: VideoFileEnv = browserEnv()) {
     await root.removeEntry(name).catch(() => {});
   };
   const writeAt = async (position: number, data: Uint8Array) => {
-    if (position + data.byteLength > maxVideoBytes) throw new Error(tooLarge);
+    if (position + data.byteLength > limit) throw new Error(tooLarge);
     await output.writeAt(position, data);
   };
   const close = async () => {
@@ -170,9 +174,13 @@ export async function createVideoFile(env: VideoFileEnv = browserEnv()) {
     dispose,
     /** How the file is being written — "worker" means the iPhone-safe path. */
     mode: output.mode,
+    /** Bytes appended so far with write(). */
+    get size() {
+      return appendAt;
+    },
     /** Appends a recorder chunk (real-time MediaRecorder path). */
     async write(blob: Blob) {
-      if (appendAt + blob.size > maxVideoBytes) throw new Error(tooLarge);
+      if (appendAt + blob.size > limit) throw new Error(tooLarge);
       const data = new Uint8Array(await blob.arrayBuffer());
       await writeAt(appendAt, data);
       appendAt += data.byteLength;
@@ -182,9 +190,10 @@ export async function createVideoFile(env: VideoFileEnv = browserEnv()) {
       const file = await handle.getFile();
       if (!file.size) throw new Error("No video data was saved. Retry the export.");
       // File.slice retains its disk backing; it does not copy file bytes to JS.
-      env.onPageHide(() => {
-        void dispose();
-      });
+      if (!options.keep)
+        env.onPageHide(() => {
+          void dispose();
+        });
       return file.slice(0, file.size, type);
     },
   };

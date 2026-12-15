@@ -162,15 +162,15 @@ test("Create: recipe picker on top, Custom fold-outs for helpers and vocals, no 
   p.unmount();
 });
 
-test("Simple view keeps Record to Voice and My Voice; Advanced shows Podcast and Echo", async () => {
+test("Simple view keeps Record to Voice, Camera and My Voice; Advanced shows Podcast and Echo", async () => {
   const simple = await mount(<RecordSwitch view="recording" beginner capturing={false} navigate={() => true}/>);
   const ids = [...simple.div.querySelectorAll('[role="radio"]')].map(b => b.getAttribute("data-testid"));
-  assert.deepEqual(ids, ["radio-record-recording", "radio-record-my-voices"]);
+  assert.deepEqual(ids, ["radio-record-recording", "radio-record-camera", "radio-record-my-voices"]);
   assert.match(simple.div.textContent ?? "", /My Voice/); simple.unmount();
   const onPodcast = await mount(<RecordSwitch view="podcast" beginner capturing={false} navigate={() => true}/>);
   assert.ok(onPodcast.div.querySelector('[data-testid="radio-record-podcast"]'), "an open hidden tool stays visible"); onPodcast.unmount();
   const advanced = await mount(<RecordSwitch view="recording" beginner={false} capturing={false} navigate={() => true}/>);
-  assert.equal(advanced.div.querySelectorAll('[role="radio"]').length, 4); advanced.unmount();
+  assert.equal(advanced.div.querySelectorAll('[role="radio"]').length, 5); advanced.unmount();
 });
 
 test("Record switch and song steps wire their actions", async () => {

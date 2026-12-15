@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Film, Headphones, Lock, Megaphone, Mic, Scissors, Send, Sparkles, Video, AudioLines, Waves } from "lucide-react";
+import { Camera, Film, Headphones, Lock, Megaphone, Mic, Scissors, Send, Sparkles, Video, AudioLines, Waves } from "lucide-react";
 import type { QuickSeed } from "./quick-create";
 import type { SectionView } from "./studio-routes";
 import { BrandLogoDesigner } from "./brand-logo-designer";
@@ -93,12 +93,12 @@ export function PromoteScreen({ songs, songId, setSongId, creatorName, working, 
 }
 
 const advancedRecord: SectionView[] = ["podcast", "echo-voices"];
-/** Voice / Podcast switch for the Record screen, with Vocal Studio Pro as a fold-out. Switching never interrupts a live take. */
+/** Voice / Camera / Podcast switch for the Record screen, with Vocal Studio Pro as a fold-out. Switching never interrupts a live take. */
 export function RecordSwitch({ view, beginner, capturing, navigate }: { view: SectionView; beginner: boolean; capturing: boolean; navigate: (v: SectionView) => boolean | undefined }) {
   const vocal = view === "vocal-studio";
   return <div className="record-switch" data-testid="record-switch">
     <div className="record-mode-toggle" role="radiogroup" aria-label="Record mode">
-      {([["recording", "Voice", Mic], ["podcast", "Podcast", Headphones], ["my-voices", "My Voice", AudioLines], ["echo-voices", "Echo & Voices", Waves]] as const)
+      {([["recording", "Voice", Mic], ["camera", "Camera", Camera], ["podcast", "Podcast", Headphones], ["my-voices", "My Voice", AudioLines], ["echo-voices", "Echo & Voices", Waves]] as const)
         // Simple view keeps two choices: record, and your saved voice. Podcast and Echo open with Advanced options.
         .filter(([id]) => !beginner || !advancedRecord.includes(id) || view === id).map(([id, label, Icon]) =>
         <button key={id} type="button" role="radio" data-testid={`radio-record-${id}`} aria-checked={view === id} disabled={capturing && view !== id} onClick={() => navigate(id)}><Icon size={16}/> {label}</button>)}
