@@ -1,0 +1,51 @@
+/* Create page: the "How should it feel?" row and the Your songs stream. */
+.feeling-row{display:grid;gap:8px;margin:4px 0 6px}
+.feeling-label{font-size:13px;font-weight:650;color:var(--cosmic-secondary,#d9cbd8)}
+.feeling-chips{display:flex;flex-wrap:wrap;gap:6px}
+.feeling-chips button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,214,140,.28);background:rgba(255,255,255,.04);color:var(--cosmic-text,#fbf2ee);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.feeling-chips button:hover{border-color:rgba(255,214,140,.6);transform:translateY(-1px)}
+.feeling-chips button.active{background:linear-gradient(135deg,#f6d58a,#e3a85b);border-color:#f6d58a;color:#24160a}
+
+.song-stream{gap:10px}
+.song-stream-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.song-stream ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.song-stream li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px;border-radius:14px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.song-stream li:hover,.song-stream li.playing{background:rgba(127,233,255,.06);border-color:rgba(127,233,255,.22)}
+.song-stream-art{position:relative;width:52px;height:52px;padding:0;border:0;border-radius:12px;overflow:hidden;display:grid;place-items:center;cursor:pointer;color:#fff;background:linear-gradient(135deg,#3a2a6e,#b88a3e)}
+.song-stream-art.art-1{background:linear-gradient(135deg,#123a55,#2fb6b0)}
+.song-stream-art.art-2{background:linear-gradient(135deg,#4a1838,#e0748e)}
+.song-stream-art.art-3{background:linear-gradient(135deg,#21331e,#9dc46f)}
+.song-stream-art img{width:100%;height:100%;object-fit:cover}
+.song-stream-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,4,14,.45);opacity:0;transition:opacity .15s}
+.song-stream-art:hover .song-stream-play,.song-stream-art:focus-visible .song-stream-play,.song-stream li.playing .song-stream-play{opacity:1}
+.song-stream-text{display:grid;gap:2px;min-width:0}
+.song-stream-text strong,.song-stream-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-stream-text small{color:var(--cosmic-muted,#b9aabd);font-size:12px}
+.song-stream-video{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,214,140,.35);background:transparent;color:#f6d58a;display:grid;place-items:center;cursor:pointer}
+.song-stream-video:hover{background:rgba(246,213,138,.12)}
+.song-stream-empty{font-size:13px;margin:0}
+.song-stream-born{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:14px;border:1px solid rgba(246,213,138,.4);background:linear-gradient(120deg,rgba(246,213,138,.1),rgba(127,233,255,.06))}
+.song-stream-born div{display:grid;gap:2px}
+.song-stream-born small{color:var(--cosmic-muted,#b9aabd);font-size:12px}
+.born-orbit{position:relative;width:52px;height:52px;border-radius:12px;background:radial-gradient(circle,#f6d58a 0 5px,transparent 6px),rgba(16,12,40,.8)}
+.born-orbit i{position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(127,233,255,.55);border-top-color:transparent;animation:born-spin 2.4s linear infinite}
+.born-orbit i:nth-child(2){inset:14px;animation-duration:1.6s;animation-direction:reverse;border-color:rgba(246,213,138,.7);border-top-color:transparent}
+.born-orbit i:nth-child(3){inset:3px;animation-duration:3.6s;opacity:.5}
+@keyframes born-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.born-orbit i{animation:none}}
+
+/* The Begin button stays in reach at the bottom of a long Shape It page. */
+.nebula-forge .forge-main .forge-launch .quick-submit{position:sticky;bottom:10px;z-index:3;padding:8px;border-radius:18px;background:rgba(10,8,26,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nebula-forge .forge-main .side-card{border:1px solid var(--cv-line,rgba(127,233,255,.25));border-radius:18px;padding:12px 14px;background:rgba(14,12,36,.45);display:grid;gap:10px}
+.nebula-forge .forge-main .side-card h3{margin:0;font-size:1rem}
+.nebula-forge .forge-main .qc-create{width:100%;justify-content:center;min-height:52px;font-size:17px}
+.nebula-forge .forge-side.song-stream-side{position:sticky;top:16px;align-self:start}
+@media (max-width:767px){.nebula-forge .forge-side.song-stream-side{position:static}}
+.nebula-forge .forge-main .forge-launch{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.nebula-forge .forge-main .forge-launch .quick-submit{order:10;flex-direction:column;align-items:stretch;gap:6px}
+.nebula-forge .forge-main .qc-video-plan{display:flex;flex-wrap:wrap;gap:6px}
+/* Lets the songs column stay in view while you scroll (hidden overflow would stop it); old browsers keep "hidden". */
+.create-banner.nebula-forge{overflow:clip}
+.nebula-forge .song-stream{position:relative;z-index:1;background:rgba(14,12,36,.82)}
+.nebula-forge .forge-main .team-options{display:flex;flex-wrap:wrap;gap:6px}
+.nebula-forge .forge-main .team-options button{width:auto;flex:0 0 auto}

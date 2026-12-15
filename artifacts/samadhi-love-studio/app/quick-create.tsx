@@ -58,6 +58,7 @@ import { MelodyReferenceRecorder, type MelodyReferenceTake } from "./melody-refe
 import "./cosmic-views.css";
 import "./genre-toggles.css";
 import { StepGuide, SongCelebration, type GuideStep } from "./step-guide";
+import { FeelingChips, SongStream, feelingLine, type SongFeeling } from "./song-stream";
 import "./step-guide.css";
 
 
@@ -124,6 +125,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
     finally{setPromptBusy(false);}
   }
   const [idea, setIdea] = useState("");
+  const [feeling,setFeeling]=useState<SongFeeling|"">("");
   // One take per Begin. Want another? "New take" re-runs the same prompt, or adjust it first.
   const caps=engineCapabilities[engine?.engine??"elevenlabs"];
   const [negativeStyle,setNegativeStyle]=useState(""),[spark,setSpark]=useState<number|null>(null),[wordsByStudio,setWordsByStudio]=useState(false);
@@ -285,7 +287,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
     setLyricBusy(true);setLyricStatus("Writing your words…");
     try{
       const language=resolveLanguage(languageChoice,useOwnLyrics?lyrics:"",idea).resolved;
-      const prompt=["Write original lyrics for this song.",idea.trim()&&`Vision: ${idea.trim()}`,engineGenre&&`Sound and mood: ${engineGenre}`,engineInstruments&&`Instruments: ${engineInstruments}`,vocalDirection&&`Vocal delivery: ${vocalDirection}`].filter(Boolean).join("\n");
+      const prompt=["Write original lyrics for this song.",idea.trim()&&`Vision: ${idea.trim()}`,feelingLine(feeling),engineGenre&&`Sound and mood: ${engineGenre}`,engineInstruments&&`Instruments: ${engineInstruments}`,vocalDirection&&`Vocal delivery: ${vocalDirection}`].filter(Boolean).join("\n");
       if(prompt.length>1600)throw new Error("Shorten the vision or sound directions before writing lyrics.");
       const written=await writeLyrics({prompt,genres:engineGenre,instruments:engineInstruments,voice:vocalDirection,title:songTitle.trim(),language,dialect:languageChoice.dialect,duration:timing.seconds,autoLength:autoLength&&!mapOn&&!adActive});
       if(!written?.trim()){setLyricStatus("No words came back. Your writing is unchanged; try again.");return;}
@@ -385,7 +387,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
     const blank:Parameters<typeof recovery.reset>[0]={autoLength:true,manualTime:"",languageChoice:defaultLanguageChoice,playChoices:defaultPlayChoices,photo:null,photoName:"",resultId:undefined,takeIds:[],songMap:defaultSongMap,mapEnabled:false,idea:"",choice:defaultCreateChoice,openingMode:"auto",customMode:false,adMode:false,adBrief:emptyMusicalAd,songTitle:"",voiceEdit:null,vocalOptions:defaultCreatorVocals,ownLyrics:false,lyrics:"",genreEdit:null,instrumentsEdit:null,codeEdit:null,autoGenre:false,useHistory:true,fusionName:"",fusionVariation:0,negativeStyle:"",spark:null,wordsByStudio:false,melodyTakes:[],pendingTake:undefined};
     void recovery.reset(blank);writingStatus.reset({title:"",prompt:"",lyrics:"",voice:""});
     if(broadcast)window.dispatchEvent(new window.CustomEvent("versual:new-song",{detail:{scope:recovery.scope,source:"quick"}}));
-    setPlayStage("start");setPreviousChoices(null);setError("");setPromptNotice("");setMelodyStatus("");setRecipeId("");setOpenPanel("");
+    setFeeling("");setPlayStage("start");setPreviousChoices(null);setError("");setPromptNotice("");setMelodyStatus("");setRecipeId("");setOpenPanel("");
   }
   const freshCreateRef=useRef(()=>{});freshCreateRef.current=()=>startFresh(false);
   useEffect(()=>{
@@ -417,8 +419,8 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
     setError(""); setPending(true);
     try {
       const described = simple
-        ? [engineGenre ? `Style: ${engineGenre}.` : "", idea.trim()].filter(Boolean).join("\n")
-        : [engineGenre ? `Style: ${engineGenre}.` : "", idea.trim(), ...(!instrumental&&!useOwnLyrics?["Write coherent original lyrics with a memorable chorus. Style notes are directions, not words to sing."]:[]), mapOn?`Tempo: ${targetBpm} BPM.`:"", engineInstruments?`Instruments: ${engineInstruments}.`:""].filter(Boolean).join("\n");
+        ? [engineGenre ? `Style: ${engineGenre}.` : "", feelingLine(feeling), idea.trim()].filter(Boolean).join("\n")
+        : [engineGenre ? `Style: ${engineGenre}.` : "", feelingLine(feeling), idea.trim(), ...(!instrumental&&!useOwnLyrics?["Write coherent original lyrics with a memorable chorus. Style notes are directions, not words to sing."]:[]), mapOn?`Tempo: ${targetBpm} BPM.`:"", engineInstruments?`Instruments: ${engineInstruments}.`:""].filter(Boolean).join("\n");
       const prompt = described || (useOwnLyrics ? "Create an original song using the exact supplied lyrics." : "");
       if(prompt.length>1600)throw new Error("These combined directions are too long. Shorten your description or styles so everything reaches the music provider.");
       if(customMode&&caps.negativeStyle&&negativeStyle.trim().length>500)throw new Error("Keep Leave Out to 500 characters or fewer. Your saved sound has not changed.");
@@ -489,6 +491,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
         {simple?<div className="just-begin" data-testid="panel-just-begin">
           <label className="field qc-field jb-vision">Your Vision
             <textarea data-testid="input-song-description" rows={4} maxLength={1200} value={idea} placeholder={kidsCorner?"A happy song about brushing my teeth with my puppy":"A hopeful song about starting again"} onChange={e=>{setIdea(e.target.value.replace(/[\r\n]+/g," "));setError("");}} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();createForm.current?.requestSubmit();}}}/></label>
+          {!adMode&&<FeelingChips value={feeling} change={next=>{setFeeling(next);setError("");}} disabled={busy}/>}
           {savePrompt&&<div className="prompt-quick-save">{naming==="vision"?<SaveNameBox suggested={suggestedName("vision")} busy={busy} save={name=>void savePromptNow("vision",name)} cancel={()=>setNaming(null)}/>:<button type="button" className="text-button" data-testid="button-save-vision" disabled={busy||!idea.trim()} onClick={()=>{setQuickSaved(null);setNaming("vision");}}>☆ Save this prompt</button>}{quickSaved?.what==="vision"&&<span className="muted" role="status">{quickSaved.text}</span>}</div>}
           {savedPrompts.length>0&&<SavedPromptRow prompts={savedPrompts} disabled={busy} use={preset=>applySavedPrompt(preset,true)}/>}
           {hasExplicitWords(idea) && <CleanLyricsChecker lyrics={idea} change={value => { setIdea(value); setError(""); }} direction label="Clean song description"/>}
@@ -526,6 +529,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
             {useOwnLyrics && <LyricNotationPreview text={lyrics}/>}
             <label className="field qc-field">What it&apos;s about <span className="muted">· optional</span>
               <textarea data-testid="input-song-idea" rows={4} maxLength={1200} value={idea} placeholder="What the song is about, how it should feel" onChange={e=>{setIdea(e.target.value);setError("");}}/></label>
+            {!adMode&&<FeelingChips value={feeling} change={next=>{setFeeling(next);setError("");}} disabled={busy}/>}
             {savePrompt&&<div className="prompt-quick-save">{naming==="vision"?<SaveNameBox suggested={suggestedName("vision")} busy={busy} save={name=>void savePromptNow("vision",name)} cancel={()=>setNaming(null)}/>:<button type="button" className="text-button" data-testid="button-save-vision" disabled={busy||!idea.trim()} onClick={()=>{setQuickSaved(null);setNaming("vision");}}>☆ Save this prompt</button>}{quickSaved?.what==="vision"&&<span className="muted" role="status">{quickSaved.text}</span>}</div>}
             {hasExplicitWords(idea) && <CleanLyricsChecker lyrics={idea} change={value => { setIdea(value); setError(""); }} direction label="Clean song description"/>}
             <div className="actions forge-help-row"><button type="button" className="secondary small forge-gold-pill" data-testid="button-help-describe" disabled={busy||!idea.trim()} onClick={()=>{const expanded=expandSongDescription(idea,drafts);if(expanded.length>1200){setError("The expanded description is too long. Shorten your idea, then try again.");return;}setIdea(expanded);setError("");setPromptNotice("Vision expanded with local style suggestions. Review it before you Begin; no AI provider was called.");}}><Sparkles size={15}/> Help me describe it</button></div>
@@ -622,8 +626,6 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
           </details>}
         </div>}
         {promptNotice&&<p role="status" data-testid="text-prompt-notice">{promptNotice}</p>}
-        </div>
-        <aside className="forge-side" aria-label="Sound, voice and finish">
           {customMode&&<section className="side-card" data-testid="side-sound"><h3>🎵 Sound</h3>
             {!adMode&&<StyleBlend genre={genreEdit??chosenGenre??""} instruments={instrumentsEdit??""} disabled={busy}
               change={(g,i)=>{setAutoGenre(false);setGenreEdit(g||null);setInstrumentsEdit(i||null);setError("");}}
@@ -683,7 +685,9 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
         </div>
         </div>
           </section>
-          <RecentSongs songs={drafts} open={openDrafts} makeVideo={makeVideo}/>
+        </div>
+        <aside className="forge-side song-stream-side" aria-label="Your songs">
+          <SongStream songs={drafts} pending={pending&&!localSketch} pendingTitle={songTitle} open={openDrafts} makeVideo={makeVideo}/>
           <p className="cosmic-poetic forge-poetic">Nada Brahma — the universe is sound.</p>
           <p className="muted forge-signature">{brand.slogan}</p>
         </aside></div>
@@ -740,18 +744,3 @@ function InstrumentToggles({ box, change, suggested, disabled }: { box: string; 
 }
 
 /** Your latest songs beside Create: tap one to listen, make its video, or open them all. */
-function RecentSongs({ songs, open, makeVideo }: { songs: Song[]; open: () => void; makeVideo?: (song: Song) => void | Promise<void> }) {
-  const [playing, setPlaying] = useState<string | null>(null);
-  const list = songs.filter(song => song.audioFormat && !song.deletedAt).slice(0, 5);
-  if (!list.length) return null;
-  const current = list.find(song => song.id === playing);
-  return <section className="side-card recent-songs" data-testid="side-recent-songs"><h3>🎶 Recent songs</h3>
-    <ul>{list.map(song => <li key={song.id}>
-      <button type="button" className={`text-button recent-song${playing === song.id ? " active" : ""}`} aria-pressed={playing === song.id} data-testid={`button-recent-song-${song.id}`}
-        onClick={() => setPlaying(playing === song.id ? null : song.id)}>{playing === song.id ? "⏸" : "▶"} {song.name || "Untitled song"}</button>
-      {makeVideo && <button type="button" className="text-button" data-testid={`button-recent-video-${song.id}`} onClick={() => void makeVideo(song)}>Make video</button>}
-    </li>)}</ul>
-    {current && <AudioPlayer key={current.id} src={songAudioUrl(current.id, current.audioId)} label={`Listen to ${current.name}`}/>}
-    <button type="button" className="text-button" data-testid="button-all-songs" onClick={open}>All your songs →</button>
-  </section>;
-}
