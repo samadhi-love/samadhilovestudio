@@ -85,7 +85,6 @@ import { HologramScope, HologramVideoDescription, HologramOriginalsLine, Hologra
 import { resolveLocation, screenHome, screenOf, studioUrl, type Screen } from "./studio-routes";
 import { ExploreScreen, PlanCreditsScreen, PromoteScreen, RadioSourceSwitch, RecordSwitch, type ExploreTab, type PlanTab, type RadioSource } from "./studio-screens";
 import { StudioQuickTour } from "./studio-tour";
-import { SongSky, SongSkyToggle } from "./song-sky";
 // Heavy editors download only when first opened, not before the Studio can be used.
 const RecordingDesk = lazy(() => import("./recording-desk").then(m => ({ default: m.RecordingDesk })));
 const Multitrack = lazy(() => import("./multitrack").then(m => ({ default: m.Multitrack })));
@@ -172,7 +171,6 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
   const [archiveView, setArchiveView] = useState(false), [videosView, setVideosView] = useState(false);
   const [songSort,setSongSort]=useState<SongSort>("newest"),[draftsOnly,setDraftsOnly]=useState(false),[songPreview,setSongPreview]=useState(""),[songExpanded,setSongExpanded]=useState("");
   const [folderFilter, setFolderFilter] = useState("");
-  const [libraryMode,setLibraryMode]=useState<"sky"|"list">("sky");
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
   const folders = data.folders ?? noFolders;
   const songTemplates = availableSongTemplates(data.templates);
@@ -893,8 +891,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
           </form>}
           <GenrePicker label="Filter by genre" value={tag ? [tag] : []} single allowCustom={false} extraOptions={allTags} change={next=>setTag(next[0]??"")}/>
           <details className="panel form-panel artist-dashboard-fold" data-testid="fold-artist-dashboard" open={artistOpen||undefined} onToggle={e=>setArtistOpen((e.currentTarget as HTMLDetailsElement).open)}><summary>Artist Dashboard · releases and listening</summary>{artistOpen&&<ArtistConsole studioHref={creatorName?"/creator":"/owner"} moderator={!creatorName}/>}</details>
-          <div className="song-sky-bar"><p className="count">{filtered.length} {filtered.length === 1 ? "song" : "songs"}</p><SongSkyToggle mode={libraryMode} change={setLibraryMode}/></div>
-          {libraryMode==="sky"&&<SongSky songs={filtered} allSongs={data.songs} open={id=>openSong(id)}/>}
+          <p className="count">{filtered.length} {filtered.length === 1 ? "song" : "songs"}</p>
           <div className="song-list">{filtered.map(s => <SongRow key={s.id} song={s} open={() => openSong(s.id)}/>)}{!filtered.length && <div className="empty">No songs match these filters.</div>}</div>
           </>}
         </> : view === "templates" ? <>

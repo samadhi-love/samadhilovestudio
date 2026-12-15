@@ -124,39 +124,11 @@ body:has(.shell[data-cosmic-screen]),body:has(.member-shell),body:has(.listener-
 .shell[data-cosmic-screen] .screen-sections button{border-radius:999px}
 .shell[data-cosmic-screen] .screen-sections .screen-section-active{background:color-mix(in srgb,var(--cosmic-accent) 24%,transparent);border-color:var(--cosmic-accent);color:var(--cosmic-text)}
 
-/* ---------- Your songs: sky ---------- */
-.song-sky-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.song-sky-toggle{display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--cosmic-line);background:var(--cosmic-panel)}
-.song-sky-toggle button{min-height:34px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--cosmic-secondary);font-weight:600;font-size:13px}
-.song-sky-toggle button[aria-pressed=true]{background:var(--cosmic-primary);color:#07061a}
-.song-sky{margin:14px 0 22px;padding:20px 22px 22px;border-radius:var(--cosmic-radius-lg);border:1px solid rgba(91,140,255,.32);
-  background:radial-gradient(ellipse at 20% 0%,rgba(46,84,210,.32),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(127,233,255,.1),transparent 55%),rgba(6,8,30,.8)}
-.song-sky-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 18px;flex-wrap:wrap;margin-bottom:12px}
-.song-sky-caption{margin:0;font-size:12.5px;color:var(--cosmic-muted)}
-.song-sky-field{position:relative;height:clamp(240px,36vw,380px)}
-/* Dec 14 2026: a star near the right edge carried its hidden name label past the screen, so the Songs page scrolled sideways on phones. */
-.song-sky{overflow-x:clip}
-.song-sky-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.song-sky-lines line{stroke:rgba(201,205,240,.35);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
-.song-sky-stars{list-style:none;margin:0;padding:0;position:absolute;inset:0}
-.song-sky-stars li{position:absolute;transform:translate(-50%,-50%)}
-.song-star{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--cosmic-text);cursor:pointer}
-.song-star-core{width:var(--star);height:var(--star);border-radius:50%;opacity:var(--glow);background:radial-gradient(circle at 40% 38%,#fff,var(--cosmic-cyan) 45%,rgba(91,140,255,.4) 75%,transparent);box-shadow:0 0 calc(var(--star)*1.6) rgba(127,233,255,calc(var(--glow)*.6));transition:transform .25s;animation:song-star-twinkle 5s ease-in-out infinite}
-.song-sky-stars li:nth-child(3n) .song-star-core{animation-delay:-1.7s}.song-sky-stars li:nth-child(3n+1) .song-star-core{animation-delay:-3.1s}
-@keyframes song-star-twinkle{50%{transform:scale(.82)}}
-.song-star-name{position:absolute;top:calc(100% - 4px);left:50%;transform:translateX(-50%);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;padding:3px 10px;border-radius:999px;font-size:12px;background:rgba(6,5,20,.88);border:1px solid var(--cosmic-line);opacity:0;pointer-events:none;transition:opacity .2s}
-.song-star:hover .song-star-core,.song-star:focus-visible .song-star-core{transform:scale(1.35)}
-.song-star:hover .song-star-name,.song-star:focus-visible .song-star-name{opacity:1}
-.song-star:focus-visible{outline:2px solid var(--cosmic-cyan);outline-offset:2px}
-.song-sky-empty{display:grid;gap:6px;place-items:center;text-align:center;min-height:160px;color:var(--cosmic-secondary)}
-.song-sky-empty p{margin:0}
-
 /* ---------- Mobile dock ---------- */
 .shell[data-cosmic-screen] .studio-mobile-dock{background:rgba(8,7,24,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--cosmic-line)}
 .shell[data-cosmic-screen] .studio-mobile-dock button{color:var(--cosmic-muted);border-radius:16px;background:transparent;border:0}
 .shell[data-cosmic-screen] .studio-mobile-dock button[aria-current=page]{color:var(--cosmic-text);background:color-mix(in srgb,var(--cosmic-accent) 26%,transparent)}
 .shell[data-cosmic-screen] .studio-menu-toggle{border-radius:999px;border:1px solid var(--cosmic-line-strong);background:rgba(127,233,255,.06);color:var(--cosmic-text)}
-@media(max-width:767px){.song-sky{padding:16px}.song-sky-field{height:260px}.song-star{width:40px;height:40px}}
 
 /* ---------- Motion opt-out: every animation inside themed scopes ---------- */
 @media(prefers-reduced-motion:reduce){

@@ -15,7 +15,6 @@ await mkdir(path.dirname(output),{recursive:true});
 await build({
   stdin:{contents:`
     export {StudioNavigation} from "./app/studio-navigation";
-    export {SongSky,SongSkyToggle} from "./app/song-sky";
     export {QuickCreate} from "./app/quick-create";
     export {RecordingDesk} from "./app/recording-desk";
     export {LyricVideoStudio} from "./app/lyric-video-studio";
@@ -231,24 +230,6 @@ test("Claim owner keeps the verified-email explanation and blocked-account guard
   const blocked=domOf(ui.ClaimOwner,{blocked:true,storageAvailable:true}).window.document;
   assert.equal(blocked.querySelector("button.primary"),null);
   assert.match(blocked.body.textContent,/already been claimed/);
-});
-
-test("song sky uses only supplied real songs, connects actual versions and handles empty filters",async()=>{
-  const first=song("first","نور & light","2025-01-01"),second={...song("second","A second take","2026-01-01"),projectId:"first"},other=song("other","Independent","2024-01-01");
-  const all=[first,second,other],props={songs:all,allSongs:all,open:noop};
-  const doc=domOf(ui.SongSky,props).window.document;
-  assert.equal(doc.querySelectorAll("button.song-star").length,3);
-  assert.equal(doc.querySelectorAll("line").length,1);
-  assert.match(doc.querySelector('[data-testid="sky-star-first"]').getAttribute("aria-label"),/نور & light/);
-  assert.equal(render(ui.SongSky,props),render(ui.SongSky,props));
-  assert.equal(domOf(ui.SongSky,{...props,songs:[other]}).window.document.querySelectorAll("line").length,0);
-  assert.equal(domOf(ui.SongSky,{...props,songs:[]}).window.document.querySelectorAll("button.song-star").length,0);
-  const opened=[];
-  await mounted(el(ui.SongSky,{...props,open:id=>opened.push(id)}),async doc=>{
-    const button=doc.querySelector('[data-testid="sky-star-second"]');
-    button.focus();assert.equal(doc.activeElement,button);
-    await act(async()=>button.click());assert.deepEqual(opened,["second"]);
-  });
 });
 
 test("one calm song menu reuses all four existing edit/creation handoffs without a repeated quick-action row",async()=>{
