@@ -38,3 +38,17 @@ test("the status bar says what finished, lets old Done messages go, and remember
     assert.match(text(),/Your video is ready/);
   }finally{await act(async()=>root.unmount());Object.assign(globalThis,old);dom.window.close();}
 });
+
+test("old failures leave on their own, and a failed export leaves once that song has a finished video (Dec 14 2026)",async()=>{
+  const {shownJobs,failedShownMs}=await import("../app/job-status");
+  const now=Date.now(),none=new Set<string>();
+  const jobs=[
+    {id:"yesterday",type:"video-render",status:"failed",song_id:"a",updated_at:now-failedShownMs-1,error_message:"Open the song's Video editor and choose Resume export."},
+    {id:"redone",type:"video-render",status:"failed",song_id:"b",updated_at:now-60_000,error_message:"Open the song's Video editor and choose Resume export."},
+    {id:"redone-ok",type:"video-render",status:"done",song_id:"b",updated_at:now-30_000},
+    {id:"today",type:"music-generation",status:"failed",song_id:"c",updated_at:now-60_000,error_message:"No provider request was sent."},
+    {id:"other-kind",type:"lyric-sync",status:"failed",song_id:"b",updated_at:now-60_000,error_message:"No provider request was sent."},
+  ];
+  const ids=shownJobs(jobs,none,now).map(j=>j.id);
+  assert.deepEqual(ids.sort(),["other-kind","redone-ok","today"].sort());
+});

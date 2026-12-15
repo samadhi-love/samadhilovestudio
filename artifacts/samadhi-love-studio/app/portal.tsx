@@ -5,6 +5,7 @@ import { studioAccess } from "./studio-access";
 import { SubscriberRoom } from "./subscriber-room";
 import Studio from "./studio";
 import { redirect } from "next/navigation";
+import { SessionCatchUp } from "./session-catch-up";
 
 export async function Portal({ requested }: { requested?: "owner" | "subscriber" }) {
   const access = await studioAccess();
@@ -15,6 +16,7 @@ export async function Portal({ requested }: { requested?: "owner" | "subscriber"
   if (access.role !== "guest" && requested !== "owner")
     return <SubscriberRoom signOut={chatGPTSignOutPath("/subscriber")} ownerPreview={access.role === "owner"}/>;
   return <main className="listener-shell">
+    {access.role === "guest" && <SessionCatchUp/>}
     <div className="listener-hero">
       <img src="/favicon.svg" alt="" width={48} height={48}/>
       <p className="eyebrow">{brand.name} · PRIVATE TEST</p>
