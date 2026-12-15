@@ -57,6 +57,7 @@
     "test:audio-edit": "node scripts/test-song-audio-edit.mjs",
     "test:quick-mode": "node scripts/test-quick-create-mode.mjs",
     "test:helper": "node scripts/test-studio-helper.mjs",
+    "test:living-colors": "node --experimental-strip-types --test tests/living-colors.test.mjs",
     "test:music-video-start": "node scripts/test-music-video-start.mjs"
   },
   "dependencies": {

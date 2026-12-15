@@ -1,0 +1,36 @@
+/* Living colors (Dec 15 2026). The theme numbers are read by the purple colors the build
+   turned into living colors (scripts/living-colors-postcss.mjs). Registered so they blend smoothly. */
+@property --vs-target { syntax: "<number>"; inherits: true; initial-value: 280; }
+@property --vs-spread { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --vs-sat { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --vs-light { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --vs-tint { syntax: "<color>"; inherits: true; initial-value: #1d3a6e; }
+
+html[data-vs-look] { transition: --vs-target 10s ease-in-out, --vs-spread 10s ease-in-out, --vs-sat 10s ease-in-out, --vs-light 10s ease-in-out, --vs-tint 10s ease-in-out; }
+html[data-vs-look="a"] { --vs-target: 222; --vs-spread: .3; --vs-sat: .72; --vs-light: .95; --vs-tint: #1d3a6e; }
+html[data-vs-look="b"] { --vs-target: 185; --vs-spread: .2; --vs-sat: .14; --vs-light: .86; --vs-tint: #2a2f35; }
+html[data-vs-look="c"] { --vs-target: 352; --vs-spread: .3; --vs-sat: .78; --vs-light: .95; --vs-tint: #7a2e3e; }
+@media (prefers-reduced-motion: reduce) { html[data-vs-look] { transition: none; } }
+
+/* Pictures that are purple themselves follow the look too: the side menu's silk is recolored
+   by a tint layer, and the night sky behind the pages turns with the same hue. */
+html[data-vs-look] .shell[data-cosmic-screen] .sidebar {
+  background-image: linear-gradient(var(--vs-tint), var(--vs-tint)), linear-gradient(90deg, rgba(10, 10, 20, .55), rgba(10, 10, 20, .3)), url("/studio-scenes/sidebar-silk.png");
+  background-blend-mode: color, normal, normal;
+  background-size: auto, auto, cover;
+  background-position: center, center, center;
+  background-repeat: no-repeat;
+}
+html[data-vs-look] .cosmic-shell-sky { filter: hue-rotate(calc((var(--vs-target) - 280) * 1deg)) saturate(calc(.35 + var(--vs-sat) * .65)); }
+
+/* Settings choice. */
+.look-setting { display: grid; gap: 8px; margin-top: 18px; }
+.look-setting h3 { margin: 0; font-size: 16px; }
+.look-setting p { margin: 0; font-size: 13px; }
+.look-setting-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.look-option { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid #ffffff2e; background: #ffffff0d; color: inherit; cursor: pointer; }
+.look-option.selected { border-color: #e9c46a; box-shadow: 0 0 0 1px #e9c46a inset; }
+.look-dot { width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(#1d3a6e, #2a2f35, #ff7a59, #1d3a6e); }
+.look-option[data-look="a"] .look-dot { background: linear-gradient(135deg, #1d3a6e, #e9c46a); }
+.look-option[data-look="b"] .look-dot { background: linear-gradient(135deg, #2a2f35, #2fd3c6); }
+.look-option[data-look="c"] .look-dot { background: linear-gradient(135deg, #7a2e3e, #ff7a59); }
