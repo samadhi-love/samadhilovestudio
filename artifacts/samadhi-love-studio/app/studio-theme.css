@@ -274,6 +274,8 @@ body {
 .workspace-mode-switch > button:focus-visible { outline: 2px solid var(--peach); outline-offset: 2px; }
 .screen-context-help { display: inline-flex; align-items: center; gap: .28rem; white-space: nowrap; color: var(--muted); font-size: .72rem; }
 .screen-context-help .help-tip-button { width: 24px; height: 24px; }
+/* Dec 15 2026: on narrower windows the "… help" words overlapped the credits counter; the "?" button stays and still opens the same help. */
+@media (max-width: 1100px) { .screen-context-help > span { display: none; } }
 .tour-progress { display: flex; gap: .4rem; margin-block: 1rem; }
 .tour-progress span { width: 1.4rem; height: .3rem; border-radius: 99px; background: var(--border); }
 .tour-progress span[aria-current="step"] { background: var(--peach); }

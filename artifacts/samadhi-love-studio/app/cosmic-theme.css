@@ -177,8 +177,8 @@ body .member-shell :is(.eyebrow,.member-plan-label){color:var(--cosmic-gold)}
 body .member-shell a:not(.primary):not(.secondary){color:var(--cosmic-cyan)}
 body .member-shell :is(.member-faq details,.member-footer){border-color:var(--cosmic-line)}
 body .member-shell .member-state{background:rgba(255,233,168,.08);border-color:rgba(255,233,168,.35);color:var(--cosmic-gold)}
-/* Studio Helper (Dec 14 2026): a small chat in the corner, purple and gold. */
-.studio-helper{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:60;font-size:14px}
+/* Studio Helper (Dec 14 2026): a small chat in the corner, purple and gold. Above the star decorations (79/80), below menus (1000+). */
+.studio-helper{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:85;font-size:14px}
 .studio-helper-toggle{border-radius:999px;padding:11px 18px;font-weight:700;color:#1c1530;background:linear-gradient(135deg,#ffe3a3,#e9c46a);border:1px solid #e9c46a;box-shadow:0 6px 24px #0008,0 0 18px #e9c46a55;cursor:pointer}
 .studio-helper-panel{width:min(380px,calc(100vw - 28px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
   background:linear-gradient(160deg,#1b2d48f5,#291b40f5);border:1px solid #80709c99;box-shadow:0 14px 48px #000a;color:#f0f3ff}
