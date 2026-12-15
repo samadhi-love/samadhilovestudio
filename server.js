@@ -1,5 +1,6 @@
 // SAMADHI LOVE website. Plain Node.js, no outside packages.
 // Private preview: every page asks for a password until SITE_PUBLIC is set to "true".
+import { wisdomFeed, readWisdomFile } from "./lib/wisdomwell.js";
 import http from "node:http";
 import { startAutoMeaning, nudgeAutoMeaning } from "./lib/ai/autosync.js";
 import { catchUpSoon } from "./lib/ai/schedule.js";
@@ -70,6 +71,31 @@ const files = {
   "/four-sacred-expressions.webp": ["public/four-sacred-expressions.webp", "image/webp"],
   "/four-sacred-expressions-share.jpg": ["public/four-sacred-expressions-share.jpg", "image/jpeg"],
   "/fonts/great-vibes-400-normal.ttf": ["public/fonts/great-vibes-400-normal.ttf", "font/ttf"],
+  "/fonts/amiri-arabic-400-normal.woff2": ["public/fonts/amiri-arabic-400-normal.woff2", "font/woff2"],
+  "/fonts/amiri-arabic-700-normal.woff2": ["public/fonts/amiri-arabic-700-normal.woff2", "font/woff2"],
+  "/well-of-wisdom.js": ["public/well-of-wisdom.js", "text/javascript; charset=utf-8"],
+  "/images/well/bg.webp": ["public/images/well/bg.webp", "image/webp"],
+  "/images/well/bg-sm.webp": ["public/images/well/bg-sm.webp", "image/webp"],
+  "/images/well/tree.webp": ["public/images/well/tree.webp", "image/webp"],
+  "/images/well/tree-sm.webp": ["public/images/well/tree-sm.webp", "image/webp"],
+  "/images/well/ground.webp": ["public/images/well/ground.webp", "image/webp"],
+  "/images/well/ground-sm.webp": ["public/images/well/ground-sm.webp", "image/webp"],
+  "/images/well/water.webp": ["public/images/well/water.webp", "image/webp"],
+  "/images/well/water-sm.webp": ["public/images/well/water-sm.webp", "image/webp"],
+  "/images/well/body.webp": ["public/images/well/body.webp", "image/webp"],
+  "/images/well/body-sm.webp": ["public/images/well/body-sm.webp", "image/webp"],
+  "/images/well/rays.webp": ["public/images/well/rays.webp", "image/webp"],
+  "/images/well/rays-sm.webp": ["public/images/well/rays-sm.webp", "image/webp"],
+  "/images/well/front.webp": ["public/images/well/front.webp", "image/webp"],
+  "/images/well/front-sm.webp": ["public/images/well/front-sm.webp", "image/webp"],
+  "/images/well/rope.webp": ["public/images/well/rope.webp", "image/webp"],
+  "/images/well/rope-sm.webp": ["public/images/well/rope-sm.webp", "image/webp"],
+  "/images/well/bucket.webp": ["public/images/well/bucket.webp", "image/webp"],
+  "/images/well/dove.webp": ["public/images/well/dove.webp", "image/webp"],
+  "/images/well/bfa.webp": ["public/images/well/bfa.webp", "image/webp"],
+  "/images/well/bfb.webp": ["public/images/well/bfb.webp", "image/webp"],
+  "/sounds/well/nature-loop.mp3": ["public/sounds/well/nature-loop.mp3", "audio/mpeg"],
+  "/sounds/well/meditation-loop.mp3": ["public/sounds/well/meditation-loop.mp3", "audio/mpeg"],
   "/song-cover.js": ["public/song-cover.js", "text/javascript; charset=utf-8"],
   "/song-cover.css": ["public/song-cover.css", "text/css; charset=utf-8"],
   "/site.css": ["public/site.css", "text/css; charset=utf-8"],
@@ -453,6 +479,30 @@ export async function handle(req, res) {
   if (gate === "wait") return send(res, 429, "Too many wrong passwords. Please wait 15 minutes and try again.", "text/plain; charset=utf-8", { "Retry-After": "900", "Cache-Control": "no-store" });
   if (gate === "ask") return send(res, 401, pages.askPassword(), undefined, { "WWW-Authenticate": 'Basic realm="SAMADHI LOVE private preview", charset="UTF-8"', "Cache-Control": "no-store" });
   if (pathname.startsWith("/music/api/")) return handleSongStats(req, res, pathname, send, await getAiStore());
+  // Samadhi (Dec 15, 2026): the Well of Wisdom, its one shared feed, and its uploaded files.
+  if (pathname === "/well-of-wisdom" || /^\/well-of-wisdom\/wow-\d{4,6}$/.test(pathname) || pathname === "/api/wisdom.json") {
+    let feed;
+    try { feed = await wisdomFeed(); } catch (err) { console.error("Well of Wisdom:", err.message); feed = { wisdom: [], daily: null, today: "" }; }
+    if (pathname === "/api/wisdom.json") return send(res, 200, JSON.stringify(feed), "application/json; charset=utf-8", { "Cache-Control": isPublic ? "public, max-age=120" : "no-store" });
+    setRequest(origin, pathname);
+    const page = pages.route(pathname, url.searchParams, { wisdom: feed });
+    if (!page) return send(res, 404, pages.notFound());
+    return send(res, 200, page, undefined, { "Cache-Control": isPublic ? "public, max-age=60" : "no-store" });
+  }
+  if (pathname.startsWith("/wisdom-media/")) {
+    const file = await readWisdomFile(pathname.slice("/wisdom-media/".length)).catch(() => null);
+    if (!file) return send(res, 404, pages.notFound());
+    const total = file.bytes.length;
+    const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
+    const base = { "Cache-Control": "public, max-age=31536000, immutable", "Accept-Ranges": "bytes" };
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, total - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), total - 1) : total - 1;
+      if (start >= total || start > end) return send(res, 416, "", "text/plain; charset=utf-8", { "Content-Range": `bytes */${total}` });
+      return send(res, 206, file.bytes.subarray(start, end + 1), file.type, { ...base, "Content-Range": `bytes ${start}-${end}/${total}` });
+    }
+    return send(res, 200, file.bytes, file.type, base);
+  }
   if (pathname === "/music") {
     const store = await getAiStore();
     const music = await refreshSongs({ force: true });

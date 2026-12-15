@@ -2228,3 +2228,112 @@ html[dir="rtl"] body { overflow-x: clip; }
 .sd-sec::after { content: ""; display: block; clear: both; }
 @media (max-width: 620px) { .sd-fig-codex, .sd-fig-sign { float: none; width: 50%; margin: 0 auto 1.2em; } .sd-fig-sign { width: 70%; } }
 .bc-intro::after { content: ""; display: block; clear: both; }
+
+/* ---------- The Well of Wisdom (Samadhi, Dec 15, 2026) ---------- */
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/amiri-arabic-400-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EEFF; }
+@font-face { font-family: "Amiri"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/amiri-arabic-700-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EEFF; }
+.ww-room { padding: 18px 0 64px; }
+.ww-ar { font-family: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif; }
+.ww-room[data-lang="en"] [data-l="ar"], .ww-room[data-lang="ar"] [data-l="en"], .ww-room[data-lang="en"] [data-l="both"], .ww-room[data-lang="ar"] [data-l="both"] { display: none !important; }
+.ww-words [dir="rtl"], .ww-h [dir="rtl"], .ww-h2 [dir="rtl"], .ww-tile-words [dir="rtl"] { text-align: center; }
+.ww-tile-words [dir="rtl"] { text-align: right; }
+.ww-viewport { position: relative; overflow: hidden; height: clamp(340px, 56.25vw, 78vh); margin: 8px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #2b2619; }
+.ww-stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.ww-l { position: absolute; display: block; max-width: none; pointer-events: none; user-select: none; }
+.ww-bg { left: 0; top: 0; width: 100%; height: 100%; }
+.ww-ripples { position: absolute; pointer-events: none; }
+.ww-bucket-rig { position: absolute; pointer-events: none; }
+.ww-rope { position: absolute; left: 47.5%; top: 0; width: 5.2%; background: url(/images/well/rope-sm.webp) center / 100% 100% no-repeat; }
+.ww-bucket-img { position: absolute; left: 4.762%; width: 90.476%; height: auto; max-width: none; }
+.ww-water { animation: ww-shimmer 7s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+.ww-fly { animation: ww-fly 9s ease-in-out infinite; }
+.ww-fly-b { animation-duration: 11s; animation-delay: -4s; }
+.ww-dove { animation: ww-breathe 6s ease-in-out infinite; transform-origin: 50% 100%; }
+.ww-glow { mix-blend-mode: screen; animation: ww-glow 8s ease-in-out infinite alternate; }
+@keyframes ww-shimmer { from { filter: brightness(1) saturate(1); transform: scale(1); } to { filter: brightness(1.12) saturate(1.1); transform: scale(1.006, 1.012); } }
+@keyframes ww-fly { 0%, 100% { transform: translate(0, 0) rotate(-4deg) scaleX(1); } 25% { transform: translate(18%, -35%) rotate(6deg) scaleX(.82); } 50% { transform: translate(40%, -10%) rotate(-2deg) scaleX(1); } 75% { transform: translate(15%, 20%) rotate(4deg) scaleX(.86); } }
+@keyframes ww-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012) translateY(-0.6%); } }
+@keyframes ww-glow { from { opacity: .55; } to { opacity: 1; } }
+.ww-calm .ww-water, .ww-calm .ww-fly, .ww-calm .ww-dove, .ww-calm .ww-glow { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ww-water, .ww-fly, .ww-dove, .ww-glow { animation: none; } }
+.ww-sky-tools { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; z-index: 2; }
+.ww-tool { font: 600 13px var(--body); color: var(--ink-strong); background: rgba(12, 10, 6, .55); border: 1px solid rgba(242, 196, 109, .45); border-radius: 999px; padding: 7px 13px; cursor: pointer; backdrop-filter: blur(4px); }
+.ww-tool[aria-pressed="true"] { background: rgba(242, 196, 109, .9); color: #1b1408; }
+.ww-center { text-align: center; padding-top: 26px; }
+.ww-h { margin: 0 0 6px; font-size: clamp(26px, 3.4vw, 40px); }
+.ww-h .ww-ar { display: inline-block; margin-inline-start: 12px; color: var(--gold); font-size: 1.05em; }
+.ww-lead { max-width: 640px; margin: 0 auto 18px; color: var(--ink-soft); }
+.ww-draw { font-size: 19px; padding: 15px 28px; display: inline-flex; gap: 12px; align-items: center; }
+.ww-draw .ww-ar { font-size: 1.2em; line-height: 1; }
+.ww-bar { opacity: .5; }
+.ww-drawing .ww-draw { opacity: .6; pointer-events: none; }
+.ww-langs { display: inline-flex; margin: 18px auto 0; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.ww-langs button { background: transparent; color: var(--ink-soft); border: 0; padding: 8px 16px; font: 500 14px var(--body); cursor: pointer; }
+.ww-langs button[lang="ar"] { font-family: "Amiri", serif; font-size: 17px; line-height: 1.1; }
+.ww-langs button[aria-checked="true"] { background: rgba(242, 196, 109, .16); color: var(--ink-strong); }
+.ww-soon { color: var(--ink-soft); margin-top: 16px; }
+.ww-reveal-wrap { margin-top: 30px; }
+.ww-reveal:empty { display: none; }
+.ww-reveal { outline: none; scroll-margin-top: 90px; }
+.ww-reveal.ww-in .ww-card { animation: ww-rise 1.3s cubic-bezier(.2, .7, .2, 1) both; }
+.ww-calm .ww-reveal.ww-in .ww-card { animation: ww-fade .4s ease both; }
+@keyframes ww-rise { from { opacity: 0; transform: translateY(26px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ww-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ww-reveal.ww-in .ww-card { animation: ww-fade .4s ease both; } }
+.ww-note { text-align: center; color: var(--gold); }
+.ww-card { max-width: 1040px; margin: 0 auto; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--stone); box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+.ww-art { position: relative; aspect-ratio: 16 / 9; background: #1d1a15; }
+.ww-art picture, .ww-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ww-shade { position: absolute; inset: 0 0 auto; height: 66%; background: linear-gradient(180deg, rgba(8, 7, 5, .7) 0%, rgba(8, 7, 5, .34) 62%, rgba(8, 7, 5, 0) 100%); }
+.ww-art-empty { aspect-ratio: auto; min-height: 220px; background: radial-gradient(120% 90% at 50% 0%, #3a3122 0%, #15120d 70%); }
+.ww-words { position: relative; padding: clamp(18px, 4vw, 46px) clamp(18px, 7vw, 110px) 24px; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+.ww-title { margin: 0 0 6px; font-family: var(--display); color: var(--gold); letter-spacing: .08em; text-transform: uppercase; font-size: clamp(13px, 1.4vw, 16px); }
+.ww-title.ww-ar { text-transform: none; letter-spacing: 0; font-size: clamp(18px, 1.9vw, 22px); font-weight: 700; }
+.ww-quote { margin: 8px auto; max-width: 880px; font-family: var(--display); color: var(--ink-strong); font-size: clamp(19px, 2.5vw, 31px); line-height: 1.38; font-weight: 500; }
+.ww-quote.ww-ar { font-family: "Amiri", "Noto Naskh Arabic", serif; font-size: clamp(23px, 2.9vw, 36px); line-height: 1.6; font-weight: 400; }
+.ww-sign { margin: 10px 0 0; font-family: var(--display); color: var(--gold); font-size: 15px; letter-spacing: .1em; }
+@media (max-width: 700px) {
+  .ww-art { aspect-ratio: 9 / 14; }
+  .ww-shade { height: 78%; background: linear-gradient(180deg, rgba(8, 7, 5, .74) 0%, rgba(8, 7, 5, .5) 60%, rgba(8, 7, 5, 0) 100%); }
+  .ww-viewport { height: 62svh; min-height: 320px; }
+  .ww-draw { font-size: 17px; padding: 14px 20px; }
+  .ww-sky-tools { top: auto; bottom: 10px; right: 8px; left: 8px; justify-content: center; }
+}
+.ww-body { padding: 22px clamp(18px, 4vw, 40px) 26px; }
+.ww-meaning { margin: 0 0 10px; color: var(--ink); }
+.ww-meaning.ww-ar, .ww-reflect .ww-ar { font-size: 1.18em; line-height: 1.85; text-align: right; }
+.ww-reflect { margin: 16px 0; padding: 14px 18px; border-left: 3px solid var(--gold); background: rgba(242, 196, 109, .06); border-radius: 0 10px 10px 0; }
+.ww-reflect p { margin: 4px 0; }
+.ww-label { font-family: var(--display); color: var(--gold); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.ww-label [lang="ar"] { font-family: "Amiri", serif; text-transform: none; letter-spacing: 0; font-size: 17px; }
+.ww-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ww-act { font: 600 14px var(--body); color: var(--ink-strong); background: rgba(255, 246, 226, .06); border: 1px solid var(--line); border-radius: 999px; padding: 8px 15px; cursor: pointer; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; gap: 5px; }
+.ww-act:hover { border-color: var(--gold); color: #fff; }
+.ww-act[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.ww-act[lang="ar"] { font-family: "Amiri", serif; font-size: 17px; }
+.ww-related ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.ww-related a span + span { margin-inline-start: 10px; }
+.ww-daily, .ww-gallery { margin-top: 56px; }
+.ww-h2 { text-align: center; font-size: clamp(22px, 2.6vw, 30px); }
+.ww-h2 .ww-ar { margin-inline-start: 12px; color: var(--gold); }
+.ww-filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 22px; }
+.ww-search input { min-width: min(320px, 80vw); padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 246, 226, .05); color: var(--ink-strong); font: 15px var(--body); }
+.ww-chip { font: 500 14px var(--body); color: var(--ink-soft); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.ww-chip[aria-pressed="true"] { color: #1b1408; background: var(--gold); border-color: var(--gold); }
+.ww-tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.ww-tile a { display: block; height: 100%; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+.ww-tile a:hover { border-color: var(--gold); }
+.ww-tile img, .ww-tile-blank { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #2a2418; }
+.ww-tile-words { display: grid; gap: 4px; padding: 12px 14px 16px; font-size: 14px; }
+.ww-tile-words b { font-family: var(--display); color: var(--ink-strong); font-size: 15px; }
+.ww-tile-words .ww-ar { font-size: 17px; line-height: 1.6; }
+.ww-tile-words b.ww-ar { font-family: "Amiri", serif; font-size: 18px; }
+.ww-tile.ww-kept a { border-color: rgba(242, 196, 109, .6); }
+.ww-none { text-align: center; color: var(--ink-soft); }
+.ww-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; background: #1d1a15; color: var(--ink-strong); border: 1px solid var(--gold); border-radius: 12px; padding: 12px 18px; max-width: 92vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+/* The wisdom manager (owner area) */
+.ww-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.ww-form textarea, .ww-form input, .ww-form select { width: 100%; }
+.ww-file { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 10px 0; }
+.ww-thumb { max-width: 260px; max-height: 160px; display: block; margin: 8px 0; border-radius: 8px; }
+.ww-inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 8px 4px 0; }
