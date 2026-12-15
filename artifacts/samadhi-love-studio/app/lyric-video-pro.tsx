@@ -161,6 +161,8 @@ type Props = {
   autoCaptionRequest?: { songId: string; id: string } | null;
   /** Music Video, its own menu option (Dec 14 2026): scenes first, then a song, then the maker opens. */
   musicVideo?: boolean;
+  /** Choices Helper filled in for Music Video (each new id replaces the current choices). */
+  musicStartSeed?: { id: string; choice: MusicVideoStartChoice } | null;
   songs: Song[];
   initialSongId: string;
   saving: boolean;
@@ -339,7 +341,9 @@ function LyricVideoProContent(props: Props) {
   };
   const busy = !!operation || progress !== null || saving;
   // Music Video: the scene picked on the first screen, and whether the maker has been opened for this song.
-  const [musicStart, setMusicStart] = useState<MusicVideoStartChoice>(emptyStartChoice);
+  const [musicStart, setMusicStart] = useState<MusicVideoStartChoice>(props.musicStartSeed?.choice ?? emptyStartChoice);
+  const seedId = props.musicStartSeed?.id;
+  useEffect(() => { if (props.musicStartSeed) { setMusicStart(props.musicStartSeed.choice); musicVideoOpenedFor.current = ""; } }, [seedId]); // eslint-disable-line react-hooks/exhaustive-deps
   const musicVideoOpenedFor = useRef("");
   useEffect(() => {
     if (!props.musicVideo || !project?.pro || !song || project.pro.sourceSongId !== song.id) return;

@@ -49,3 +49,4 @@ declare namespace Cloudflare { interface Env {
   STRIPE_PORTAL_CONFIGURATION?: string;
   STRIPE_AUTOMATIC_TAX?: string;
 } }
+declare namespace Cloudflare { interface Env { ANTHROPIC_API_KEY?: string; } }

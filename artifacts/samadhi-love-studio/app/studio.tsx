@@ -74,6 +74,9 @@ import { MeditativeVibes } from "./meditative-vibes";
 import { MusicLibrary } from "./music-library";
 import { InternationalMusicTent } from "./international-music-tent";
 import { PromptLab, VocalDirector } from "./music-creation-tools";
+import { StudioHelper } from "./studio-helper";
+import type { HelperAction } from "./helper/helper-core";
+import type { MusicVideoStartChoice } from "./music-video-start";
 import { emptyDiscovery, type CreateSeed } from "./music-workspace-data";
 
 import { StudioNavigation, ScreenContextHelp, ScreenSections, ContextBack, workspaceNavigation, type WorkspaceView as View } from "./studio-navigation";
@@ -179,6 +182,8 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
   const [coverVideoRequest,setCoverVideoRequest]=useState<{id:string;songId:string;asset:string;overlay:OverlayStyle}|null>(null);
   const [socialVideoRequest,setSocialVideoRequest]=useState<{id:string;songId:string;look?:string;purpose?:import("./video-purpose").VideoPurposeId;photoAsset?:string;footage?:{asset:string;duration:number};audioId?:string;start?:number;seconds?:number;musicVideo?:{kind:"lyric"|"music";lookId:string;describe:string;story:string;images:string[]}}|null>(null);
   const [lyricSongId, setLyricSongId] = useState("");
+  // Helper (Dec 14 2026): choices it filled in for Music Video, picked up by that page.
+  const [musicStartSeed, setMusicStartSeed] = useState<{ id: string; choice: MusicVideoStartChoice } | null>(null);
   const [modal, setModal] = useState<"new" | "upload" | "template" | "help" | "tour" | "connections" | "cover" | "logo" | "sections" | "stems-midi" | "save-voice" | null>(null);
   const [undoPromptFavorite,setUndoPromptFavorite]=useState<{id:string;favorite?:boolean}|null>(null);
   const modalBusy = modal === "cover"||modal === "logo"||modal === "sections"||modal === "stems-midi"?coverBusy||saving:modal === "connections" ? elevenLabs.busy : saving;
@@ -544,6 +549,11 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
     const blob=await response.blob();
     await audioLyricVideo(new File([blob],voice.name,{type:blob.type||voice.mime}),voice.name);
   }
+  /** Helper filled something in: open that page with the answers in place. Nothing is created or charged. */
+  function applyHelper(action:HelperAction){
+    if(action.kind==="create"){const {kind:_kind,...fill}=action;sendToCreate(fill);return;}
+    if(navigate("music-video"))setMusicStartSeed({id:uid(),choice:action.choice});
+  }
   function sendToCreate(seed:CreateSeed){if(navigate("overview"))setQuickSeed({...quickFromCreate(seed),id:uid()});}
   function openScreen(screen:Screen){
     if(screen==="plan-credits"){if(!canNavigate(null))return;setPane("plan-credits");setSelected("");try{window.history.pushState(null,"",`${window.location.pathname}?studio=plan-credits&section=${planTab}`);}catch{}window.scrollTo(0,0);return true;}
@@ -715,6 +725,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
         {loaded && !song && !pane && <ContextBack screen={screenOf(view)} open={openScreen}/>}
         {loaded && !song && !pane && <ScreenSections activeView={view} navigate={navigate} beginner={beginner} extra={view==="overview"?<button type="button" className="secondary small" data-testid="button-open-world-sounds" onClick={()=>openScreen("world-sounds")}>🌍 World sounds</button>:undefined}/>}
         {loaded&&<PanelErrorBoundary panel="studio"><JobStatus completed={refreshCompletedJobs}/></PanelErrorBoundary>}
+        {loaded&&workspaceId&&<PanelErrorBoundary panel="helper"><StudioHelper workspace={workspaceId} screen={song?"Songs":pane??screenOf(view)} apply={applyHelper}/></PanelErrorBoundary>}
         {loaded && !song && pane==="plan-credits" && <PanelErrorBoundary panel="plan-credits"><PlanCreditsScreen tab={planTab} setTab={t=>{setPlanTab(t);try{window.history.replaceState(null,"",`${window.location.pathname}?studio=plan-credits&section=${t}`);}catch{}}} owner={!creatorName} signOut={signOut}/></PanelErrorBoundary>}
         <StudioWelcome view={view} visible={loaded && !song && !pane && !modal}/>
         {error && !modal && (view !== "create" || !!song) && <div className="notice" role="alert">{error}{!loaded && <button onClick={load}>Retry</button>}</div>}
@@ -776,7 +787,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
           view === "echo-voices" ? <EchoVoices saveSong={async(file,title)=>{const result=await sendAudio(file,title.slice(0,100),null);if(!result?.songId)throw new Error("The take could not be saved. Try again.");}} makeVideo={audioLyricVideo}/> :
           view === "my-voices" ? <MyVoices useInSong={()=>{navigate("vocal-studio");}} makeVideo={voiceLyricVideo}/> :
           view === "recording" || view === "podcast" || view === "multitrack" || view === "vocal-studio" ? null : view === "promote" ? <PromoteScreen songs={cleanLibrary} songId={coverSongId} setSongId={setCoverSongId} creatorName={creatorName??"SAMADHI LOVE"} working={setCoverBusy} saveSong={saveSong} createAd={seed=>{if(navigate("overview"))setQuickSeed({...seed,id:uid()});}} openVideo={id=>{if(navigate("lyric-video")){setLyricSongId(id);setSocialVideoRequest({id:uid(),songId:id});}}}/> : view === "radio" ? creatorName || exploreTab!=="radio" ? null : <ListenerSettings songs={cleanLibrary}/> : view === "lyric-video" || view === "music-video" ?
-          <Suspense fallback={opening}><LyricVideoPro musicVideo={view === "music-video"} coverVideoRequest={coverVideoRequest} createSong={()=>{navigate("overview");}} advanced={!beginner} socialVideoRequest={socialVideoRequest} autoCaptionRequest={autoCaptionRequest} key={view + ":" + lyricSongId} songs={data.songs.filter(s=>!s.deletedAt&&!isExplicitSong(s))} initialSongId={lyricSongId} saving={saving} save={saveSong}
+          <Suspense fallback={opening}><LyricVideoPro musicVideo={view === "music-video"} musicStartSeed={view === "music-video" ? musicStartSeed : null} coverVideoRequest={coverVideoRequest} createSong={()=>{navigate("overview");}} advanced={!beginner} socialVideoRequest={socialVideoRequest} autoCaptionRequest={autoCaptionRequest} key={view + ":" + lyricSongId} songs={data.songs.filter(s=>!s.deletedAt&&!isExplicitSong(s))} initialSongId={lyricSongId} saving={saving} save={saveSong}
             elevenLabs={elevenLabs} connectionSettings={connectionSettings} upload={() => openUpload(null, true)}
             generate={async payload=>{const result=await createRequest(payload,"Caption-ready song saved to My Originals");return result?.data?.songs.find(s=>s.id===result.songId);}}
             importFile={async (file,title)=>{const result=await sendAudio(file,title,null);return result?.data?.songs.find(s=>s.id===result.songId);}}

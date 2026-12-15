@@ -67,7 +67,9 @@ export async function initializeRuntime(source = process.env, adapters) {
   // Project-funded generation and billing are never switched on by default; only Secrets the owner set are passed in.
   const env = { ...ownerSetSettings(source), DB, BUCKET, STUDIO_ROW_STORAGE: "legacy", STUDIO_OWNER_EMAIL: source.STUDIO_OWNER_EMAIL,
     STUDIO_ELEVENLABS_VAULT_KEY: config.vault, STUDIO_PUBLIC_ORIGIN: config.publicOrigin,
-    STUDIO_CREATOR_BETA: "1", FAL_KEY: findFalKey(source) };
+    STUDIO_CREATOR_BETA: "1", FAL_KEY: findFalKey(source),
+    // Studio Helper (Dec 14 2026): the AI chat key, only when the owner set it in Secrets.
+    ...(source.ANTHROPIC_API_KEY?.trim() ? { ANTHROPIC_API_KEY: source.ANTHROPIC_API_KEY.trim() } : {}) };
   globalThis[Symbol.for("samadhi.node.bindings")] = env;
   if (!globalThis.FixedLengthStream) globalThis.FixedLengthStream = class extends TransformStream {
     constructor(expected) {

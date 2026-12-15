@@ -55,7 +55,9 @@
     "test:membership": "node scripts/test-membership-billing.mjs && node scripts/test-membership-controls.mjs",
     "test:presets": "node scripts/test-song-presets.mjs",
     "test:audio-edit": "node scripts/test-song-audio-edit.mjs",
-    "test:quick-mode": "node scripts/test-quick-create-mode.mjs"
+    "test:quick-mode": "node scripts/test-quick-create-mode.mjs",
+    "test:helper": "node scripts/test-studio-helper.mjs",
+    "test:music-video-start": "node scripts/test-music-video-start.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1169.0",
