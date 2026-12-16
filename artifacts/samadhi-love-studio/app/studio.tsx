@@ -256,8 +256,26 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
     if(r.song&&r.release){setSelected(r.song);setTab("Release");}
     else if(r.song){if(r.view==="songs")setSongExpanded(r.song);else if(r.view==="lyric-video"||r.view==="music-video")setLyricSongId(r.song);else setWorkflowSong(r.song);}
     return true;}
-  const applyLocationRef=useRef(applyLocation),navigateRef=useRef(navigate);
-  useEffect(()=>{applyLocationRef.current=applyLocation;navigateRef.current=navigate;});
+  const applyLocationRef=useRef(applyLocation),navigateRef=useRef(navigate),viewRef=useRef(view),selectedRef=useRef(selected);
+  useEffect(()=>{applyLocationRef.current=applyLocation;navigateRef.current=navigate;viewRef.current=view;selectedRef.current=selected;});
+  // Dec 16 2026: on some fresh loads the first-frame apply below didn't stick, so a link to LyriVid or
+  // Music Video opened Create. Once the Studio has loaded, if it is still on the default Create screen
+  // while the address names another screen, apply the address again (a few short tries, never a loop).
+  // Dec 16 2026: LyriVid and Music Video share one large page (about 300 KB) that used to download only
+  // when opened ("Opening…" for seconds on slower connections). Fetch it quietly once the Studio is
+  // idle, so opening it is instant. Same import as the lazy page above, so the browser reuses it.
+  useEffect(()=>{if(!loaded)return;const w=window as Window&{requestIdleCallback?:(cb:()=>void,o?:{timeout:number})=>number;cancelIdleCallback?:(id:number)=>void};
+    const warm=()=>{void import("./lyric-video-pro").catch(()=>{});};
+    if(w.requestIdleCallback){const id=w.requestIdleCallback(warm,{timeout:4000});return()=>w.cancelIdleCallback?.(id);}
+    const t=window.setTimeout(warm,2500);return()=>window.clearTimeout(t);},[loaded]);
+  const addressSettled=useRef(false);
+  useEffect(()=>{if(!loaded||addressSettled.current)return;let tries=0,timer=0;const check=()=>{
+    const r=resolveLocation(window.location.search,window.location.hash);
+    if(!r||r.screen==="plan-credits"||(r.legacy??r.view)==="overview"||(r.legacy??r.view)==="create"){addressSettled.current=true;return;}
+    if(viewRef.current!=="overview"||selectedRef.current){addressSettled.current=true;return;}
+    applyLocationRef.current(false);
+    if(++tries<6)timer=window.setTimeout(check,400);else addressSettled.current=true;};
+    timer=window.setTimeout(check,50);return()=>window.clearTimeout(timer);},[loaded]);
   // Initial URL entry and back/forward both go through the resolver; the initial apply is deferred to a frame so it runs after mount.
   useEffect(()=>{const frame=requestAnimationFrame(()=>applyLocationRef.current(false));const pop=()=>{if(!applyLocationRef.current(false)){fromHistory.current=true;navigateRef.current("overview");fromHistory.current=false;}};window.addEventListener("popstate",pop);return()=>{cancelAnimationFrame(frame);window.removeEventListener("popstate",pop);};},[]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose

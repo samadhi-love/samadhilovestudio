@@ -24,3 +24,12 @@ test("every on-demand editor shows a status message while it downloads",()=>{
   }
   assert.match(studio,/const opening = <p className="muted" role="status">/);
 });
+test("the LyriVid / Music Video page is fetched in the background once the Studio is idle (Dec 16 2026)",()=>{
+  assert.match(studio,/const warm=\(\)=>\{void import\("\.\/lyric-video-pro"\)\.catch\(\(\)=>\{\}\);\};/);
+  assert.match(studio,/requestIdleCallback\(warm,\{timeout:4000\}\)/);
+});
+test("a link to LyriVid or Music Video is applied again once the Studio has loaded (Dec 16 2026)",()=>{
+  assert.match(studio,/const addressSettled=useRef\(false\);/);
+  assert.match(studio,/if\(viewRef\.current!=="overview"\|\|selectedRef\.current\)\{addressSettled\.current=true;return;\}/);
+  assert.match(studio,/if\(\+\+tries<6\)timer=window\.setTimeout\(check,400\);else addressSettled\.current=true;/);
+});
