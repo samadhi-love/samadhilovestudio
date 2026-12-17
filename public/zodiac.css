@@ -32,7 +32,10 @@
 .zf-wheel img, .zf-wheel-ring { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .zf-wheel-ring { border: 1px solid var(--champagne); box-shadow: inset 0 0 0 14px rgba(201, 168, 106, .08), inset 0 0 0 15px rgba(201, 168, 106, .5), inset 0 0 0 58px rgba(199, 204, 211, .12), inset 0 0 0 59px rgba(201, 168, 106, .35);
   background: radial-gradient(circle, rgba(201, 168, 106, .22) 0 9%, transparent 10%), radial-gradient(circle, var(--pearl), var(--ivory)); }
-.zf-wheel.has-art img { inset: 10%; width: 80%; height: 80%; animation: zf-turn 300s linear infinite; box-shadow: 0 10px 30px rgba(27, 36, 66, .18); }
+.zf-wheel.has-art img { border-radius: 0; object-fit: contain; }
+/* Inside the picture's gold segments the symbols are engraved-looking, not little buttons; they still light up to show they open a sign. */
+.zf-wheel.has-art .zf-wheel-sign { width: 52px; height: 52px; margin: -26px 0 0 -26px; background: transparent; border-color: transparent; color: #5b4316; font-size: 1.7rem; text-shadow: 0 1px 0 rgba(255, 245, 214, .7); }
+.zf-wheel.has-art .zf-wheel-sign:hover, .zf-wheel.has-art .zf-wheel-sign:focus-visible { background: rgba(27, 36, 66, .88); color: #f3dfae; text-shadow: none; }
 .zf-wheel-signs { position: absolute; inset: 0; }
 .zf-wheel-sign { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; font-size: 1.35rem; color: var(--champagne-deep);
   background: rgba(251, 248, 241, .86); border: 1px solid rgba(201, 168, 106, .7); transition: background .2s, color .2s, box-shadow .2s; }
@@ -121,6 +124,7 @@
   .zf-hero, .zf-sign-hero { grid-template-columns: 1fr; }
   .zf-wheel { width: min(100%, 340px); }
   .zf-wheel-sign { width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 1.15rem; }
+  .zf-wheel.has-art .zf-wheel-sign { width: 40px; height: 40px; margin: -20px 0 0 -20px; font-size: 1.35rem; }
   .zf-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
   .zf-card h3 { font-size: 1rem; }
   .zf-card-actions { flex-wrap: wrap; }
