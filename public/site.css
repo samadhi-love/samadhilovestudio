@@ -2337,3 +2337,4 @@ html[dir="rtl"] body { overflow-x: clip; }
 .ww-file { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 10px 0; }
 .ww-thumb { max-width: 260px; max-height: 160px; display: block; margin: 8px 0; border-radius: 8px; }
 .ww-inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 8px 4px 0; }
+.zf-music-link { margin: 18px auto 0; text-align: center; }

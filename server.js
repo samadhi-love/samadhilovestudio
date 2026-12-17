@@ -47,7 +47,8 @@ import { handlePlaceSearch, handleChartCalc, handleChartRead, handleChartAsk, ha
 import { guideOpen } from "./lib/pages.js";
 import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js";
 import { readBody, parseForm, one } from "./lib/forms.js";
-import { refreshSongs } from "./lib/songs.js";
+import { refreshSongs, visibleSongs } from "./lib/songs.js";
+import { loadZodiac, readZodiacFile, signFor } from "./lib/zodiac.js";
 import { replacementFile } from "./lib/replacements.js";
 import { safeCandidatePath } from "./lib/pictures.js";
 import { retiredPlantPages } from "./lib/plantmedicine.js";
@@ -60,6 +61,23 @@ const port = Number(process.env.PORT) || 3000;
 const isPublic = process.env.SITE_PUBLIC === "true";
 
 const files = {
+  "/zodiac.css": ["public/zodiac.css", "text/css; charset=utf-8"],
+  "/images/zodiac/aries.webp": ["public/images/zodiac/aries.webp", "image/webp"],
+  "/images/zodiac/taurus.webp": ["public/images/zodiac/taurus.webp", "image/webp"],
+  "/images/zodiac/gemini.webp": ["public/images/zodiac/gemini.webp", "image/webp"],
+  "/images/zodiac/cancer.webp": ["public/images/zodiac/cancer.webp", "image/webp"],
+  "/images/zodiac/leo.webp": ["public/images/zodiac/leo.webp", "image/webp"],
+  "/images/zodiac/virgo.webp": ["public/images/zodiac/virgo.webp", "image/webp"],
+  "/images/zodiac/libra.webp": ["public/images/zodiac/libra.webp", "image/webp"],
+  "/images/zodiac/scorpio.webp": ["public/images/zodiac/scorpio.webp", "image/webp"],
+  "/images/zodiac/sagittarius.webp": ["public/images/zodiac/sagittarius.webp", "image/webp"],
+  "/images/zodiac/capricorn.webp": ["public/images/zodiac/capricorn.webp", "image/webp"],
+  "/images/zodiac/aquarius.webp": ["public/images/zodiac/aquarius.webp", "image/webp"],
+  "/images/zodiac/pisces.webp": ["public/images/zodiac/pisces.webp", "image/webp"],
+  "/images/zodiac/one-universe.webp": ["public/images/zodiac/one-universe.webp", "image/webp"],
+  "/images/zodiac/wheel.webp": ["public/images/zodiac/wheel.webp", "image/webp"],
+  "/images/zodiac/bg.webp": ["public/images/zodiac/bg.webp", "image/webp"],
+  "/zodiac.js": ["public/zodiac.js", "text/javascript; charset=utf-8"],
   "/song-sharing.js": ["public/song-sharing.js", "text/javascript; charset=utf-8"],
   "/song-upload.js": ["public/song-upload.js", "text/javascript; charset=utf-8"],
   "/song-engagement.js": ["public/song-engagement.js", "text/javascript; charset=utf-8"],
@@ -503,9 +521,32 @@ export async function handle(req, res) {
     }
     return send(res, 200, file.bytes, file.type, base);
   }
+  // Samadhi (Dec 17, 2026): THE ZODIAC FREQUENCY album (English and Arabic) and its pictures.
+  if (pathname.startsWith("/zodiac-media/")) {
+    const file = await readZodiacFile(pathname.slice("/zodiac-media/".length)).catch(() => null);
+    if (!file) return send(res, 404, pages.notFound());
+    return send(res, 200, file.bytes, file.type, { "Cache-Control": "public, max-age=31536000, immutable" });
+  }
+  const zf = /^(\/ar)?\/zodiac-frequency(?:\/([a-z-]+))?$/.exec(pathname);
+  if (zf) {
+    const owner = signedIn(req);
+    const data = await loadZodiac({ force: owner }).catch(() => null);
+    const noStore = { "Cache-Control": "private, no-store", "Vary": "Cookie" };
+    if (!data || (!data.collection.published && !owner)) return send(res, 404, pages.notFound(), undefined, noStore);
+    if (zf[2] === "sign") {
+      const key = signFor(url.searchParams.get("month"), url.searchParams.get("day"));
+      return send(res, 303, "", "text/plain; charset=utf-8", { Location: `${zf[1] || ""}/zodiac-frequency${key ? "/" + key : "#zf-know"}`, ...noStore });
+    }
+    const songs = (await refreshSongs().catch(() => ({ songs: [] }))).songs;
+    setRequest(origin, pathname);
+    const page = pages.route(pathname, url.searchParams, { zodiac: { data, songs, owner } });
+    if (!page) return send(res, 404, pages.notFound(), undefined, noStore);
+    return send(res, 200, page, undefined, owner ? noStore : { "Cache-Control": "public, max-age=60", "Vary": "Cookie" });
+  }
   if (pathname === "/music") {
     const store = await getAiStore();
-    const music = await refreshSongs({ force: true });
+    await loadZodiac().catch(() => null); // so unpublished Zodiac Frequency songs stay private
+    const music = visibleSongs(await refreshSongs({ force: true }));
     const selected = url.searchParams.get("song") || "";
     if (selected && !music.songs.some(s => s.id === selected)) return send(res, 404, pages.notFound(), undefined, { "Cache-Control": "no-store" });
     const visitor = await visitorFor(req, store);
@@ -640,6 +681,7 @@ export async function handle(req, res) {
 
   await refresh();
   try { await refreshSongs(); } catch (err) { console.error("Songs are temporarily unavailable:", err.message); }
+  try { await loadZodiac(); } catch (err) { console.error("The Zodiac Frequency is temporarily unavailable:", err.message); }
   if (pathname === "/community") await refreshCommunity();
   const page = pages.route(pathname, url.searchParams);
   if (!page) return send(res, 404, pages.notFound());

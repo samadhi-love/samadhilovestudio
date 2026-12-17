@@ -60,7 +60,7 @@ const wisdomNote = "IF ETERNITY HAD A MIRROR, PERHAPS IT WOULD NOT REFLECT OUR F
 test("an existing Player gains the Songs of Wisdom section without losing its own sections", async () => {
   await store.putBytes("site/songs.json", Buffer.from(JSON.stringify(oldIndex)));
   const state = await refreshSongs({ force: true });
-  assert.deepEqual(state.genres.map((g) => g.name), ["Meditation", "Healing", "Devotional", "Uplifting", "Songs of Wisdom"]);
+  assert.deepEqual(state.genres.map((g) => g.name), ["Meditation", "Healing", "Devotional", "Uplifting", "Songs of Wisdom", "The Zodiac Frequency"]);
   assert.equal(state.genres.filter((g) => g.id === WISDOM_GENRE.id).length, 1);
   await signIn();
   const owner = await call("/owner/songs/new");
@@ -71,9 +71,9 @@ test("an existing Player gains the Songs of Wisdom section without losing its ow
 
 test("a renamed or hand-made Songs of Wisdom section is never added twice", async () => {
   await store.putBytes("site/songs.json", Buffer.from(JSON.stringify({ ...oldIndex, genres: [...oldIndex.genres, { id: "songs-of-wisdom", name: "Wisdom Songs" }] })));
-  assert.equal((await refreshSongs({ force: true })).genres.length, 5);
+  assert.equal((await refreshSongs({ force: true })).genres.length, 6);
   await store.putBytes("site/songs.json", Buffer.from(JSON.stringify({ ...oldIndex, genres: [...oldIndex.genres, { id: "abc123", name: "songs of wisdom" }] })));
-  assert.equal((await refreshSongs({ force: true })).genres.length, 5);
+  assert.equal((await refreshSongs({ force: true })).genres.length, 6);
 });
 
 test("a song saved in Songs of Wisdom keeps its words, wisdom and picture, stays after a reload, and plays", async () => {

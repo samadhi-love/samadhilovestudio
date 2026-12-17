@@ -1,0 +1,131 @@
+/* THE ZODIAC FREQUENCY (Samadhi, Dec 17 2026): pearl, ivory, champagne gold, soft silver, a little midnight blue.
+   Calm, generous spacing; motion only where it adds something, and none for calm-motion visitors. */
+.zf { --pearl: #fbf8f1; --ivory: #f4ecdc; --champagne: #c9a86a; --champagne-deep: #9c7a3c; --silver: #c7ccd3; --midnight: #1b2442; --ink: #2a2a33;
+  --fire: #c8794a; --earth: #7f9466; --air: #8aa3c2; --water: #6f86b6;
+  color: var(--ink); margin: 0 auto 48px; max-width: 1120px; }
+.zf a { color: var(--champagne-deep); }
+.zf .btn-ghost { color: var(--midnight); background: #fffdf8; border: 1px solid rgba(27, 36, 66, .35); box-shadow: none; text-shadow: none; }
+.zf .btn-ghost:hover { color: var(--midnight); background: #fff; border-color: var(--midnight); }
+.zf-owner-note { background: #fff4d6; color: #5b4417; border: 1px solid #e3c98c; border-radius: 10px; padding: 10px 14px; font-size: .95rem; }
+.zf-draft { display: inline-block; font: 600 .72rem/1.3 system-ui, sans-serif; color: #8a5a0b; background: #fff1cc; border: 1px dashed #d6a64b; border-radius: 6px; padding: 1px 6px; margin-inline-start: 6px; vertical-align: middle; }
+[data-draft] { outline: 1px dashed #d6a64b; outline-offset: 6px; border-radius: 4px; }
+.zf-lang { float: inline-end; font-size: .95rem; text-decoration: none; border: 1px solid rgba(201, 168, 106, .6); border-radius: 999px; padding: 4px 12px; }
+
+/* The opening: wheel beside the words, on pearl paper. */
+.zf-hero, .zf-know, .zf-signs, .zf-wisdom, .zf-finale, .zf-sign-hero, .zf-sections, .zf-wisdom-one, .zf-lyrics, .zf-note {
+  background: linear-gradient(180deg, var(--pearl), var(--ivory)); border: 1px solid rgba(201, 168, 106, .45); border-radius: 22px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .28); padding: clamp(20px, 4vw, 44px); margin: 0 0 28px; }
+.zf-hero, .zf-know { background: linear-gradient(180deg, rgba(251, 248, 241, .55), rgba(244, 236, 220, .75)), url("/images/zodiac/bg.webp") center / cover, var(--pearl); }
+.zf-hero { display: grid; grid-template-columns: minmax(240px, 1fr) 1.15fr; gap: clamp(20px, 4vw, 48px); align-items: center; margin-top: 8px; }
+.zf-title { margin: 0 0 6px; font-family: "Cinzel", "Cormorant Garamond", serif; letter-spacing: .12em; color: var(--midnight); font-size: clamp(1.6rem, 3.6vw, 2.5rem); line-height: 1.15; }
+.zf-title span { display: block; }
+.zf-title-ar, .zf-name-ar { font-family: "Amiri", "Noto Naskh Arabic", serif; letter-spacing: 0; color: var(--champagne-deep); }
+.zf-title-ar { font-size: .85em; margin-top: 4px; }
+.zf-slogan { font-family: "Cinzel", serif; letter-spacing: .14em; font-size: .95rem; color: var(--champagne-deep); margin: 0 0 18px; }
+.zf-intro p { margin: 0 0 12px; line-height: 1.75; }
+.zf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.zf-actions .btn, .zf-know .btn { min-height: 44px; }
+.zf [dir="rtl"], .zf[lang="ar"], html[dir="rtl"] .zf { line-height: 1.9; }
+
+/* The wheel: Samadhi's Grok picture, with the twelve symbols set on it as real links. */
+.zf-wheel { position: relative; margin: 0 auto; width: min(100%, 460px); aspect-ratio: 1; }
+.zf-wheel img, .zf-wheel-ring { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.zf-wheel-ring { border: 1px solid var(--champagne); box-shadow: inset 0 0 0 14px rgba(201, 168, 106, .08), inset 0 0 0 15px rgba(201, 168, 106, .5), inset 0 0 0 58px rgba(199, 204, 211, .12), inset 0 0 0 59px rgba(201, 168, 106, .35);
+  background: radial-gradient(circle, rgba(201, 168, 106, .22) 0 9%, transparent 10%), radial-gradient(circle, var(--pearl), var(--ivory)); }
+.zf-wheel.has-art img { inset: 10%; width: 80%; height: 80%; animation: zf-turn 300s linear infinite; box-shadow: 0 10px 30px rgba(27, 36, 66, .18); }
+.zf-wheel-signs { position: absolute; inset: 0; }
+.zf-wheel-sign { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; font-size: 1.35rem; color: var(--champagne-deep);
+  background: rgba(251, 248, 241, .86); border: 1px solid rgba(201, 168, 106, .7); transition: background .2s, color .2s, box-shadow .2s; }
+.zf-wheel-sign:hover, .zf-wheel-sign:focus-visible { background: var(--midnight); color: #f3dfae; box-shadow: 0 0 0 3px rgba(201, 168, 106, .45); outline: none; }
+@keyframes zf-turn { to { transform: rotate(360deg); } }
+
+/* Know your sign */
+.zf-know h2, .zf-signs h2, .zf-finale h2, .zf-wisdom-one h3 { font-family: "Cinzel", serif; color: var(--midnight); letter-spacing: .08em; margin: 0 0 14px; font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
+.zf-know-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.zf-know-form label { display: grid; gap: 6px; font-weight: 600; color: var(--midnight); }
+.zf-know-form select { min-height: 44px; min-width: 120px; border-radius: 10px; border: 1px solid rgba(27, 36, 66, .3); background: #fff; color: var(--ink); padding: 6px 10px; font: inherit; }
+.zf-fine { font-size: .88rem; color: #5d5a55; margin: 12px 0 0; }
+
+/* The cards */
+.zf-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.zf-filter { min-height: 40px; border-radius: 999px; border: 1px solid rgba(27, 36, 66, .25); background: #fff; color: var(--midnight); padding: 6px 16px; font: 600 .95rem/1 system-ui, sans-serif; cursor: pointer; }
+.zf-filter[aria-pressed="true"] { background: var(--midnight); color: #f3dfae; border-color: var(--midnight); }
+.zf-filter.zf-el-fire { border-inline-start: 4px solid var(--fire); } .zf-filter.zf-el-earth { border-inline-start: 4px solid var(--earth); }
+.zf-filter.zf-el-air { border-inline-start: 4px solid var(--air); } .zf-filter.zf-el-water { border-inline-start: 4px solid var(--water); }
+.zf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.zf-grid-one { grid-template-columns: minmax(240px, 420px); justify-content: center; margin-top: 18px; }
+.zf-card { --el: var(--champagne); display: flex; flex-direction: column; background: #fffdf8; border: 1px solid rgba(201, 168, 106, .5); border-top: 3px solid var(--el); border-radius: 16px; overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease; }
+.zf-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(27, 36, 66, .14); }
+.zf-card[hidden] { display: none; }
+.zf-el-fire { --el: var(--fire); } .zf-el-earth { --el: var(--earth); } .zf-el-air { --el: var(--air); } .zf-el-water { --el: var(--water); }
+.zf-card-art { display: grid; place-items: center; aspect-ratio: 1; background: radial-gradient(circle at 50% 40%, var(--pearl), var(--ivory) 70%, #ece1c9); text-decoration: none; }
+.zf-card-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zf-symbol { font-size: clamp(3.6rem, 9vw, 5rem); color: var(--champagne); line-height: 1; }
+.zf-card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.zf-card-num { margin: 0; font: 600 .78rem/1.3 system-ui, sans-serif; letter-spacing: .14em; color: var(--champagne-deep); text-transform: uppercase; }
+.zf-card h3 { margin: 2px 0; font-family: "Cinzel", serif; font-size: 1.15rem; letter-spacing: .08em; }
+.zf-card h3 a { color: var(--midnight); text-decoration: none; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.zf-name-ar { font-size: 1.05em; }
+.zf-meta { margin: 0; font-size: .88rem; color: #5d5a55; }
+.zf-song { margin: 6px 0 0; font: 700 .92rem/1.3 system-ui, sans-serif; letter-spacing: .06em; color: var(--midnight); }
+.zf-musical { margin: 0; font-size: .88rem; color: #5d5a55; font-style: italic; }
+.zf-card-actions { display: flex; gap: 10px; align-items: center; margin-top: auto; padding-top: 10px; }
+.zf-play, .zf-play-big { cursor: pointer; }
+.zf-play { min-height: 40px; border-radius: 999px; border: 0; background: var(--midnight); color: #f3dfae; padding: 6px 16px; font: 600 .9rem/1 system-ui, sans-serif; }
+.zf-play[aria-pressed="true"] { background: var(--champagne-deep); color: #fff; }
+.zf-soon { font: 600 .82rem/1.3 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--champagne-deep); border: 1px solid rgba(201, 168, 106, .6); border-radius: 999px; padding: 6px 12px; }
+.zf-status { align-self: flex-start; font: 600 .7rem/1.3 system-ui, sans-serif; color: #8a5a0b; background: #fff1cc; border-radius: 6px; padding: 2px 8px; }
+.zf-more { font-size: .92rem; }
+
+/* Signature wisdom, finale, note */
+.zf-wisdom { text-align: center; background: radial-gradient(ellipse at center, #22305a, var(--midnight)); border-color: rgba(201, 168, 106, .6); }
+.zf-wisdom p { margin: 8px 0; color: #f3dfae; font-family: "Cinzel", serif; letter-spacing: .1em; font-size: clamp(1rem, 2.3vw, 1.3rem); line-height: 1.7; }
+.zf-wisdom p[lang="ar"] { font-family: "Amiri", "Noto Naskh Arabic", serif; letter-spacing: 0; font-size: clamp(1.1rem, 2.5vw, 1.45rem); color: #e9edf2; }
+.zf-finale { text-align: center; }
+.zf-finale-line { font-family: "Cinzel", serif; letter-spacing: .14em; color: var(--champagne-deep); }
+.zf-finale .zf-card { text-align: start; }
+.zf-note { font-size: .92rem; color: #4d4a45; }
+.zf-note p { margin: 0; }
+
+/* One sign */
+.zf-crumbs { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 8px 0 14px; }
+.zf-crumbs a { color: #f3dfae; }
+.zf-sign-hero { display: grid; grid-template-columns: minmax(240px, 1fr) 1.1fr; gap: clamp(20px, 4vw, 44px); align-items: center; border-top: 4px solid var(--el, var(--champagne)); }
+.zf-sign-art { margin: 0; aspect-ratio: 1; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, var(--pearl), var(--ivory) 70%, #ece1c9); border: 1px solid rgba(201, 168, 106, .5); }
+.zf-sign-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zf-sign-art .zf-symbol { font-size: clamp(6rem, 16vw, 9rem); }
+.zf-sign-name { margin: 2px 0 12px; font-family: "Cinzel", serif; letter-spacing: .1em; color: var(--midnight); font-size: clamp(1.6rem, 3.6vw, 2.3rem); display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.zf-facts { display: flex; gap: 24px; margin: 0 0 16px; }
+.zf-facts dt { font: 600 .75rem/1.3 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne-deep); }
+.zf-facts dd { margin: 2px 0 0; color: var(--midnight); font-weight: 600; }
+.zf-player { background: #fffdf8; border: 1px solid rgba(201, 168, 106, .5); border-radius: 16px; padding: 16px 18px; margin: 0 0 14px; }
+.zf-song-label { margin: 0; font: 600 .75rem/1.3 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne-deep); }
+.zf-song-big { font-size: 1.15rem; margin: 4px 0 10px; }
+.zf-play-big { min-height: 46px; margin-bottom: 10px; }
+.zf-themes { margin: 0; color: #4d4a45; }
+.zf-sections { padding-top: 10px; padding-bottom: 10px; }
+.zf-sec { border-bottom: 1px solid rgba(201, 168, 106, .35); padding: 4px 0; }
+.zf-sec:last-child { border-bottom: 0; }
+.zf-sec summary { cursor: pointer; padding: 12px 0; font-family: "Cinzel", serif; letter-spacing: .08em; color: var(--midnight); font-size: 1.02rem; min-height: 44px; display: flex; align-items: center; }
+.zf-sec p { line-height: 1.8; margin: 0 0 12px; }
+.zf-lyrics { padding: 6px clamp(20px, 4vw, 44px); }
+.zf-lyrics summary { font-size: 1.1rem; }
+.zf-quote p { font-family: "Cormorant Garamond", serif; font-size: 1.2rem; font-style: italic; color: var(--midnight); }
+.zf-teaching { text-align: center; }
+.zf-teaching a { color: #f3dfae; }
+.zf-nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.zf-nextprev a { color: #f3dfae; text-decoration: none; border: 1px solid rgba(243, 223, 174, .45); border-radius: 999px; padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; }
+
+@media (max-width: 760px) {
+  .zf-hero, .zf-sign-hero { grid-template-columns: 1fr; }
+  .zf-wheel { width: min(100%, 340px); }
+  .zf-wheel-sign { width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 1.15rem; }
+  .zf-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .zf-card h3 { font-size: 1rem; }
+  .zf-card-actions { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zf-wheel.has-art img { animation: none; }
+  .zf-card, .zf-card:hover { transition: none; transform: none; }
+}
