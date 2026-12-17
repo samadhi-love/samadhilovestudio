@@ -113,3 +113,20 @@ test("a personal reading streams for a published sign, in the visitor's language
   await handleZodiacRead(postReq({ sign: "aries", area: "love", lang: "en" }), off, sendTo, { stream: fakeStream("x") });
   assert.equal(off.status, 404, "Samadhi can switch readings off");
 });
+
+test("today's messages are written in small groups, and a group whose answer is cut short is asked again", async () => {
+  let calls = 0, cut = false;
+  const s = async ({ messages }) => {
+    calls++;
+    const keys = [...messages[0].content.matchAll(/^([a-z]+): /gm)].map((m) => m[1]);
+    if (!cut) { cut = true; return { text: '{"aries":{"en":"half', usage: {}, stop: "max_tokens" }; }
+    return { text: JSON.stringify(Object.fromEntries(keys.map((k) => [k, { en: `Today ${k} shines.`, ar: `اليوم ${k}` }]))), usage: {}, stop: "end_turn" };
+  };
+  const d = await makeDaily({ day: "2026-12-20", stream: s, force: true });
+  assert.ok(d, "messages are written");
+  assert.equal(Object.keys(d.signs).length, 12);
+  assert.equal(calls, 5, "four groups of three, plus one retry");
+  const mod = await import("../lib/ai/zodiac-reader.js");
+  assert.equal(await makeDaily({ day: "2026-12-21", stream: async () => ({ text: "no", usage: {}, stop: "end_turn" }), force: true }), null);
+  assert.match(mod.dailyProblem, /0 of 12/);
+});
