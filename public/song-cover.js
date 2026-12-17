@@ -70,6 +70,10 @@
       }
     } else if (isDefault(s.cover)) {
       var art = buildArt(); this.flower = art.querySelector(".sc-flower"); this.glow = art.querySelector(".sc-glow"); this.stage.appendChild(art);
+    } else if (safeUrl(s.cover)) {
+      // Samadhi (Dec 17): a still picture comes alive while its song plays: a slow drift and a soft passing light.
+      this.stage.appendChild(el("img", { class: "sc-drift", src: s.cover, alt: "", decoding: "async" }));
+      this.stage.appendChild(el("span", { class: "sc-shine" }));
     }
     // Bars over default art or custom stills only; a moving clip speaks for itself.
     if (!this.video) {

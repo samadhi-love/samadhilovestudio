@@ -15,7 +15,22 @@
 .sc-bar { flex: 1; height: 100%; max-width: 6px; border-radius: 2px; background: linear-gradient(0deg, #b47a26, #f2c46d 60%, #fff1c2); opacity: .75; transform-origin: 50% 100%; transform: scaleY(.08); will-change: transform; }
 .sc-bars[data-still] .sc-bar { will-change: auto; }
 @media (max-width: 767px) { .sc-bars { gap: 3%; padding: 0 18% 4%; } }
+/* Samadhi (Dec 17): the box above the song comes alive while the song plays, and rests when it pauses. */
+.sc-drift { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 45%; animation: sc-drift 26s ease-in-out infinite alternate; animation-play-state: paused; will-change: transform; }
+.sc-shine { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, rgba(255, 241, 194, 0) 40%, rgba(255, 241, 194, .22) 50%, rgba(255, 241, 194, 0) 60%); transform: translateX(-60%); opacity: 0; animation: sc-shine 9s ease-in-out infinite; animation-play-state: paused; }
+.sc-host.is-playing .sc-drift, .sc-host.is-playing .sc-shine { animation-play-state: running; }
+.sc-host.is-playing .sc-shine { opacity: 1; transition: opacity 1.2s ease; }
+.sc-host::after { content: ""; position: absolute; inset: -7px; pointer-events: none; border-radius: 2px; box-shadow: 0 0 0 rgba(242, 196, 109, 0); opacity: 0; transition: opacity 1s ease; }
+.sc-host.is-playing::after { opacity: 1; animation: sc-breathe 4.8s ease-in-out infinite; }
+@keyframes sc-drift { 0% { transform: scale(1) translate(0, 0); } 50% { transform: scale(1.07) translate(-1.5%, -1%); } 100% { transform: scale(1.1) translate(1.5%, .5%); } }
+@keyframes sc-shine { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@keyframes sc-breathe { 0%, 100% { box-shadow: 0 0 10px 1px rgba(242, 196, 109, .25); } 50% { box-shadow: 0 0 26px 6px rgba(242, 196, 109, .55); } }
+/* The small picture beside the song that is playing glows gently in the list. */
+.bk-entry-art:has(.song-play[aria-pressed="true"]) .bk-entry-cover { animation: sc-entry 2.4s ease-in-out infinite; }
+@keyframes sc-entry { 0%, 100% { box-shadow: 0 0 0 1px rgba(110, 79, 16, .5), 0 0 4px 1px rgba(242, 196, 109, .35); } 50% { box-shadow: 0 0 0 1px rgba(180, 122, 38, .8), 0 0 12px 4px rgba(242, 196, 109, .75); } }
 @media (prefers-reduced-motion: reduce) {
   .sc-video, .sc-note, .sc-glow { transition: none; }
   .sc-flower, .sc-bar { will-change: auto; }
+  .sc-drift, .sc-shine, .sc-host.is-playing::after, .bk-entry-art:has(.song-play[aria-pressed="true"]) .bk-entry-cover { animation: none; will-change: auto; }
+  .sc-shine { display: none; }
 }

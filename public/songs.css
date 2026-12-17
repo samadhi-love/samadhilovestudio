@@ -174,7 +174,7 @@ body.songs-has-player .preview-flag { bottom: calc(var(--songs-player-height, 10
 
 .bk-leaf { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; transform-origin: left center; }
 .bk-plate { margin: 0 0 16px; padding: 10px; background: #f7ecd2; box-shadow: 0 0 0 1px rgba(110, 79, 16, .45), 0 0 0 5px #f7ecd2, 0 0 0 6px rgba(110, 79, 16, .45), 0 8px 18px rgba(60, 30, 5, .3); width: min(300px, 80%); }
-.bk-plate img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.bk-plate img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .bk-now-genre { margin: 4px 0 2px; font: 700 12px var(--display); letter-spacing: .24em; text-transform: uppercase; color: var(--bk-gold-ink); }
 .bk-now-title { margin: 0; font: 600 clamp(26px, 3vw, 34px)/1.15 var(--bk-serif); color: var(--bk-ink); overflow-wrap: anywhere; }
 .bk-now-by { margin: 4px 0 0; font-style: italic; color: var(--bk-ink-soft); }
