@@ -49,6 +49,7 @@ import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js
 import { readBody, parseForm, one } from "./lib/forms.js";
 import { refreshSongs, visibleSongs } from "./lib/songs.js";
 import { loadZodiac, readZodiacFile, signFor } from "./lib/zodiac.js";
+import { handleZodiacRead, todaysMessages } from "./lib/ai/zodiac-reader.js";
 import { replacementFile } from "./lib/replacements.js";
 import { safeCandidatePath } from "./lib/pictures.js";
 import { retiredPlantPages } from "./lib/plantmedicine.js";
@@ -488,7 +489,7 @@ export async function handle(req, res) {
   setRequest(origin, pathname === "/" ? "/" : pathname);
   if (pathname === "/robots.txt" && (req.method === "GET" || req.method === "HEAD")) return send(res, 200, robotsTxt(isPublic), "text/plain; charset=utf-8", { "Cache-Control": "public, max-age=3600" });
   const isOwner = pathname === "/owner" || pathname.startsWith("/owner/");
-  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname.startsWith("/music/api/") || pathname === "/guide/ask" || pathname === "/tarot/read" || pathname === "/tarot/feedback" || pathname === "/tarot/ask" || pathname.startsWith("/birth-chart/") || pathname === "/sacred-day/calc" || pathname === "/sacred-day/read" || pathname === "/sacred-day/ask";
+  const isShare = pathname === "/community/share" || pathname === "/music/share" || pathname.startsWith("/music/share/uploads/") || pathname.startsWith("/music/api/") || pathname === "/guide/ask" || pathname === "/tarot/read" || pathname === "/tarot/feedback" || pathname === "/tarot/ask" || pathname.startsWith("/birth-chart/") || pathname === "/sacred-day/calc" || pathname === "/sacred-day/read" || pathname === "/sacred-day/ask" || pathname === "/zodiac-frequency/read";
   const okMethod = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && (isOwner || isShare));
   if (!okMethod) return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: isOwner || isShare ? "GET, HEAD, POST" : "GET, HEAD" });
 
@@ -527,6 +528,10 @@ export async function handle(req, res) {
     if (!file) return send(res, 404, pages.notFound());
     return send(res, 200, file.bytes, file.type, { "Cache-Control": "public, max-age=31536000, immutable" });
   }
+  if (pathname === "/zodiac-frequency/read") {
+    if (req.method !== "POST") return send(res, 405, "Method not allowed", "text/plain; charset=utf-8", { Allow: "POST" });
+    return handleZodiacRead(req, res, send);
+  }
   const zf = /^(\/ar)?\/zodiac-frequency(?:\/([a-z-]+))?$/.exec(pathname);
   if (zf) {
     const owner = signedIn(req);
@@ -539,7 +544,8 @@ export async function handle(req, res) {
     }
     const songs = (await refreshSongs().catch(() => ({ songs: [] }))).songs;
     setRequest(origin, pathname);
-    const page = pages.route(pathname, url.searchParams, { zodiac: { data, songs, owner } });
+    const daily = data.collection.dailyOff ? null : await todaysMessages().catch(() => null);
+    const page = pages.route(pathname, url.searchParams, { zodiac: { data, songs, owner, daily } });
     if (!page) return send(res, 404, pages.notFound(), undefined, noStore);
     return send(res, 200, page, undefined, owner ? noStore : { "Cache-Control": "public, max-age=60", "Vary": "Cookie" });
   }

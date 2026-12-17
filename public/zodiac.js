@@ -48,3 +48,56 @@
     ["play", "pause", "ended", "loadstart"].forEach(function (n) { audio.addEventListener(n, sync); });
   }
 })();
+
+// Personal reading (Samadhi, Dec 17 2026): streamed from the site's AI; one follow-up question. Nothing is saved.
+(function () {
+  "use strict";
+  var box = document.querySelector("[data-zf-reading]");
+  if (!box || !window.fetch) return;
+  var form = box.querySelector("[data-zf-read]"), more = box.querySelector("[data-zf-more]"), out = box.querySelector("[data-zf-out]");
+  var sign = box.getAttribute("data-sign"), lang = box.getAttribute("data-lang"), lastArea = "growth", reading = "";
+  function run(fields, target, done) {
+    var body = new URLSearchParams(fields);
+    var text = "";
+    target.hidden = false; target.textContent = lang === "ar" ? "…يُكتب الآن" : "Writing…";
+    fetch("/zodiac-frequency/read", { method: "POST", body: body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }).then(function (res) {
+      var type = res.headers.get("content-type") || "";
+      if (type.indexOf("ndjson") < 0) return res.json().then(function (j) { target.textContent = j.error || "Please try again."; done(false); });
+      var reader = res.body.getReader(), dec = new TextDecoder(), buf = "", ended = false, follow = false;
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) { done(follow); return; }
+          buf += dec.decode(r.value, { stream: true });
+          var nl;
+          while ((nl = buf.indexOf("\n")) >= 0) {
+            var line = buf.slice(0, nl); buf = buf.slice(nl + 1);
+            try { var ev = JSON.parse(line); } catch (e) { continue; }
+            if (ev.type === "text") { text += ev.text; target.textContent = text; }
+            if (ev.type === "done") { ended = true; follow = !!ev.followUp; }
+          }
+          return pump();
+        });
+      }
+      return pump().then(function () { if (!ended) done(false); });
+    }).catch(function () { target.textContent = lang === "ar" ? "تعذّر الاتصال. حاول مرة أخرى." : "Could not connect. Please try again."; done(false); });
+    return function () { return text; };
+  }
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var area = (form.querySelector("input[name=area]:checked") || {}).value || "growth";
+    lastArea = area;
+    var btn = form.querySelector("button"); btn.disabled = true; more.hidden = true;
+    var got = run({ sign: sign, lang: lang, area: area, question: form.elements.question.value }, out, function (canFollow) {
+      btn.disabled = false; reading = got(); if (canFollow && reading) more.hidden = false;
+    });
+  });
+  more.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var q = more.elements.question.value; if (!q.trim()) return;
+    var answer = document.createElement("div"); answer.className = "zf-read-out zf-read-follow"; answer.setAttribute("dir", "auto");
+    var asked = document.createElement("p"); asked.className = "zf-asked"; asked.textContent = q;
+    more.parentNode.insertBefore(asked, more); more.parentNode.insertBefore(answer, more);
+    more.hidden = true;
+    run({ sign: sign, lang: lang, area: lastArea, question: q, history: JSON.stringify([{ q: "", a: reading }]) }, answer, function () {});
+  });
+})();

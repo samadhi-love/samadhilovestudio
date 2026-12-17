@@ -133,3 +133,20 @@
   .zf-wheel.has-art img { animation: none; }
   .zf-card, .zf-card:hover { transition: none; transform: none; }
 }
+/* Today's frequency and the personal reading (Dec 17 2026) */
+.zf-today-mini { margin: 6px 0 0; font-size: .86rem; color: #4d4a45; line-height: 1.55; }
+.zf-today-mini b { color: var(--champagne-deep); font-weight: 600; }
+.zf-today, .zf-reading { background: linear-gradient(180deg, var(--pearl), var(--ivory)); border: 1px solid rgba(201, 168, 106, .45); border-radius: 22px; box-shadow: 0 18px 50px rgba(0, 0, 0, .28); padding: clamp(20px, 4vw, 40px); margin: 0 0 28px; }
+.zf-today h3, .zf-reading h3 { font-family: "Cinzel", serif; color: var(--midnight); letter-spacing: .08em; margin: 0 0 10px; }
+.zf-today p { margin: 0; font-size: 1.08rem; line-height: 1.8; color: var(--midnight); }
+.zf-reading fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+.zf-reading legend { font-weight: 600; color: var(--midnight); margin-bottom: 8px; }
+.zf-areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.zf-area { display: inline-flex; gap: 6px; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(27, 36, 66, .25); background: #fff; color: var(--midnight); cursor: pointer; }
+.zf-area:has(input:checked) { background: var(--midnight); color: #f3dfae; border-color: var(--midnight); }
+.zf-q { display: grid; gap: 6px; font-weight: 600; color: var(--midnight); margin: 0 0 12px; }
+.zf-q textarea, .zf-read-more input { width: 100%; border-radius: 12px; border: 1px solid rgba(27, 36, 66, .3); padding: 10px 12px; font: inherit; background: #fff; color: var(--ink); }
+.zf-read-out { margin: 18px 0 0; padding: 18px 20px; background: #fffdf8; border: 1px solid rgba(201, 168, 106, .5); border-radius: 16px; white-space: pre-wrap; line-height: 1.85; color: var(--ink); }
+.zf-read-more { display: grid; gap: 8px; margin-top: 14px; }
+.zf-read-more label { display: grid; gap: 6px; font-weight: 600; color: var(--midnight); }
+.zf-asked { margin: 14px 0 0; font-style: italic; color: var(--champagne-deep); }
