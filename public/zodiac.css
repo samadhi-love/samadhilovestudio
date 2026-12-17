@@ -150,3 +150,9 @@
 .zf-read-more { display: grid; gap: 8px; margin-top: 14px; }
 .zf-read-more label { display: grid; gap: 6px; font-weight: 600; color: var(--midnight); }
 .zf-asked { margin: 14px 0 0; font-style: italic; color: var(--champagne-deep); }
+
+/* Today's real sky (Dec 17 2026) */
+.zf-sky { margin: .4rem 0 1rem; padding: .6rem .9rem; border: 1px solid rgba(212,175,95,.35); border-radius: 10px; background: rgba(20,14,30,.45); color: #f3e7cc; font-size: .98rem; line-height: 1.5; }
+.zf-sky b { color: #e8c977; font-weight: 600; }
+.zf-sky small { display: block; opacity: .7; font-size: .8rem; margin-top: .2rem; }
+.zf-sky-ico { color: #e8c977; }
