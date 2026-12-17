@@ -125,8 +125,23 @@ test("today's messages are written in small groups, and a group whose answer is 
   const d = await makeDaily({ day: "2026-12-20", stream: s, force: true });
   assert.ok(d, "messages are written");
   assert.equal(Object.keys(d.signs).length, 12);
-  assert.equal(calls, 5, "four groups of three, plus one retry");
+  assert.equal(calls, 7, "four groups of three, then the three missing signs one at a time");
+  assert.equal(d.complete, true);
   const mod = await import("../lib/ai/zodiac-reader.js");
   assert.equal(await makeDaily({ day: "2026-12-21", stream: async () => ({ text: "no", usage: {}, stop: "end_turn" }), force: true }), null);
-  assert.match(mod.dailyProblem, /0 of 12/);
+  assert.match(mod.dailyProblem, /did not answer/);
+  // a sign that never answers: the others are kept and shown, and only the missing one is asked for next time
+  const never = async ({ messages }) => {
+    const keys = [...messages[0].content.matchAll(/^([a-z]+): /gm)].map((m) => m[1]).filter((k) => k !== "pisces");
+    return { text: JSON.stringify(Object.fromEntries(keys.map((k) => [k, { en: `Hi ${k}.`, ar: "" }]))), usage: {}, stop: "end_turn" };
+  };
+  const part = await makeDaily({ day: "2026-12-22", stream: never, force: true });
+  assert.equal(Object.keys(part.signs).length, 11);
+  assert.equal(part.complete, false);
+  assert.match(mod.dailyProblem, /11 of 12/);
+  let asked = [];
+  const fill = await makeDaily({ day: "2026-12-22", stream: async ({ messages }) => { asked.push(messages[0].content); return { text: '{"pisces":{"en":"Swim.","ar":""}}', usage: {}, stop: "end_turn" }; } });
+  assert.equal(asked.length, 1, "only the missing sign is asked for");
+  assert.equal(fill.complete, true);
+  assert.equal(fill.signs.aries.en, "Hi aries.");
 });
