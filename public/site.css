@@ -2383,19 +2383,21 @@ html[dir="rtl"] body { overflow-x: clip; }
 .plq-full:hover,.plq-full:focus,.plq .or-go:hover{color:#fff;border-color:#f4cf7a;text-decoration:underline}
 @media(max-width:900px){
 .plq{aspect-ratio:1008/1792;background-image:url(/images/welcome/plaque-tall.webp);max-width:520px}
-.plq-in{padding:25% 16% 28%}
+.plq-in{padding:38% 17% 25%}
 .plq h2{font-size:7.6cqw}.plq-sub{font-size:3.4cqw;margin:1.2cqw 0 3cqw}.plq-lead{font-size:3.4cqw;margin-bottom:3cqw}
 .plq-lead br{display:none}
 .plq-rows{max-width:100%}
-.plq-row{grid-template-columns:9cqw 1fr;gap:3cqw;font-size:3.7cqw;padding:2.2cqw 0}
+.plq-row{grid-template-columns:9cqw 1fr;gap:3cqw;font-size:3.7cqw;padding:1.5cqw 0}
 .plq-short{display:none}
 .plq-medal{width:9cqw;height:9cqw;grid-row:span 2}
 .plq .or-go{grid-column:2;font-size:3.4cqw}
-.plq-close{font-size:4cqw;margin:3cqw 0 2cqw}.plq-full{font-size:3.6cqw;padding:1.5cqw 4cqw}}
+.plq-close{font-size:4cqw;margin:2.4cqw 0 1.6cqw}.plq-full{font-size:3.6cqw;padding:1.5cqw 4cqw}}
 
 .wl-motto-plaque{margin:22px auto 0;max-width:620px}.wl-motto-plaque img{width:100%;height:auto;display:block;mix-blend-mode:lighten}
 .wl-doors{margin:0 auto 22px}
 
 /* Wide plaque: the title is carved in the crest, so the typed title is kept only for screen readers and Google */
-@media(min-width:901px){.plq h2,.plq-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.plq .plq-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.plq h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(min-width:901px){.plq-x{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media(min-width:901px){.plq-lead{margin-bottom:.6cqw;line-height:1.38}.plq-row{padding:.08cqw 0}.plq-close{margin:.5cqw 0 .3cqw;font-size:1.3cqw}.plq-full{padding:.2cqw 1.4cqw;font-size:1.05cqw}}
