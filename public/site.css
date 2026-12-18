@@ -2338,3 +2338,21 @@ html[dir="rtl"] body { overflow-x: clip; }
 .ww-thumb { max-width: 260px; max-height: 160px; display: block; margin: 8px 0; border-radius: 8px; }
 .ww-inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 8px 4px 0; }
 .zf-music-link { margin: 18px auto 0; text-align: center; }
+
+/* "Welcome. A three-minute orientation." (Samadhi, Dec 17 2026) */
+.orient{margin:10px auto 34px}
+.orient-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:0 10px 40px rgba(0,0,0,.4);text-align:center}
+.orient-card h2{font-family:var(--display);color:var(--gold);font-size:clamp(1.35rem,3vw,1.9rem);margin:.2rem 0 .6rem}
+.or-lead,.or-close{font-family:Georgia,serif;font-style:italic;color:var(--ink-strong);line-height:1.7;margin:0 auto 18px}
+.or-steps{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:left}
+.or-step{position:relative;background:#0d0b08;border:1px solid var(--line);border-radius:14px;padding:16px 14px 14px;display:flex;flex-direction:column}
+.or-step h3{font-family:var(--display);color:var(--gold);font-size:1rem;margin:4px 0 6px}
+.or-step p{margin:0 0 8px;color:var(--ink-soft);font-size:.95rem;line-height:1.55}
+.or-step ul{margin:0 0 10px;padding-left:18px;font-size:.95rem}.or-step ul a{color:var(--ink-strong)}
+.or-step p a{color:var(--ink-strong)}
+.or-n{display:inline-flex;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);align-items:center;justify-content:center;font-family:var(--display);font-size:.9rem}
+.or-go{margin-top:auto;color:var(--gold);font-size:.92rem;text-decoration:none}
+.or-go:hover,.or-go:focus{text-decoration:underline}
+.or-close b{color:var(--gold);font-style:normal}.or-sign{color:var(--gold);margin:0}
+@media(max-width:900px){.or-steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.orient-card{padding:20px 16px}.or-steps{grid-template-columns:1fr}}
