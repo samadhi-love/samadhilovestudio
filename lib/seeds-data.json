@@ -514,21 +514,20 @@
 "h": 1008
 },
 {
-"key": "s018-prison-walls-reality",
+"key": "r907-heart-remembers",
 "n": 18,
 "date": "2027-01-18",
 "title": {
 "en": "",
 "ar": ""
 },
-"en": "A prison becomes difficult to escape when its walls are mistaken for the boundaries of reality.",
-"ar": "يصعب التحرر من السجن حين نظن أن جدرانه هي حدود الواقع.",
-"theme": "Life & time",
+"en": "Perhaps we recognize certain souls so quickly because the heart remembers in a language the mind has forgotten.",
+"ar": "لعلّنا نتعرّف إلى بعض الأرواح بهذه السرعة لأنّ القلب يتذكّر بلغةٍ نسيها العقل.",
+"theme": "",
 "special": "",
-"note": "(picture has Chinese/Japanese characters 無始 at top); REMAKE PICTURE: Chinese/Japanese characters carved at the top",
-"w": 1792,
-"h": 1008,
-"remake": true
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
 },
 {
 "key": "s019-heart-filled-with-hatred",
@@ -1219,21 +1218,20 @@
 "h": 1008
 },
 {
-"key": "s062-wisdom-of-silence",
+"key": "s079-wisdom-as-invitation",
 "n": 62,
 "date": "2027-03-03",
 "title": {
-"en": "The Wisdom of Silence · حكمة الصمت",
+"en": "",
 "ar": ""
 },
-"en": "Silence is wisdom when it prevents harm, but it becomes cowardice when it protects injustice.",
-"ar": "الصمت حكمة حين يمنع الأذى، لكنه يصبح جبنًا حين يحمي الظلم.",
+"en": "Share your wisdom as an invitation, never as an obligation.",
+"ar": "قدّم حكمتك على هيئة دعوة، لا على هيئة إلزام.",
 "theme": "Truth & thinking",
 "special": "",
-"note": "REMAKE PICTURE: Scrambled mirror-text in the water reflection",
+"note": "(picture: إلزّام)",
 "w": 1792,
-"h": 1008,
-"remake": true
+"h": 1008
 },
 {
 "key": "s063-transform-karma-consciousness",
@@ -1476,42 +1474,9 @@
 "h": 1008
 },
 {
-"key": "s078-fragility-of-peace",
+"key": "s080-memory-of-kindness",
 "n": 78,
 "date": "2027-03-19",
-"title": {
-"en": "The Fragility of Peace",
-"ar": "هشاشة السلام"
-},
-"en": "A family that maintains peace by silencing one wounded member has merely transferred its conflict into that person's heart.",
-"ar": "الأسرة التي تحافظ على هدوئها بإسكات أحد أفرادها المجروحين، تكون قد نقلت صراعها إلى قلبه فحسب.",
-"theme": "Love & family",
-"special": "",
-"note": "(fake Asian script on background scroll); REMAKE PICTURE: Fake Asian writing on the background scroll",
-"w": 1792,
-"h": 1008,
-"remake": true
-},
-{
-"key": "s079-wisdom-as-invitation",
-"n": 79,
-"date": "2027-03-20",
-"title": {
-"en": "",
-"ar": ""
-},
-"en": "Share your wisdom as an invitation, never as an obligation.",
-"ar": "قدّم حكمتك على هيئة دعوة، لا على هيئة إلزام.",
-"theme": "Truth & thinking",
-"special": "",
-"note": "(picture: إلزّام)",
-"w": 1792,
-"h": 1008
-},
-{
-"key": "s080-memory-of-kindness",
-"n": 80,
-"date": "2027-03-21",
 "title": {
 "en": "The Memory of Kindness",
 "ar": "ذاكرة الإحسان"
@@ -1523,6 +1488,38 @@
 "note": "",
 "w": 1792,
 "h": 1008
+},
+{
+"key": "r900-flowers-garden-of-eternity",
+"n": 79,
+"date": "2027-03-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps we are flowers in the garden of eternity, given only a brief season to leave our fragrance in the souls of others.",
+"ar": "لعلّنا أزهارٌ في حديقة الخلود، مُنحنا موسمًا قصيرًا لنترك عبيرنا في أرواح الآخرين.",
+"theme": "",
+"special": "First day of spring",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "r902-mothers-prayer-beyond-last-star",
+"n": 80,
+"date": "2027-03-21",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If love could be measured by the distance it travels, a mother's prayer would reach beyond the last star.",
+"ar": "لو كان الحبّ يُقاس بالمسافات التي يقطعها، لبلغ دعاء الأمّ ما وراء آخر نجمة.",
+"theme": "",
+"special": "Lebanon's Mother's Day",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
 },
 {
 "key": "s081-cycle-transformed",
@@ -1765,21 +1762,20 @@
 "h": 1008
 },
 {
-"key": "s096-ethics-of-progress",
+"key": "r903-souls-like-familiar-fragrance",
 "n": 96,
 "date": "2027-04-06",
 "title": {
-"en": "The Ethics of Progress",
-"ar": "أخلاقيات التقدّم"
+"en": "",
+"ar": ""
 },
-"en": "What shall we call progress if every generation receives a faster machine and a less habitable planet?",
-"ar": "ماذا نسمّي التقدّم إذا كان كل جيل يرث آلة أسرع وكوكبًا أقلّ صلاحية للحياة؟",
-"theme": "Soul & cosmos",
+"en": "Some souls arrive like a familiar fragrance, awakening memories of a home we cannot remember visiting.",
+"ar": "تأتي بعض الأرواح كعبيرٍ مألوف، فتوقظ فينا ذكريات وطنٍ لا نذكر أنّنا زرناه يومًا.",
+"theme": "",
 "special": "",
-"note": "(gibberish carving on stone); REMAKE PICTURE: Made-up \"Arabic\" carved on the small stone",
-"w": 1792,
-"h": 1008,
-"remake": true
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
 },
 {
 "key": "s097-deepest-lesson-beyond-life",
@@ -1974,21 +1970,20 @@
 "h": 1008
 },
 {
-"key": "s109-question-teachings-you-admire",
+"key": "r901-fragrance-follows-into-eternity",
 "n": 109,
 "date": "2027-04-19",
 "title": {
 "en": "",
 "ar": ""
 },
-"en": "Question even the teachings you admire. Genuine wisdom does not fear sincere examination.",
-"ar": "تساءل حتى بشأن التعاليم التي تعجبك، فالحكمة الحقيقية لا تخشى الفحص الصادق.",
-"theme": "Truth & thinking",
+"en": "What if the fragrance we leave in the hearts of others is the only perfume that follows us into eternity?",
+"ar": "ماذا لو كان العبير الذي نتركه في قلوب الآخرين هو العطر الوحيد الذي يرافقنا إلى الأبدية؟",
+"theme": "",
 "special": "",
-"note": "(picture has Chinese characters 質疑 in place of \"Question\"); REMAKE PICTURE: Chinese characters replace the word \"Question\"",
-"w": 1792,
-"h": 1008,
-"remake": true
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
 },
 {
 "key": "s110-law-of-consequence-harmony",
@@ -2343,21 +2338,20 @@
 "h": 1008
 },
 {
-"key": "s132-treasure-beneath-ancient-stones",
+"key": "r905-mothers-greatest-fear",
 "n": 132,
 "date": "2027-05-12",
 "title": {
 "en": "",
 "ar": ""
 },
-"en": "Perhaps the greatest treasure buried beneath ancient stones is the reminder that humanity has always searched for meaning.",
-"ar": "لعل أعظم كنز مدفون تحت الحجارة القديمة هو تذكيرنا بأن البشرية لطالما بحثت عن المعنى.",
-"theme": "Soul & cosmos",
-"special": "",
-"note": "(picture has a Chinese version carved on top); REMAKE PICTURE: Full Chinese version carved at the top",
-"w": 1792,
-"h": 1008,
-"remake": true
+"en": "Perhaps the greatest fear of a mother's heart is that one day her children will need her in a world where she can no longer reach them.",
+"ar": "لعلّ أعظم ما يخشاه قلب الأمّ أن يحتاج إليها أبناؤها يومًا في عالمٍ لم يعد بإمكانها أن تصل إليهم فيه.",
+"theme": "",
+"special": "Mother's Day week",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
 },
 {
 "key": "s133-repeat-a-story",
@@ -3432,21 +3426,20 @@
 "h": 1008
 },
 {
-"key": "s200-difficult-conversation",
+"key": "r904-heart-no-bones",
 "n": 200,
 "date": "2027-07-19",
 "title": {
-"en": "(no title on picture)",
+"en": "",
 "ar": ""
 },
-"en": "The most difficult conversation you will ever have is the one with yourself when you finally run out of excuses.",
-"ar": "أصعب حوار ستخوضه في حياتك هو حوارك مع نفسك حين تنفد منك جميع الأعذار",
-"theme": "Life & time",
+"en": "Perhaps the heart was given no bones so that it could learn to bend without breaking and expand without limits.",
+"ar": "لعلَّ القلب خُلق بلا عظام ليتعلّم كيف يلين دون أن ينكسر، وكيف يتّسع بلا حدود.",
+"theme": "",
 "special": "",
-"note": "REMAKE PICTURE: No title (all titled pictures from this set have one)",
-"w": 1792,
-"h": 1008,
-"remake": true
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
 },
 {
 "key": "s201-body-companion",
@@ -3689,21 +3682,20 @@
 "h": 1008
 },
 {
-"key": "s216-cemetery-of-dreams",
+"key": "r906-names-whispered-to-god",
 "n": 216,
 "date": "2027-08-04",
 "title": {
-"en": "The Cemetery of Dreams",
-"ar": "مقبرة الأحلام"
+"en": "",
+"ar": ""
 },
-"en": "Many dreams are buried beneath the opinions of people who never had the courage to pursue their own.",
-"ar": "تُدفن أحلام كثيرة تحت آراء أشخاص لم يمتلكوا يومًا الشجاعة للسعي وراء أحلامهم",
-"theme": "Truth & thinking",
+"en": "Some people become part of our prayers without ever knowing how often their names have been whispered between us and God.",
+"ar": "يصبح بعض الناس جزءًا من دعائنا دون أن يعلموا كم مرّةً همسنا بأسمائهم فيما بيننا وبين الله.",
+"theme": "",
 "special": "",
-"note": "REMAKE PICTURE: Made-up \"Arabic\" on the background gravestone",
-"w": 1792,
-"h": 1008,
-"remake": true
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
 },
 {
 "key": "s217-honor-past-create-future",
@@ -6311,140 +6303,148 @@
 "h": 1008
 },
 {
-"key": "r900-flowers-garden-of-eternity",
+"key": "s018-prison-walls-reality",
 "n": null,
 "date": "",
 "title": {
 "en": "",
 "ar": ""
 },
-"en": "Perhaps we are flowers in the garden of eternity, given only a brief season to leave our fragrance in the souls of others.",
-"ar": "لعلّنا أزهارٌ في حديقة الخلود، مُنحنا موسمًا قصيرًا لنترك عبيرنا في أرواح الآخرين.",
-"theme": "",
+"en": "A prison becomes difficult to escape when its walls are mistaken for the boundaries of reality.",
+"ar": "يصعب التحرر من السجن حين نظن أن جدرانه هي حدود الواقع.",
+"theme": "Life & time",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408,
+"note": "(picture has Chinese/Japanese characters 無始 at top); REMAKE PICTURE: Chinese/Japanese characters carved at the top · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
 "reserve": true
 },
 {
-"key": "r901-fragrance-follows-into-eternity",
+"key": "s062-wisdom-of-silence",
 "n": null,
 "date": "",
-"reserve": true,
 "title": {
-"en": "",
+"en": "The Wisdom of Silence · حكمة الصمت",
 "ar": ""
 },
-"en": "What if the fragrance we leave in the hearts of others is the only perfume that follows us into eternity?",
-"ar": "ماذا لو كان العبير الذي نتركه في قلوب الآخرين هو العطر الوحيد الذي يرافقنا إلى الأبدية؟",
-"theme": "",
+"en": "Silence is wisdom when it prevents harm, but it becomes cowardice when it protects injustice.",
+"ar": "الصمت حكمة حين يمنع الأذى، لكنه يصبح جبنًا حين يحمي الظلم.",
+"theme": "Truth & thinking",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408
+"note": "REMAKE PICTURE: Scrambled mirror-text in the water reflection · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
+"reserve": true
 },
 {
-"key": "r902-mothers-prayer-beyond-last-star",
+"key": "s078-fragility-of-peace",
 "n": null,
 "date": "",
-"reserve": true,
 "title": {
-"en": "",
-"ar": ""
+"en": "The Fragility of Peace",
+"ar": "هشاشة السلام"
 },
-"en": "If love could be measured by the distance it travels, a mother's prayer would reach beyond the last star.",
-"ar": "لو كان الحبّ يُقاس بالمسافات التي يقطعها، لبلغ دعاء الأمّ ما وراء آخر نجمة.",
-"theme": "",
+"en": "A family that maintains peace by silencing one wounded member has merely transferred its conflict into that person's heart.",
+"ar": "الأسرة التي تحافظ على هدوئها بإسكات أحد أفرادها المجروحين، تكون قد نقلت صراعها إلى قلبه فحسب.",
+"theme": "Love & family",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408
+"note": "(fake Asian script on background scroll); REMAKE PICTURE: Fake Asian writing on the background scroll · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
+"reserve": true
 },
 {
-"key": "r903-souls-like-familiar-fragrance",
+"key": "s096-ethics-of-progress",
 "n": null,
 "date": "",
-"reserve": true,
 "title": {
-"en": "",
-"ar": ""
+"en": "The Ethics of Progress",
+"ar": "أخلاقيات التقدّم"
 },
-"en": "Some souls arrive like a familiar fragrance, awakening memories of a home we cannot remember visiting.",
-"ar": "تأتي بعض الأرواح كعبيرٍ مألوف، فتوقظ فينا ذكريات وطنٍ لا نذكر أنّنا زرناه يومًا.",
-"theme": "",
+"en": "What shall we call progress if every generation receives a faster machine and a less habitable planet?",
+"ar": "ماذا نسمّي التقدّم إذا كان كل جيل يرث آلة أسرع وكوكبًا أقلّ صلاحية للحياة؟",
+"theme": "Soul & cosmos",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408
+"note": "(gibberish carving on stone); REMAKE PICTURE: Made-up \"Arabic\" carved on the small stone · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
+"reserve": true
 },
 {
-"key": "r904-heart-no-bones",
+"key": "s109-question-teachings-you-admire",
 "n": null,
 "date": "",
-"reserve": true,
 "title": {
 "en": "",
 "ar": ""
 },
-"en": "Perhaps the heart was given no bones so that it could learn to bend without breaking and expand without limits.",
-"ar": "لعلَّ القلب خُلق بلا عظام ليتعلّم كيف يلين دون أن ينكسر، وكيف يتّسع بلا حدود.",
-"theme": "",
+"en": "Question even the teachings you admire. Genuine wisdom does not fear sincere examination.",
+"ar": "تساءل حتى بشأن التعاليم التي تعجبك، فالحكمة الحقيقية لا تخشى الفحص الصادق.",
+"theme": "Truth & thinking",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408
+"note": "(picture has Chinese characters 質疑 in place of \"Question\"); REMAKE PICTURE: Chinese characters replace the word \"Question\" · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
+"reserve": true
 },
 {
-"key": "r905-mothers-greatest-fear",
+"key": "s132-treasure-beneath-ancient-stones",
 "n": null,
 "date": "",
-"reserve": true,
 "title": {
 "en": "",
 "ar": ""
 },
-"en": "Perhaps the greatest fear of a mother's heart is that one day her children will need her in a world where she can no longer reach them.",
-"ar": "لعلّ أعظم ما يخشاه قلب الأمّ أن يحتاج إليها أبناؤها يومًا في عالمٍ لم يعد بإمكانها أن تصل إليهم فيه.",
-"theme": "",
+"en": "Perhaps the greatest treasure buried beneath ancient stones is the reminder that humanity has always searched for meaning.",
+"ar": "لعل أعظم كنز مدفون تحت الحجارة القديمة هو تذكيرنا بأن البشرية لطالما بحثت عن المعنى.",
+"theme": "Soul & cosmos",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408
+"note": "(picture has a Chinese version carved on top); REMAKE PICTURE: Full Chinese version carved at the top · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
+"reserve": true
 },
 {
-"key": "r906-names-whispered-to-god",
+"key": "s200-difficult-conversation",
 "n": null,
 "date": "",
-"reserve": true,
 "title": {
-"en": "",
+"en": "(no title on picture)",
 "ar": ""
 },
-"en": "Some people become part of our prayers without ever knowing how often their names have been whispered between us and God.",
-"ar": "يصبح بعض الناس جزءًا من دعائنا دون أن يعلموا كم مرّةً همسنا بأسمائهم فيما بيننا وبين الله.",
-"theme": "",
+"en": "The most difficult conversation you will ever have is the one with yourself when you finally run out of excuses.",
+"ar": "أصعب حوار ستخوضه في حياتك هو حوارك مع نفسك حين تنفد منك جميع الأعذار",
+"theme": "Life & time",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408
+"note": "REMAKE PICTURE: No title (all titled pictures from this set have one) · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
+"reserve": true
 },
 {
-"key": "r907-heart-remembers",
+"key": "s216-cemetery-of-dreams",
 "n": null,
 "date": "",
-"reserve": true,
 "title": {
-"en": "",
-"ar": ""
+"en": "The Cemetery of Dreams",
+"ar": "مقبرة الأحلام"
 },
-"en": "Perhaps we recognize certain souls so quickly because the heart remembers in a language the mind has forgotten.",
-"ar": "لعلّنا نتعرّف إلى بعض الأرواح بهذه السرعة لأنّ القلب يتذكّر بلغةٍ نسيها العقل.",
-"theme": "",
+"en": "Many dreams are buried beneath the opinions of people who never had the courage to pursue their own.",
+"ar": "تُدفن أحلام كثيرة تحت آراء أشخاص لم يمتلكوا يومًا الشجاعة للسعي وراء أحلامهم",
+"theme": "Truth & thinking",
 "special": "",
-"note": "Added Dec 17 2026 – waiting for a day",
-"w": 1408,
-"h": 1408
+"note": "REMAKE PICTURE: Made-up \"Arabic\" on the background gravestone · moved to reserve: picture to remake",
+"w": 1792,
+"h": 1008,
+"remake": true,
+"reserve": true
 }
 ]
 }

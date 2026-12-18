@@ -38,7 +38,7 @@ test("visitors see only seeds whose day has come; the seed of the day changes by
 });
 
 test("moving swaps days, hiding hides, the reserve keeps the rest, and nothing is lost", async () => {
-  const a = S.allSeeds().find((s) => s.date === "2027-05-09"), r = S.allSeeds().find((s) => s.key === "r902-mothers-prayer-beyond-last-star");
+  const a = S.allSeeds().find((s) => s.date === "2027-05-09"), r = S.allSeeds().find((s) => !s.date);
   await S.moveSeed(r.key, "2027-05-09");
   let all = S.allSeeds();
   assert.equal(all.find((s) => s.key === r.key).date, "2027-05-09");
