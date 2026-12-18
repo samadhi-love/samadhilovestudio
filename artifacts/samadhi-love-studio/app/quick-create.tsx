@@ -58,7 +58,8 @@ import { MelodyReferenceRecorder, type MelodyReferenceTake } from "./melody-refe
 import "./cosmic-views.css";
 import "./genre-toggles.css";
 import { StepGuide, SongCelebration, type GuideStep } from "./step-guide";
-import { FeelingChips, SongStream, feelingLine, type SongFeeling } from "./song-stream";
+import { FeelingChips, SongStream, feelingLine, songFeelings, type SongFeeling } from "./song-stream";
+import { pickSurprise } from "./surprise-ideas";
 import "./step-guide.css";
 
 
@@ -157,6 +158,8 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
   const [bandOpen, setBandOpen] = useState(false);
   const [singerId, setSingerId] = useState("auto");
   const [teamId, setTeamId] = useState("auto");
+  // Just Begin (18 Dec 2026): one box and Begin up front; every other choice is kept, folded under "+ Add details".
+  const [jbMore, setJbMore] = useState(false);
   const [pendingTake,setPendingTake]=useState<{blob:Blob;url:string;title:string;prompt:string;code:string;take:Instrumental;saveId:string}>();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
   useEffect(()=>()=>{if(pendingTake)URL.revokeObjectURL(pendingTake.url);},[pendingTake?.url]);
@@ -457,6 +460,14 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
     } finally { setPending(false); }
   }
 
+  // What "+ Add details" holds right now, shown on the folded line so nothing chosen is ever out of sight.
+  const jbPicks=simple?[
+    songFeelings.find(f=>f.id===feeling)?.label,
+    ...genreTags(genreEdit??"").slice(0,3),
+    instrumentsEdit?.trim()?genreTags(instrumentsEdit).slice(0,2).join(", "):"",
+    instrumental?"":pickedTeam?.name,
+    kidsCorner?"Kids Corner":"",
+  ].filter((x):x is string=>!!x):[];
   return <section className="create-banner quick-create nebula-forge" data-playful={playful} aria-labelledby="quick-create-heading">
     <RecoveryPanel recovery={recovery}/>
     {writingStatus.status&&<small role="status">{writingStatus.status}</small>}
@@ -489,21 +500,28 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
           <button type="button" role="tab" aria-selected={advanced&&customMode} data-testid="tab-mode-custom" onClick={()=>{if(!advanced)expand?.();switchMode(true);}}>Shape It</button>
         </div>
         {simple?<div className="just-begin" data-testid="panel-just-begin">
-          <label className="field qc-field jb-vision">Your Vision
+          <label className="field qc-field jb-vision"><span className="jb-label">Your Vision <small>· describe your song in your own words</small></span>
             <textarea data-testid="input-song-description" rows={4} maxLength={1200} value={idea} placeholder={kidsCorner?"A happy song about brushing my teeth with my puppy":"A hopeful song about starting again"} onChange={e=>{setIdea(e.target.value.replace(/[\r\n]+/g," "));setError("");}} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();createForm.current?.requestSubmit();}}}/></label>
-          {!adMode&&<FeelingChips value={feeling} change={next=>{setFeeling(next);setError("");}} disabled={busy}/>}
+          <div className="jb-helpers">
+            <button type="button" className="chip jb-surprise" data-testid="button-surprise-me" disabled={busy} title="Fill in a ready-to-make song idea" onClick={()=>{setIdea(pickSurprise(idea,kidsCorner));setError("");}}>🎲 Surprise me</button>
           {savePrompt&&<div className="prompt-quick-save">{naming==="vision"?<SaveNameBox suggested={suggestedName("vision")} busy={busy} save={name=>void savePromptNow("vision",name)} cancel={()=>setNaming(null)}/>:<button type="button" className="text-button" data-testid="button-save-vision" disabled={busy||!idea.trim()} onClick={()=>{setQuickSaved(null);setNaming("vision");}}>☆ Save this prompt</button>}{quickSaved?.what==="vision"&&<span className="muted" role="status">{quickSaved.text}</span>}</div>}
-          {savedPrompts.length>0&&<SavedPromptRow prompts={savedPrompts} disabled={busy} use={preset=>applySavedPrompt(preset,true)}/>}
-          {hasExplicitWords(idea) && <CleanLyricsChecker lyrics={idea} change={value => { setIdea(value); setError(""); }} direction label="Clean song description"/>}
-          {!adMode&&<GenreToggles value={genreTags(simple?(genreEdit??""):(genreEdit??chosenGenre??""))} change={tags=>{setAutoGenre(false);setGenreEdit(tags.length?tags.join(", "):null);setError("");}} disabled={busy}/>}
-          {!adMode&&(bandOpen||instrumentsEdit?.trim()?<InstrumentToggles box={instrumentsEdit??""} change={next=>{setInstrumentsEdit(next.trim()?next:null);setError("");}} suggested={autoBand} disabled={busy}/>:<button type="button" className="text-button" data-testid="button-add-instruments" onClick={()=>setBandOpen(true)}>+ Add instruments (optional)</button>)}
-          {!instrumentsEdit?.trim()&&(idea.trim()||genre)&&<p className="muted auto-band" data-testid="text-auto-instruments">{instruments?<>🎻 Instruments chosen for you: <strong>{instruments}</strong></>:"🎻 Instruments: the ones your vision names."}</p>}
-          {!instrumental&&<TeamChoice value={teamId} change={setTeamId} heard={wordTeam} note={teamNote} disabled={busy}/>}
+          </div>
           <div className="jb-row">
             <MusicLanguageControl compact value={languageChoice} change={next=>{setLanguageChoice(next);setError("");}} lyrics="" prompt={idea} disabled={busy}/>
             <label className="qc-check" data-testid="status-create-mode"><input type="checkbox" data-testid="checkbox-instrumental" checked={instrumental} onChange={e=>{setChoice(e.target.checked?"instrumental":"vocals");setError("");}}/> No Vocals</label>
           </div>
+          {hasExplicitWords(idea) && <CleanLyricsChecker lyrics={idea} change={value => { setIdea(value); setError(""); }} direction label="Clean song description"/>}
           {intentIssue&&<p className="muted" role="status" data-testid="text-understood-prompt">{intentIssue}</p>}
+          {/* Everything optional lives here, folded, and nothing was removed. The folded line lists what is chosen. */}
+          <details className="qc-fold jb-more" data-testid="fold-jb-more" open={jbMore||kidsCorner||undefined} onToggle={e=>setJbMore(e.currentTarget.open)}>
+          <summary><span className="jb-more-title">{jbMore||kidsCorner?"− Details":"+ Add details"}</span> <small className="jb-more-picks" data-testid="text-jb-picks">{jbPicks.length?jbPicks.join(" · "):"Feeling, genre, instruments, who sings: optional, the Studio chooses for you"}</small></summary>
+          <div className="jb-more-body">
+          {!adMode&&<FeelingChips value={feeling} change={next=>{setFeeling(next);setError("");}} disabled={busy}/>}
+          {savedPrompts.length>0&&<SavedPromptRow prompts={savedPrompts} disabled={busy} use={preset=>applySavedPrompt(preset,true)}/>}
+          {!adMode&&<GenreToggles value={genreTags(simple?(genreEdit??""):(genreEdit??chosenGenre??""))} change={tags=>{setAutoGenre(false);setGenreEdit(tags.length?tags.join(", "):null);setError("");}} disabled={busy}/>}
+          {!adMode&&(bandOpen||instrumentsEdit?.trim()?<InstrumentToggles box={instrumentsEdit??""} change={next=>{setInstrumentsEdit(next.trim()?next:null);setError("");}} suggested={autoBand} disabled={busy}/>:<button type="button" className="text-button" data-testid="button-add-instruments" onClick={()=>setBandOpen(true)}>+ Add instruments (optional)</button>)}
+          {!instrumentsEdit?.trim()&&(idea.trim()||genre)&&<p className="muted auto-band" data-testid="text-auto-instruments">{instruments?<>🎻 Instruments chosen for you: <strong>{instruments}</strong></>:"🎻 Instruments: the ones your vision names."}</p>}
+          {!instrumental&&<TeamChoice value={teamId} change={setTeamId} heard={wordTeam} note={teamNote} disabled={busy}/>}
           {/* Kids Corner sits quietly at the end of Just Begin (Dec 2026), so the top of Create is only the song itself. */}
           <button type="button" className={`text-button qc-kids-link${kidsCorner?" active":""}`} aria-pressed={kidsCorner} data-testid="button-kids-corner" onClick={()=>setKidsCorner(!kidsCorner)}>🎈 Making a song for kids? Open Kids Corner</button>
           {kidsCorner&&<section className="qc-kids" data-testid="kids-corner" aria-label="Kids Corner">
@@ -516,6 +534,8 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
           <p className="muted">Your video opens with kids&apos; backgrounds: Jungle Friends 🦁, Farm Friends 🐮, Puppy &amp; Kitty 🐶, Balloon Party and more, or your own photo.</p>
           <button type="button" className="text-button" data-testid="button-leave-kids-corner" onClick={()=>setKidsCorner(false)}>Leave Kids Corner</button>
         </section>}
+          </div>
+          </details>
         </div>:<div className="shape-it" data-testid="panel-shape-it">
           <MusicLanguageControl compact value={languageChoice} change={next=>{setLanguageChoice(next);setError("");}} lyrics={useOwnLyrics?lyrics:""} prompt={idea} disabled={busy}/>
           <details className="qc-fold" key={"lyrics"+panelKey} open={!openPanel||openPanel==="lyrics"||undefined} data-testid="fold-lyrics"><summary>✍️ Words</summary>

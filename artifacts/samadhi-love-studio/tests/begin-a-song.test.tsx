@@ -444,3 +444,37 @@ test("Kids Corner: same song-and-video journey for kids: Kids genre, sing it you
   assert.equal(q("kids-corner"),null);
  }finally{await h.close();}
 });
+
+test("Just Begin (18 Dec): one box, Surprise me and Begin up front; every choice kept under + Add details, with a summary",async()=>{
+ const h=await setup();const sent:any[]=[];
+ try{
+  await act(async()=>h.root.render(<QuickCreate {...base} engine={ace} generateSong={async i=>{sent.push(i);return "s";}} savedPrompts={[]} savePrompt={async()=>undefined}/>));
+  const panel=q("panel-just-begin")!,fold=q<HTMLDetailsElement>("fold-jb-more")!;
+  assert.ok(fold&&!fold.open,"optional choices start folded");
+  assert.ok(!fold.contains(q("input-song-description")),"the vision box is up front");
+  assert.ok(!fold.contains(q("button-surprise-me")),"Surprise me is up front");
+  assert.ok(!fold.contains(q("button-save-vision")),"Save this prompt is up front");
+  assert.ok(!panel.contains(q("button-create-song"))||!fold.contains(q("button-create-song")),"Begin is never folded");
+  // Nothing removed: feeling, genres, instruments, who sings, language, No Vocals and Kids Corner are all still there, inside the fold.
+  for(const id of ["feeling-chips","button-add-instruments","button-kids-corner"])assert.ok(fold.contains(q(id)),id+" kept inside + Add details");
+  // Language and No Vocals stay visible up front (English-first decision, Dec 2026).
+  assert.ok(!fold.contains(document.querySelector('select[aria-label="Singing language"]')),"language is never folded");
+  assert.ok(!fold.contains(q("checkbox-instrumental")),"No Vocals is never folded");
+  assert.match(q("text-jb-picks")!.textContent!,/optional, the Studio chooses for you/);
+  // 🎲 fills the box with a ready idea, and a second tap changes it.
+  await act(async()=>q<HTMLButtonElement>("button-surprise-me")!.click());
+  const first=q<HTMLTextAreaElement>("input-song-description")!.value;
+  assert.ok(first.length>20,"an idea was filled in");
+  await act(async()=>q<HTMLButtonElement>("button-surprise-me")!.click());
+  assert.notEqual(q<HTMLTextAreaElement>("input-song-description")!.value,first,"a second tap gives a different idea");
+  // Choices made inside the fold stay visible on the folded line.
+  await act(async()=>q<HTMLButtonElement>("button-feeling-joyful")!.click());
+  assert.match(q("text-jb-picks")!.textContent!,/Joyful/);
+  // Opening the fold changes its title; Kids Corner keeps it open so the kids section is never hidden.
+  await act(async()=>{fold.open=true;fold.dispatchEvent(new h.dom.window.Event("toggle"));});
+  assert.match(fold.querySelector("summary")!.textContent!,/Details/);
+  // Begin still sends the song with the folded choices.
+  await act(async()=>q<HTMLButtonElement>("button-create-song")!.click());
+  assert.equal(sent.length,1,"Begin creates the song");
+ }finally{await h.close();}
+});
