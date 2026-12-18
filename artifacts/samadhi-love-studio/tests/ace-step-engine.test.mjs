@@ -32,7 +32,7 @@ export {jobExecution} from "./app/credits/production";
     store:`export const privateHeaders={"Cache-Control":"private,no-store"};export const maxStudioBytes=1500000;export const audioKey=(o,a)=>"songs/"+o+"/"+a;
       export const readStudio=async()=>structuredClone(globalThis.__ace.studio);
       export async function writeStudio(owner,revision,text){const s=globalThis.__ace;if(s.writeConflict||revision!==s.studio.revision)return null;s.studio={data:JSON.parse(text),revision:revision+1};return {revision:revision+1};}`,
-    credits:"export const jobExecution=new WeakMap();export const withProductionUsage=f=>f;export const managedProviderKey=()=>null;",
+    credits:"export const jobExecution=new WeakMap();export const withProductionUsage=f=>f;export const managedProviderKey=r=>r?.headers?.get?.('X-Samadhi-Production-Funding')==='studio'?'managed-fixture':null;",
     vault:"export const resolveElevenLabsKey=async()=>globalThis.__ace.elevenKey;",
     eleven:`export const stemFormats={standard:'mp3_44100_128',high:'mp3_44100_192'};export async function stemOutputFormat(){return 'mp3_44100_128';}export const musicModel="music_v2_5";export const elevenLabsFailureMessage=async()=>"ElevenLabs rejected";
       export async function elevenLabsRequest(key,path,payload){const s=globalThis.__ace;s.eleven.push({path,payload});return path==="music/plan"?Response.json({chunks:[{text:"[Verse]\\nLight upon the sea",duration_ms:30000}]}):new Response("ID3fixture MP3 audio",{headers:{"Content-Type":"audio/mpeg"}});}`,
@@ -41,9 +41,12 @@ export {jobExecution} from "./app/credits/production";
         if(init.method==="POST"){if(s.llmFailure)return new Response("",{status:503});return Response.json({request_id:"llm-1"});}
         if(path.endsWith("/status"))return Response.json({status:"COMPLETED"});
         return Response.json({output:s.llmOutput??"Here are your lyrics:\\n[Verse 1]\\nStars above the quiet sea\\nLight is calling you and me\\n\\n[Chorus]\\nWe are one under the sky"});}
+      if(init.method==="POST"&&s.aceRejects&&path==="/fal-ai/ace-step-1.5")return new Response("",{status:422});
+      if(init.method==="POST"&&s.minimaxRejects&&path==="/fal-ai/minimax-music/v2.6")return new Response("",{status:422});
       if(init.method==="POST"){if(s.networkFailure)throw new TypeError("network reset");if(s.submitStatus)return new Response("",{status:s.submitStatus});return Response.json({request_id:"request-123"});}
       if(path.endsWith("/status"))return Response.json({status:s.queueState??"COMPLETED"});
       if(s.resultFailure)return new Response("",{status:503});
+      if(path.startsWith("/fal-ai/minimax-music/requests/"))return Response.json({audio:{url:"https://fal.media/minimax.mp3"}});
       return Response.json({audios:Array.from({length:s.outputs??2},(_,i)=>({audio:{url:"https://fal.media/take-"+i+".flac"}}))});}
       export async function falMediaRequest(url){const s=globalThis.__ace;s.downloads.push(url);if(s.downloadFailure)return new Response("",{status:503});return new Response("fLaCsynthetic offline audio bytes",{headers:{"Content-Type":"audio/flac"}});}`,
   }[a.path]}));
@@ -249,4 +252,43 @@ test("ACE-Step audio is recognised by its real bytes, whatever the server label 
   assert.equal(api.sniffAudioFormat(new Uint8Array([0xff,0xfb,0x90,0x64])),"mp3");
   assert.equal(api.sniffAudioFormat(b("<html>not audio</html>")),null);
   assert.equal(api.sniffAudioFormat(b("RIFF\x24\x00\x00\x00AVI LIST")),null);
+});
+
+// Members' song engines: switchboard + MiniMax backup (18 Dec 2026)
+const memberRequest=(body=input)=>new Request("https://studio.test/api/studio/create",{method:"POST",headers:{"Content-Type":"application/json",origin:"https://studio.test","X-Samadhi-Production-Funding":"studio"},body:JSON.stringify(body)});
+const member=overrides=>fixture({access:{id:"member-1",role:"creator"},elevenKey:null,...overrides});
+const setBoard=async(state,board)=>state.env.BUCKET.put("private/setup/engine-switchboard-v1.json",JSON.stringify(board));
+const posts=state=>state.fal.filter(call=>call.method==="POST").map(call=>call.path);
+test("members: ACE-Step first by default; MiniMax is not called when ACE-Step works",async()=>{
+  const {state}=member();const response=await api.create(memberRequest()),body=await response.json();
+  assert.equal(response.status,200,JSON.stringify(body));assert.deepEqual(posts(state),["/fal-ai/ace-step-1.5"]);assert.equal(body.songIds.length,1);
+});
+test("members: a clear ACE-Step refusal before acceptance moves to MiniMax once, with the same lyrics and a notice",async()=>{
+  const {state}=member({aceRejects:true});const response=await api.create(memberRequest({...input,lyrics:"[Verse 1 - Male]\nLight upon the sea\n[Final Chorus - Layered Harmonies]\nCome back home to me"})),body=await response.json();
+  assert.equal(response.status,200,JSON.stringify(body));
+  assert.deepEqual(posts(state),["/fal-ai/ace-step-1.5","/fal-ai/minimax-music/v2.6"]);
+  const mm=state.fal.find(call=>call.path==="/fal-ai/minimax-music/v2.6").input;
+  assert.match(mm.lyrics,/\[Verse\]\n\(male\)\nLight upon the sea/);assert.match(mm.lyrics,/\[Chorus\]/);assert.equal(mm.is_instrumental,false);assert.ok(mm.prompt.length>=10);
+  assert.ok(state.fal.some(call=>call.path==="/fal-ai/minimax-music/requests/request-123/status"),"progress is read at the app root");
+  assert.match(body.engineNotice,/backup engine \(MiniMax\)/);
+  const song=(await api.create.length,state.studio.data.songs.find(item=>item.id===body.songId));assert.equal(song.generation.model,"fal-ai/minimax-music/v2.6");
+});
+test("members: an unclear ACE-Step failure never starts the backup (no double charge)",async()=>{
+  const {state}=member({networkFailure:true});const response=await api.create(memberRequest());
+  assert.notEqual(response.status,200);assert.deepEqual(posts(state).filter(p=>p.includes("minimax")),[]);
+});
+test("members: the owner's switchboard can put MiniMax first, switch ACE-Step off, or pause both",async()=>{
+  {const {state}=member();await setBoard(state,{aceStep:false,minimax:true,primary:"ace-step"});
+   const response=await api.create(memberRequest()),body=await response.json();assert.equal(response.status,200,JSON.stringify(body));
+   assert.deepEqual(posts(state),["/fal-ai/minimax-music/v2.6"]);assert.match(body.engineNotice,/Made with MiniMax/);}
+  {const {state}=member();await setBoard(state,{aceStep:true,minimax:true,primary:"minimax"});
+   const response=await api.create(memberRequest());assert.equal(response.status,200);assert.deepEqual(posts(state),["/fal-ai/minimax-music/v2.6"]);}
+  {const {state}=member();await setBoard(state,{aceStep:false,minimax:false,primary:"ace-step"});
+   const response=await api.create(memberRequest()),body=await response.json();assert.equal(response.status,503);assert.match(body.error,/paused/);assert.deepEqual(posts(state),[]);}
+  {const {state}=member({minimaxRejects:true});await setBoard(state,{aceStep:true,minimax:true,primary:"minimax"});
+   const response=await api.create(memberRequest());assert.equal(response.status,200);assert.deepEqual(posts(state),["/fal-ai/minimax-music/v2.6","/fal-ai/ace-step-1.5"],"MiniMax refusing moves to ACE-Step");}
+});
+test("the owner's own songs are unchanged by the members' switchboard",async()=>{
+  const {state}=fixture();await setBoard(state,{aceStep:false,minimax:true,primary:"minimax"});
+  const response=await api.create(request());assert.equal(response.status,200);assert.deepEqual(posts(state),["/fal-ai/ace-step-1.5"]);
 });

@@ -30,6 +30,8 @@ import { reserveCreatorGeneration } from "../../../creator-accounts";
 import {musicEngineStatus,falKey} from "../../../server/music-engine";
 import {falSongInput,generateFal,downloadFalAudio,FalRejected,falMusicModel,falFitNotes,type FalInput} from "../../../server/fal-music";
 import {writeStudioLyrics,songwriterKey,type SongwriterResult} from "../../../server/songwriter";
+import {minimaxSongInput,minimaxMusicModel,minimaxEndpoint,minimaxQueue} from "../../../server/minimax-music";
+import {readSwitchboard,memberEngineOrder,type MemberEngine} from "../../../server/engine-switchboard";
 import {saveJobDocument} from "../../../server/job-runner";
 import { readBoundedText, recoverableRoute } from "../request-errors";
 
@@ -417,18 +419,48 @@ async function createMusic(request: Request) {
       if (!writing) return problem("The approved writing draft could not save. Generation was not started.",409);
       pendingCreationId = draft.id;
     }
+    // Members' song engines follow the owner's switchboard (18 Dec 2026): first engine, then the backup.
+    const memberOrder:MemberEngine[]=studioFunded?memberEngineOrder(await readSwitchboard()):["ace-step"];
+    if(studioFunded&&useFal&&!memberOrder.length)return problem("Song making on Studio credits is paused for a moment. Your credits were not used.",503);
     if(useFal&&falInput){
       try{
         if(execution)execution.providerStarted=true;
-        const {requestId,result}=await generateFal(falKey(),falInput,async providerRequestId=>{
+        const accepted=async(providerRequestId:string)=>{
           draft.generation={...draft.generation!,providerRequestId};
           // This is private, durable queue provenance, not an instruction to
           // replay. Startup recovery may mark the app job failed, never resubmit.
-          if(execution?.id)await saveJobDocument(id,execution.id,"provider",{provider:"fal.ai",model:falMusicModel,providerRequestId,outputIds});
+          if(execution?.id)await saveJobDocument(id,execution.id,"provider",{provider:"fal.ai",model:draft.generation?.model??falMusicModel,providerRequestId,outputIds});
           const saved=await saveCreation(id,starter,studio=>({...studio,songs:studio.songs.map(song=>song.id===draft.id?{...song,generation:draft.generation}:song)}));
-          if(!saved)throw new Error("ACE-Step accepted your song but its reference could not save. Check fal.ai history before trying again.");
-        });
-        const files=Array.isArray(result.audios)&&result.audios.length?result.audios.map(item=>item.audio):result.audio?[result.audio]:[];
+          if(!saved)throw new Error("Your song was accepted but its reference could not save. Check fal.ai history before trying again.");
+        };
+        const aceInput=falInput;
+        const runEngine=async(which:MemberEngine):Promise<{requestId:string;files:{url:string}[]}>=>{
+          if(which==="minimax"){
+            let mm;try{mm=minimaxSongInput(aceInput);}catch{throw new FalRejected(422);} // nothing was sent: safe to use the other engine
+            draft.generation={...draft.generation!,model:minimaxMusicModel};
+            const files:{url:string}[]=[];let first="";
+            for(let take=0;take<outputIds.length;take++){
+              try{const {requestId,result}=await generateFal(falKey(),mm,take?async()=>{}:accepted,undefined,minimaxEndpoint,minimaxQueue);first||=requestId;if(result.audio)files.push(result.audio);}
+              catch(error){if(!take)throw error;break;} // a later take failing keeps the saved first take; nothing is replayed
+            }
+            return {requestId:first,files};
+          }
+          draft.generation={...draft.generation!,model:falMusicModel};
+          const {requestId,result}=await generateFal(falKey(),aceInput,accepted);
+          return {requestId,files:Array.isArray(result.audios)&&result.audios.length?result.audios.map(item=>item.audio):result.audio?[result.audio]:[]};
+        };
+        let ran;
+        try{ran=await runEngine(memberOrder[0]??"ace-step");}
+        catch(error){
+          // Only a clear refusal before acceptance moves to the backup engine; anything unclear stops (no double charge).
+          const backup=memberOrder[1];
+          if(!(error instanceof FalRejected)||!backup)throw error;
+          engineNotice=[engineNotice,backup==="minimax"?"The main song engine was unavailable, so the backup engine (MiniMax) made your song. Its length follows your lyrics.":"The backup engine was unavailable, so ACE-Step made your song."].filter(Boolean).join(" ");
+          ran=await runEngine(backup);
+        }
+        if(!memberOrder.includes("ace-step")||memberOrder[0]==="minimax"&&!engineNotice.includes("backup"))
+          engineNotice=[engineNotice,"Made with MiniMax. Its length follows your lyrics."].filter(Boolean).join(" ");
+        const {requestId,files}=ran;
         const savedIds:string[]=[];let warning="";
         for(let index=0;index<Math.min(files.length,outputIds.length);index++){
           try{
@@ -494,7 +526,8 @@ async function createMusic(request: Request) {
       return Response.json({ ...saved, songId: draft.id,...(engineNotice?{engineNotice:engineNotice+(input.spark!==undefined?" Spark does not apply to the ElevenLabs backup.":"")}:{}) }, options);
     }
     return problem("Your recording is safely stored but could not be attached. Open My Songs and choose Recover unfinished songs. Do not generate it again.", 409);
-  } catch {
+  } catch (error) {
+    console.warn("Creation did not finish", { errorType: error instanceof Error ? error.name : "Error", detail: error instanceof Error ? error.message.slice(0, 160) : "" });
     return preservedProblem("Creation could not finish. Check your drafts and ElevenLabs account before retrying.", 502);
   }
 }

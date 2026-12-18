@@ -56,7 +56,8 @@ export type FalClient={
 };
 const client:FalClient={request:falRequest,media:falMediaRequest,wait:ms=>new Promise(r=>setTimeout(r,ms)),now:()=>Date.now()};
 /** Exactly one submission. Only queue reads are safe to retry. */
-export async function generateFal(key:string,input:FalInput,accepted:(id:string)=>Promise<void>,api:FalClient=client):Promise<{requestId:string;result:FalResult}>{
+export async function generateFal(key:string,input:FalInput|object,accepted:(id:string)=>Promise<void>,api:FalClient=client,endpoint:string=path,queue:string=endpoint):Promise<{requestId:string;result:FalResult}>{
+  const path=endpoint;
   const response=await api.request(key,path,{method:"POST",body:JSON.stringify(input),signal:AbortSignal.timeout(30_000)});
   if(!response.ok){
     if([400,401,403,404,422,429].includes(response.status))throw new FalRejected(response.status);
@@ -68,11 +69,11 @@ export async function generateFal(key:string,input:FalInput,accepted:(id:string)
   await accepted(requestId);
   const deadline=api.now()+12*60_000;
   for(let polls=0;polls<360&&api.now()<deadline;polls++){
-    const status=await api.request(key,`${path}/requests/${requestId}/status`,{signal:AbortSignal.timeout(30_000)});
+    const status=await api.request(key,`${queue}/requests/${requestId}/status`,{signal:AbortSignal.timeout(30_000)});
     if(!status.ok)throw new Error("Could not check ACE-Step's saved request. Check fal.ai history; no paid request was replayed.");
     const state=await status.json() as {status?:string};
     if(state.status==="COMPLETED"){
-      const output=await api.request(key,`${path}/requests/${requestId}`,{signal:AbortSignal.timeout(30_000)});
+      const output=await api.request(key,`${queue}/requests/${requestId}`,{signal:AbortSignal.timeout(30_000)});
       if(!output.ok)throw new Error("ACE-Step finished, but its result could not be read. Check fal.ai history; do not generate it again.");
       return {requestId,result:await output.json() as FalResult};
     }

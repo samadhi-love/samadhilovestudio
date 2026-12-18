@@ -216,6 +216,8 @@ function routeHarness(sourceSongs: songData.Song[] = []) {
     "../../../server/music-engine": {musicEngineStatus:async()=>({engine:"elevenlabs",notice:""}),falKey:()=>""},
     "../../../server/fal-music": {FalRejected:class extends Error{}},
     "../../../server/songwriter": {songwriterKey:()=>"",writeStudioLyrics:async()=>{throw new Error("not used offline");}},
+    "../../../server/minimax-music": {minimaxSongInput:()=>{throw new Error("not used offline");},minimaxMusicModel:"fal-ai/minimax-music/v2.6",minimaxEndpoint:"/fal-ai/minimax-music/v2.6",minimaxQueue:"/fal-ai/minimax-music"},
+    "../../../server/engine-switchboard": {readSwitchboard:async()=>({aceStep:true,minimax:true,primary:"ace-step"}),memberEngineOrder:()=>["ace-step","minimax"]},
     "../../../server/job-runner": {saveJobDocument:async()=>{throw new Error("This language fixture must not start fal jobs.");}},
     "../../../track-duration": duration,
     "../../../family-voices": family,
