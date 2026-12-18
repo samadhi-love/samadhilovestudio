@@ -90,7 +90,7 @@ export function songwriterRequest(input: SongwriterInput, revision?: { lyrics: s
     messages.push({ role: "assistant", content: `<lyrics>\n${revision.lyrics}\n</lyrics>` });
     messages.push({ role: "user", content: `Rewrite the whole song to fix these problems, keeping what works:\n- ${revision.issues.join("\n- ")}\nAnswer in the same format.` });
   }
-  return { model: options.model || songwriterModel, max_tokens: 2500, temperature: 0.9, system: songwriterSystem, messages };
+  return { model: options.model || songwriterModel, max_tokens: 2500, system: songwriterSystem, messages };
 }
 
 const tag = (text: string, name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i").exec(text)?.[1]?.trim() ?? "";

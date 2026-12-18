@@ -80,3 +80,11 @@ test("picture check: lenient verdicts, clean fixes, and it never blocks a video"
   assert.equal((await api.checkPicture("k","claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/png",size:2},fake)).verdict,"keep");
   assert.equal(await api.checkPicture("k","claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/png",size:2},async()=>{throw new Error("offline");}),null,"a network failure keeps the picture");
 });
+
+test("Claude requests never send `temperature` (newer Claude models refuse it with a 400)", async()=>{
+  const bodies=[];const fake=async(_u,init)=>{bodies.push(JSON.parse(init.body));return Response.json({content:[{type:"text",text:'{"verdict":"keep"}'}]});};
+  await api.checkPicture("k","claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/png",size:2},fake);
+  await api.directVideo("k","claude-sonnet-5-5",{title:"t",style:"",story:"",kind:"music",parts:[{name:"Chorus",lyrics:"la"}],withPerson:false},fake).catch(()=>null);
+  assert.equal(bodies.length,2);
+  for(const body of bodies)assert.ok(!("temperature" in body),"no temperature in "+body.model+" request");
+});

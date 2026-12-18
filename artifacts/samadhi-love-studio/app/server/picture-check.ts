@@ -54,7 +54,7 @@ export async function checkPicture(key: string, model: string, input: { prompt: 
     const response = await fetcher("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model, max_tokens: 300, temperature: 0, system: pictureCheckSystem, messages: [{ role: "user", content: [
+      body: JSON.stringify({ model, max_tokens: 300, system: pictureCheckSystem, messages: [{ role: "user", content: [
         { type: "image", source: { type: "base64", media_type: input.mime, data: input.base64 } },
         { type: "text", text: `Scene description the picture was made from:\n${input.prompt.slice(0, 1500)}` },
       ] }] }),

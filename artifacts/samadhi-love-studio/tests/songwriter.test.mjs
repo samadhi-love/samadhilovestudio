@@ -64,6 +64,7 @@ const input={description:"a hopeful song about breathing as one",singing:"Sing i
 
 test("the Songwriter request carries the craft recipe, the length plan and a pinned strong model",()=>{
   const req=api.songwriterRequest(input);
+  assert.ok(!("temperature" in req),"newer Claude models refuse temperature (400), which silently sent every song to the backup writer");
   assert.equal(req.model,api.songwriterModel);assert.match(req.model,/claude-sonnet/);
   assert.match(req.system,/Plan: the core message/);assert.match(req.system,/call and response/i);assert.match(req.system,/Lebanese Arabic/);
   assert.match(req.system,/no artist names or signatures/);assert.match(req.system,/<music_prompt>/);

@@ -60,7 +60,7 @@ export async function directVideo(key: string, model: string, input: DirectorInp
   const response = await fetcher("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, max_tokens: 2000, temperature: 0.8, system: directorSystem, messages: [{ role: "user", content: directorMessage(input) }] }),
+    body: JSON.stringify({ model, max_tokens: 2000, system: directorSystem, messages: [{ role: "user", content: directorMessage(input) }] }),
     signal: AbortSignal.timeout(60_000),
   }).catch(() => null);
   console.log(JSON.stringify({ level: response?.ok ? "info" : "warn", event: "video-director.call", status: response?.status ?? 0 }));
