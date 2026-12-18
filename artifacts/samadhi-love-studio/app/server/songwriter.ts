@@ -69,7 +69,7 @@ the full lyrics
 </lyrics>
 <music_prompt>the music prompt</music_prompt>`;
 
-export function songwriterMessage(input: SongwriterInput) {
+export function songwriterMessage(input: SongwriterInput, guidance = "") {
   const plan = sectionPlan(input.duration);
   return [
     `Song idea: ${input.description}`,
@@ -79,16 +79,18 @@ export function songwriterMessage(input: SongwriterInput) {
     input.opening && `Opening: ${input.opening}`,
     `Length: about ${Math.round(input.duration)} seconds. Shape: ${plan.shape}. About ${plan.lines} sung lines in total.`,
     input.arrangement && `Follow this section order and these cues exactly:\n${input.arrangement}`,
+    guidance && `Learned from this Studio: ${guidance.slice(0, 600)}`,
   ].filter(Boolean).join("\n").slice(0, 4000);
 }
 
-export function songwriterRequest(input: SongwriterInput, revision?: { lyrics: string; issues: string[] }) {
-  const messages: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: songwriterMessage(input) }];
+export type SongwriterOptions = { model?: string; guidance?: string };
+export function songwriterRequest(input: SongwriterInput, revision?: { lyrics: string; issues: string[] }, options: SongwriterOptions = {}) {
+  const messages: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: songwriterMessage(input, options.guidance) }];
   if (revision) {
     messages.push({ role: "assistant", content: `<lyrics>\n${revision.lyrics}\n</lyrics>` });
     messages.push({ role: "user", content: `Rewrite the whole song to fix these problems, keeping what works:\n- ${revision.issues.join("\n- ")}\nAnswer in the same format.` });
   }
-  return { model: songwriterModel, max_tokens: 2500, temperature: 0.9, system: songwriterSystem, messages };
+  return { model: options.model || songwriterModel, max_tokens: 2500, temperature: 0.9, system: songwriterSystem, messages };
 }
 
 const tag = (text: string, name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i").exec(text)?.[1]?.trim() ?? "";
@@ -138,23 +140,23 @@ async function askClaude(key: string, body: object, fetcher: Fetch) {
 }
 
 /** Claude writes; one rewrite if the Studio's checks find problems; the better of the two drafts is kept. */
-export async function writeWithClaude(key: string, input: SongwriterInput, fetcher: Fetch = fetch): Promise<SongwriterResult> {
-  const first = parseSongwriter(await askClaude(key, songwriterRequest(input), fetcher));
+export async function writeWithClaude(key: string, input: SongwriterInput, fetcher: Fetch = fetch, options: SongwriterOptions = {}): Promise<SongwriterResult> {
+  const first = parseSongwriter(await askClaude(key, songwriterRequest(input, undefined, options), fetcher));
   const issues = lyricQualityIssues(first.lyrics, input.duration);
   if (!issues.length) return { ...first, writer: "claude" };
   try {
-    const second = parseSongwriter(await askClaude(key, songwriterRequest(input, { lyrics: first.lyrics, issues }), fetcher));
+    const second = parseSongwriter(await askClaude(key, songwriterRequest(input, { lyrics: first.lyrics, issues }, options), fetcher));
     const after = lyricQualityIssues(second.lyrics, input.duration);
     return { ...(after.length <= issues.length ? second : first), writer: "claude" };
   } catch { return { ...first, writer: "claude" }; }
 }
 
 /** The Studio's one door for written lyrics: Claude first, the fal.ai writer (Gemini) as the quiet backup. */
-export async function writeStudioLyrics(input: SongwriterInput, deps: { claudeKey?: string; falKey?: string; fetcher?: Fetch; falWriter?: typeof writeFalLyrics } = {}): Promise<SongwriterResult> {
+export async function writeStudioLyrics(input: SongwriterInput, deps: { claudeKey?: string; falKey?: string; fetcher?: Fetch; falWriter?: typeof writeFalLyrics } & SongwriterOptions = {}): Promise<SongwriterResult> {
   const claudeKey = deps.claudeKey ?? songwriterKey();
   if (claudeKey) {
     try {
-      const result = await writeWithClaude(claudeKey, input, deps.fetcher ?? fetch);
+      const result = await writeWithClaude(claudeKey, input, deps.fetcher ?? fetch, { model: deps.model, guidance: deps.guidance });
       if (result.lyrics.trim() && !/samadhi\s*love/i.test(result.lyrics)) return result;
     } catch { /* fall through to the backup writer */ }
   }

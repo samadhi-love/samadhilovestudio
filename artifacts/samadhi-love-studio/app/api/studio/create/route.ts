@@ -30,8 +30,9 @@ import { reserveCreatorGeneration } from "../../../creator-accounts";
 import {musicEngineStatus,falKey} from "../../../server/music-engine";
 import {falSongInput,generateFal,downloadFalAudio,FalRejected,falMusicModel,falFitNotes,type FalInput} from "../../../server/fal-music";
 import {writeStudioLyrics,songwriterKey,type SongwriterResult} from "../../../server/songwriter";
-import {minimaxSongInput,minimaxMusicModel,minimaxEndpoint,minimaxQueue} from "../../../server/minimax-music";
+import {minimaxSongInput,minimaxMusicModel,minimaxQueue} from "../../../server/minimax-music";
 import {readSwitchboard,memberEngineOrder,type MemberEngine} from "../../../server/engine-switchboard";
+import {recordSignal,songShape,mainGenre,writerGuidance} from "../../../server/learning";
 import {saveJobDocument} from "../../../server/job-runner";
 import { readBoundedText, recoverableRoute } from "../request-errors";
 
@@ -159,6 +160,8 @@ async function createMusic(request: Request) {
   // credits wrapper after it reserved the credits; incoming copies are always overwritten.
   const studioFunded=request.headers.get("X-Samadhi-Production-Funding")==="studio"&&(input?.action==="song"||input?.action==="lyric-plan");
   if(studioFunded&&!falKey())return problem("Song making on Studio credits is paused for a moment. Your credits were not used.",503);
+  // Owner switchboard: member engine order, trial share and model versions (read once per request).
+  const board=input?.action==="song"||input?.action==="lyric-plan"?await readSwitchboard():null;
   let useFal=studioFunded||selectedEngine?.engine==="ace-step";
   if(input?.action==="song"&&input.spark!==undefined&&!useFal)return problem("Spark is available with ACE-Step. Your words have not been sent.",400);
   let engineNotice=selectedEngine?.notice??"";
@@ -230,7 +233,7 @@ async function createMusic(request: Request) {
       // Studio Songwriter (18 Dec 2026): Claude writes, the fal.ai writer is the backup (only where the Studio pays fal).
       if(useFal||songwriterKey()){
         let written:SongwriterResult|undefined;
-        try{written=await writeStudioLyrics({description:prompt,singing:singingDirection(languageProfile!),duration,opening:songOpenings[openingMode].direction},{falKey:useFal?falKey():""});}
+        try{written=await writeStudioLyrics({description:prompt,singing:singingDirection(languageProfile!),duration,opening:songOpenings[openingMode].direction},{falKey:useFal?falKey():"",model:board?.songwriterModel,guidance:await writerGuidance(text("genres"))});}
         catch(error){if(!key)return problem(error instanceof Error?error.message:"The lyric writer could not finish. Try again or add your own lyrics.",502);}
         const issue=written?writtenLyricsIssue(written.lyrics,languageProfile!):"";
         if(written&&!issue)return Response.json({lyrics:written.lyrics,languageProfile,...(written.musicPrompt?{musicPrompt:written.musicPrompt}:{}),...(written.title?{suggestedTitle:written.title}:{}),writer:written.writer},options);
@@ -312,6 +315,7 @@ async function createMusic(request: Request) {
     if (suppliedLyrics.trim() && !lyricPlan) return problem("These lyrics are too long for this song length. Choose a longer song or shorten the lyrics.", 400);
     let plan: object | null = lyricPlan;
     let falWriterProblem="";
+    let lyricWriter=suppliedLyrics.trim()?"member":"";
     if (lyricPlan) {
       const directed = applyDirections(lyricPlan.chunks);
       if (directed.missing.length)
@@ -327,7 +331,7 @@ async function createMusic(request: Request) {
     } else if (!instrumental&&useFal&&await (async()=>{
       // Studio Songwriter (Claude, a few cents) writes the words before ACE-Step sings them; the fal.ai writer is the backup.
       let written="";
-      try{written=(await writeStudioLyrics({description:prompt,singing:languageProfile?singingDirection(languageProfile):"",duration,opening:songOpenings[openingMode].direction,arrangement,voice,genres},{falKey:falKey()})).lyrics;}
+      try{const wrote=await writeStudioLyrics({description:prompt,singing:languageProfile?singingDirection(languageProfile):"",duration,opening:songOpenings[openingMode].direction,arrangement,voice,genres},{falKey:falKey(),model:board?.songwriterModel,guidance:await writerGuidance(genres)});written=wrote.lyrics;lyricWriter=wrote.writer;}
       catch(error){falWriterProblem=error instanceof Error?error.message:"The lyric writer could not finish.";return false;}
       const teamWritten=labelPartSingers(written,singingTeam);if(teamWritten.length<=5000)written=teamWritten;
       const issue=writtenLyricsIssue(written,languageProfile);
@@ -420,7 +424,9 @@ async function createMusic(request: Request) {
       pendingCreationId = draft.id;
     }
     // Members' song engines follow the owner's switchboard (18 Dec 2026): first engine, then the backup.
-    const memberOrder:MemberEngine[]=studioFunded?memberEngineOrder(await readSwitchboard()):["ace-step"];
+    const memberOrder:MemberEngine[]=studioFunded&&board?memberEngineOrder(board):["ace-step"];
+    // Learning loop: what made this song (shape numbers only, never the words) for the owner's scoreboard.
+    const learnFacts=()=>({model:draft.generation?.model??"",genre:mainGenre(genres),language:instrumental?"none":languageProfile?.resolved??"en",writer:instrumental?"none":lyricWriter||"elevenlabs",shape:songShape(draft.notes.lyrics??"")});
     if(studioFunded&&useFal&&!memberOrder.length)return problem("Song making on Studio credits is paused for a moment. Your credits were not used.",503);
     if(useFal&&falInput){
       try{
@@ -437,10 +443,10 @@ async function createMusic(request: Request) {
         const runEngine=async(which:MemberEngine):Promise<{requestId:string;files:{url:string}[]}>=>{
           if(which==="minimax"){
             let mm;try{mm=minimaxSongInput(aceInput);}catch{throw new FalRejected(422);} // nothing was sent: safe to use the other engine
-            draft.generation={...draft.generation!,model:minimaxMusicModel};
+            draft.generation={...draft.generation!,model:board?.minimaxModel??minimaxMusicModel};
             const files:{url:string}[]=[];let first="";
             for(let take=0;take<outputIds.length;take++){
-              try{const {requestId,result}=await generateFal(falKey(),mm,take?async()=>{}:accepted,undefined,minimaxEndpoint,minimaxQueue);first||=requestId;if(result.audio)files.push(result.audio);}
+              try{const {requestId,result}=await generateFal(falKey(),mm,take?async()=>{}:accepted,undefined,"/"+(board?.minimaxModel??minimaxMusicModel),minimaxQueue);first||=requestId;if(result.audio)files.push(result.audio);}
               catch(error){if(!take)throw error;break;} // a later take failing keeps the saved first take; nothing is replayed
             }
             return {requestId:first,files};
@@ -480,6 +486,7 @@ async function createMusic(request: Request) {
         }
         if(savedIds.length!==outputIds.length)warning=warning||"ACE-Step returned fewer takes than requested. Saved takes are safe; no replacement was generated.";
         if(!savedIds.length)return preservedProblem(warning||"ACE-Step returned no usable recordings. Check fal.ai history before trying again.",502);
+        for(const takeId of savedIds)await recordSignal(id,takeId,"made",learnFacts());
         return Response.json({...await readStudio(id),songId:savedIds[0],songIds:savedIds,...(warning?{warning}:{}),...(engineNotice?{engineNotice}:{})},options);
       }catch(error){
         console.warn("ACE-Step attempt did not complete normally",{
@@ -523,6 +530,7 @@ async function createMusic(request: Request) {
       try{
         if(!await finishPaidAudio(id,draft))console.warn("Paid song saved; recovery receipt changed before completion.");
       }catch{console.warn("Paid song saved; recovery receipt completion is pending.");}
+      await recordSignal(id,draft.id,"made",learnFacts());
       return Response.json({ ...saved, songId: draft.id,...(engineNotice?{engineNotice:engineNotice+(input.spark!==undefined?" Spark does not apply to the ElevenLabs backup.":"")}:{}) }, options);
     }
     return problem("Your recording is safely stored but could not be attached. Open My Songs and choose Recover unfinished songs. Do not generate it again.", 409);

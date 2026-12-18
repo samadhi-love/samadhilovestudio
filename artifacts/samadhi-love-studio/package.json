@@ -8,6 +8,7 @@
   "scripts": {
     "test:ace-step": "node --test tests/ace-step-engine.test.mjs",
     "test:songwriter": "node --test tests/songwriter.test.mjs",
+    "test:learning": "node --test tests/learning-loop.test.mjs",
     "test:song-lifecycle": "node --test tests/song-lifecycle.test.mjs",
     "test:cosmic-studio": "node --test tests/cosmic-studio.test.mjs",
     "test:landing": "node --test tests/versual-landing.test.mjs tests/hologram-slogan.test.mjs",

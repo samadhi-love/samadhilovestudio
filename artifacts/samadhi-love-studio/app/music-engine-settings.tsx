@@ -35,7 +35,9 @@ export function MusicEngineSettings({access,advanced}:{access:ReturnType<typeof 
     <MemberEngineSwitchboard/>
   </section>;
 }
-type Board={aceStep:boolean;minimax:boolean;primary:"ace-step"|"minimax";updatedAt?:string};
+type Board={aceStep:boolean;minimax:boolean;primary:"ace-step"|"minimax";trialShare:number;minimaxModel:string;songwriterModel:string;updatedAt?:string};
+type ScoreRow={model:string;genre:string;made:number;kept:number;deleted:number;keptRate:number};
+type Learning={enabled:boolean;byModel:ScoreRow[];byGenre:ScoreRow[];primaryModel:string;suggestion:{engine:"ace-step"|"minimax";message:string}|null};
 /** Owner switchboard for members' songs (18 Dec 2026): on/off per engine (emergency off) and which goes first. */
 export function MemberEngineSwitchboard(){
   const [board,setBoard]=useState<Board|null>(null),[note,setNote]=useState(""),[busy,setBusy]=useState(false);
@@ -45,7 +47,7 @@ export function MemberEngineSwitchboard(){
       const response=await fetch("/api/studio/engines",{method:next?"PUT":"GET",cache:"no-store",...(next?{headers:{"Content-Type":"application/json"},body:JSON.stringify(next)}:{})});
       const result=await response.json() as Board&{error?:string};
       if(!response.ok)throw new Error(result.error??"The switchboard could not be read.");
-      setBoard({aceStep:result.aceStep,minimax:result.minimax,primary:result.primary,updatedAt:result.updatedAt});if(next)setNote("Saved. New member songs use this right away.");
+      setBoard({aceStep:result.aceStep,minimax:result.minimax,primary:result.primary,trialShare:result.trialShare??0,minimaxModel:result.minimaxModel??"fal-ai/minimax-music/v2.6",songwriterModel:result.songwriterModel??"claude-sonnet-5-5",updatedAt:result.updatedAt});if(next)setNote("Saved. New member songs use this right away.");
     }catch(error){setNote(error instanceof Error?error.message:"The switchboard could not be read.");}
     finally{setBusy(false);}
   }
@@ -62,6 +64,47 @@ export function MemberEngineSwitchboard(){
     </select></label>
     {off&&<p role="alert" data-testid="text-engines-off">Both engines are off: members cannot make songs until one is switched back on. Their credits are not used.</p>}
     <p className="muted">The backup is used only when the first engine clearly refuses before accepting a song, or is switched off, so nobody is charged twice. ElevenLabs stays off for members until its licence for app use is confirmed.</p>
+    <label className="field">Trial share<select data-testid="select-trial-share" value={board.trialShare} onChange={e=>void send({...board,trialShare:Number(e.target.value)})}>
+      {[0,10,20,30].map(n=><option key={n} value={n}>{n?`${n}% of member songs try the other engine first`:"Off: the first engine always goes first"}</option>)}
+    </select></label>
+    <details className="qc-fold"><summary>Model versions (move forward when a better version is out)</summary>
+      <ModelField label="MiniMax model" testId="input-minimax-model" value={board.minimaxModel} pattern={/^fal-ai\/minimax-music\/v\d{1,2}(?:\.\d{1,2})?$/} example="fal-ai/minimax-music/v2.6" save={v=>void send({...board,minimaxModel:v})}/>
+      <ModelField label="Songwriter (Claude) model" testId="input-songwriter-model" value={board.songwriterModel} pattern={/^claude-(?:sonnet|opus)-[a-z0-9][a-z0-9.-]{0,30}$/} example="claude-sonnet-5-5" save={v=>void send({...board,songwriterModel:v})}/>
+      <p className="muted">Only versions of the same families are accepted. Make one test song after changing a version.</p>
+    </details>
     {note&&<p role="status">{note}</p>}
+    <LearningPanel makeFirst={engine=>void send({...board,primary:engine})}/>
   </fieldset>;
+}
+function ModelField({label,testId,value,pattern,example,save}:{label:string;testId:string;value:string;pattern:RegExp;example:string;save:(v:string)=>void}){
+  const [text,setText]=useState(value);const ok=pattern.test(text.trim());
+  return <div className="field"><label>{label}<input data-testid={testId} value={text} onChange={e=>setText(e.target.value)} placeholder={example}/></label>
+    {text.trim()!==value&&<button type="button" className="secondary small" disabled={!ok} onClick={()=>save(text.trim())}>{ok?"Use this version":"Not a supported version name"}</button>}</div>;
+}
+/** The learning loop's scoreboard (owner-only): what members keep, per engine and genre, with a suggestion to approve. */
+function LearningPanel({makeFirst}:{makeFirst:(engine:"ace-step"|"minimax")=>void}){
+  const [data,setData]=useState<Learning|null>(null),[note,setNote]=useState(""),[busy,setBusy]=useState(false);
+  async function load(){try{const r=await fetch("/api/studio/learning",{cache:"no-store"});if(r.ok)setData(await r.json() as Learning);}catch{/* the scoreboard is optional */}}
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- read once when the panel opens
+  useEffect(()=>{void load();},[]);
+  async function start(){
+    setBusy(true);setNote("");
+    try{const r=await fetch("/api/studio/learning",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({setup:true})});const body=await r.json() as {error?:string};
+      if(!r.ok)throw new Error(body.error??"Learning could not be set up.");setNote("Learning is on. The scoreboard fills in as members make and keep songs.");await load();}
+    catch(error){setNote(error instanceof Error?error.message:"Learning could not be set up.");}finally{setBusy(false);}
+  }
+  if(!data)return null;
+  return <section className="learning-panel" data-testid="learning-panel">
+    <h4>🧠 Learning from what members keep</h4>
+    {!data.enabled?<><p className="muted">When on, each song records which engine and writer made it and its song shape (numbers only, never the words), and whether members like, download, make a video of, retry or delete it.</p>
+      <button type="button" className="secondary" data-testid="button-start-learning" disabled={busy} onClick={()=>void start()}>Start learning</button></>:<>
+      {data.suggestion&&<div className="learning-suggestion" data-testid="learning-suggestion"><p>💡 {data.suggestion.message}</p>
+        <button type="button" className="secondary small" data-testid="button-accept-suggestion" onClick={()=>makeFirst(data.suggestion!.engine)}>Make {data.suggestion.engine==="minimax"?"MiniMax":"ACE-Step"} first</button></div>}
+      {data.byModel.length?<table className="learning-table"><thead><tr><th>Engine</th><th>Songs</th><th>Kept</th><th>Deleted</th></tr></thead>
+        <tbody>{data.byModel.map(r=><tr key={r.model}><td>{r.model}{r.model===data.primaryModel?" · first":""}</td><td>{r.made}</td><td>{r.keptRate}%</td><td>{r.deleted}</td></tr>)}</tbody></table>
+        :<p className="muted">No songs yet in the last 90 days.</p>}
+      {data.byGenre.length>0&&<details className="qc-fold"><summary>By genre</summary><table className="learning-table"><tbody>{data.byGenre.slice(0,30).map(r=><tr key={r.genre+r.model}><td>{r.genre||"(no genre)"}</td><td>{r.model}</td><td>{r.made}</td><td>{r.keptRate}%</td></tr>)}</tbody></table></details>}
+      <p className="muted">&ldquo;Kept&rdquo; means liked, downloaded or turned into a video. Suggestions appear after 30+ songs per engine. Nothing switches by itself.</p></>}
+    {note&&<p role="status">{note}</p>}
+  </section>;
 }

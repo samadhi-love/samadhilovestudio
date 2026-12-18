@@ -64,7 +64,7 @@ export function providerMediaRequest(value:string) {
 export function falRequest(key:string,path:string,init:RequestInit={}) {
   if(!key.trim())throw new Error("Connect fal.ai before using ACE-Step.");
   // Song, lyrics and transcription models, plus the music-video models (pictures, moving clips, singing shots).
-  const known=/^\/(?:fal-ai\/(?:ace-step-1\.5|whisper|minimax-music\/v2\.6|minimax-music(?=\/requests\/))|openrouter\/router)(?:\/requests\/[\w-]+(?:\/status)?)?$/.test(path);
+  const known=/^\/(?:fal-ai\/(?:ace-step-1\.5|whisper|minimax-music\/v\d{1,2}(?:\.\d{1,2})?|minimax-music(?=\/requests\/))|openrouter\/router)(?:\/requests\/[\w-]+(?:\/status)?)?$/.test(path);
   const visualSubmit=/^\/fal-ai\/(?:nano-banana(?:\/edit)?|kling-video\/v2\.5-turbo\/pro\/(?:image|text)-to-video|creatify\/aurora)$/.test(path);
   const visualQueue=/^\/fal-ai\/(?:nano-banana|kling-video|creatify)\/requests\/[\w-]+(?:\/status)?$/.test(path);
   if(!known&&!visualSubmit&&!visualQueue)

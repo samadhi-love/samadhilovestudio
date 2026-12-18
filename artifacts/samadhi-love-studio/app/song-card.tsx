@@ -1,4 +1,5 @@
 "use client";
+import { sendLearningSignal } from "./learning-signal";
 import "./cosmic-song-card.css";
 import { MusicLanguageSummary } from "./music-language-summary";
 import { languageForAudio } from "./music-language";
@@ -98,7 +99,7 @@ export const SongCard=memo(function SongCard({song,onReuse}:{song:Song;onReuse?:
     {ready&&!archived&&<button type="button" className="secondary small song-lyrivid" data-testid={`button-lyrivid-${song.id}`} disabled={busy||!hub} aria-label={`Make a LyriVid for ${song.name}`} onClick={()=>act(videoAction)}><Film size={15}/> LyriVid</button>}
     {ready&&!archived&&!!song.lyricVideo&&<button type="button" className="secondary small song-videos" data-testid={`button-videos-${song.id}`} disabled={busy||!hub} aria-label={`Saved videos for ${song.name}`} onClick={()=>openSheet("videos")}>🎬 Videos{savedVideoCount?` (${savedVideoCount})`:""}</button>}
     {ready&&!archived&&<button type="button" className="song-play" aria-pressed={preview} aria-label={`${preview?"Close player for":"Play"} ${song.name}`} onClick={togglePreview}><Play size={16} fill={preview?"currentColor":"none"}/></button>}
-    {!archived&&<button type="button" className={`song-like${song.favorite?" liked":""}`} aria-pressed={!!song.favorite} aria-label={`${song.favorite?"Unlike":"Like"} ${song.name}`} disabled={busy||!hub} onClick={()=>void hub?.save({...song,favorite:!song.favorite},song.favorite?"Removed from Liked songs":"Added to Liked songs")}><Heart size={18} fill={song.favorite?"currentColor":"none"}/><span>{song.favorite?"Liked":"Like"}</span></button>}
+    {!archived&&<button type="button" className={`song-like${song.favorite?" liked":""}`} aria-pressed={!!song.favorite} aria-label={`${song.favorite?"Unlike":"Like"} ${song.name}`} disabled={busy||!hub} onClick={()=>{if(!song.favorite)sendLearningSignal(song.id,"favorite");void hub?.save({...song,favorite:!song.favorite},song.favorite?"Removed from Liked songs":"Added to Liked songs");}}><Heart size={18} fill={song.favorite?"currentColor":"none"}/><span>{song.favorite?"Liked":"Like"}</span></button>}
     <div className="song-menu-wrap">
      <button ref={trigger} type="button" className="song-menu-trigger" aria-haspopup="menu" aria-expanded={menu} aria-controls={`${id}-menu`} aria-label={`Song actions for ${song.name}`} data-testid="song-menu" onClick={()=>setMenu(v=>!v)} onKeyDown={e=>{if(e.key==="ArrowDown"&&!menu){e.preventDefault();setMenu(true);}}}><MoreHorizontal size={20}/></button>
      {menu&&createPortal(<div ref={menuRef} className="song-menu" style={menuPosition} role="menu" id={`${id}-menu`} aria-label={`Actions for ${song.name}`} onKeyDown={menuKeys}>

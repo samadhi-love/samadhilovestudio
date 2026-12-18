@@ -282,3 +282,9 @@
 .nebula-forge .suggested-sound { border: 1px solid rgba(212,175,255,.4); border-radius: 16px; padding: 10px 14px; background: rgba(212,175,255,.08); display: grid; gap: 6px; }
 .nebula-forge .suggested-sound p { margin: 0; font-size: .9rem; color: var(--cv-text); }
 .nebula-forge .jb-talk { font-size: .9rem; padding: 6px 14px; border: 1px solid rgba(127,233,255,.45); background: linear-gradient(135deg, rgba(127,233,255,.16), rgba(255,207,120,.12)); }
+
+/* Owner switchboard learning panel, 18 Dec 2026 */
+.learning-panel { border-top: 1px solid var(--cv-line, rgba(201,205,240,.14)); margin-top: 12px; padding-top: 12px; display: grid; gap: 8px; }
+.learning-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.learning-table th, .learning-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(201,205,240,.1); }
+.learning-suggestion { border: 1px solid rgba(255,207,120,.45); border-radius: 12px; padding: 8px 12px; background: rgba(255,207,120,.08); }

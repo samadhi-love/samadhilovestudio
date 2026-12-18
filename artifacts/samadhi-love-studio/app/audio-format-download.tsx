@@ -1,4 +1,5 @@
 "use client";
+import { sendLearningSignal } from "./learning-signal";
 import { useEffect, useRef, useState } from "react";
 import type { AudioReadiness } from "./audio-readiness";
 import { downloadFormats, type DownloadFormat } from "./audio-convert";
@@ -14,6 +15,7 @@ export function AudioFormatDownload({ url, title, sourceKey }: { url: string; ti
   useEffect(() => { generation.current++; controller.current?.abort(); setBusy(false); setStatus(""); setReport(null); setTrimmed(null); if(trimmedUrl.current){URL.revokeObjectURL(trimmedUrl.current);trimmedUrl.current="";} return () => { generation.current++; controller.current?.abort(); if(trimmedUrl.current){URL.revokeObjectURL(trimmedUrl.current);trimmedUrl.current="";} }; }, [sourceKey]);
   async function download(check = false) {
     if (active.current) return;
+    if (!check) sendLearningSignal(sourceKey, "download");
     active.current = true; const token = generation.current, task = new AbortController(); controller.current = task;
     setBusy(true); setChecking(check); setProgress(0); setStatus("Reading the original audio. Conversion runs on this device.");
     try {

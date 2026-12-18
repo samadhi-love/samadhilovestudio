@@ -1,4 +1,5 @@
 "use client";
+import { sendLearningSignal } from "./learning-signal";
 import {brand} from "./brand";
 import {MobileProjectBar} from "./mobile-project-bar";
 import {containDialogFocus} from "./dialog-focus";
@@ -417,7 +418,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
   }
   async function archiveSong(song:Song){
     if(!confirm(`Delete “${song.name}”? ${deletionNotice} Any Community release will be unlisted. Download anything you want to keep before deleting.`))return false;
-    const saved=await saveSong({...song,deletedAt:new Date().toISOString()},"Song deleted · recoverable for 30 days");if(saved&&songPreview===song.id)setSongPreview("");return saved;
+    const saved=await saveSong({...song,deletedAt:new Date().toISOString()},"Song deleted · recoverable for 30 days");if(saved)sendLearningSignal(song.id,"delete");if(saved&&songPreview===song.id)setSongPreview("");return saved;
   }
   async function duplicateSong(song:Song){
     if(saving)return false;setSaving(true);setError("");
@@ -791,7 +792,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
         <PanelErrorBoundary resetKey={pane??(song?"songs":screenOf(view))} panel={pane??(song?"songs":screenOf(view))}>
         {pane ? null : !loaded ? <div className="empty">{error ? "Your studio is temporarily unavailable." : "Opening your studio…"}</div> : song ?
           <SongEditor key={song.id} release={<section className="panel form-panel song-release-step" data-testid="section-song-release"><h2>Export & release tools</h2><ReleaseTools initialSongId={song.id} songs={cleanLibrary} saving={saving} save={saveSong}/><h2>Artist publishing</h2><p className="muted">Nothing is published until you confirm it here.</p>{song.creationDraft?<p className="muted">Move this creation to Your songs before publishing.</p>:<ArtistConsole key={song.id} studioHref={creatorName?"/creator":"/owner"} moderator={!creatorName} selectedRecording={song.id}/>}</section>} songs={data.songs} saveProject={saveSong} openRelated={id => { if (navigate("songs")) openSong(id); }} song={song} tab={tab} setTab={setTab} saving={saving} remix={() => remix(song)} stemsConnected={elevenLabs.connected} mixStems={archive=>{ if(navigate("multitrack")) setMixInput({blob:archive,title:song.name+" stems",projectId:projectRoot(data.songs,song).id,kind:"stems"}); }} vocalStudio={() => { if (navigate("vocal-studio")) setWorkflowSong(song.id); }} folders={folders} save={saveSong} copy={copy} back={() => navigate(song.creationDraft ? "create" : "songs", song.creationDraft)} template={editTemplate} onDirty={dirty => { hasDraft.current = dirty; }} attach={() => openUpload(song)} lyricVideo={() => { setLyricSongId(song.id); navigate("lyric-video"); }}
-            remove={async value => { if (await saveSong({ ...(value??song), deletedAt: new Date().toISOString() }, "Song deleted · recoverable for 30 days")) { hasDraft.current = false; navigate("songs"); } }}/>
+            remove={async value => { if (await saveSong({ ...(value??song), deletedAt: new Date().toISOString() }, "Song deleted · recoverable for 30 days")) { sendLearningSignal((value??song)?.id, "delete"); hasDraft.current = false; navigate("songs"); } }}/>
         : view === "meditative-vibes" ? <MeditativeVibes workspaceId={workspaceId} saving={saving} projects={cleanLibrary.filter(s => !s.projectId && !s.example)}
           dirty={active => { hasDraft.current = active; }} persistBusy={active => { pendingSave.current = active; setSaving(active); }}
           saveAudio={async (file, title, projectId) => !!(await sendAudio(file, title, null, undefined, projectId))}
@@ -1049,7 +1050,7 @@ function SongEditor({ release, song, tab, setTab, saving, folders, save, copy, b
   const note = (field: Field, placeholder: string) => <label className="field" key={field}>{fields[field]}<textarea rows={6} placeholder={placeholder} value={draft.notes[field]} onChange={e => edit(field, e.target.value)}/></label>;
   return <div className="editor"><RecoveryPanel recovery={recovery}/>
     <button className="text-button back" onClick={back}><ArrowLeft size={15}/> {song.creationDraft ? "Back to saved creations" : "Back to Your songs"}</button>
-    <div className="editor-top"><Artwork art={draft.art}/><div><div className="eyebrow">{song.example ? "EXAMPLE SONG" : "YOUR ORIGINAL"}</div><h1>{song.name}</h1><Badge stage={song.stage}/></div><div className="editor-save"><button className="secondary small" aria-pressed={draft.favorite === true} onClick={() => patch({ favorite: !draft.favorite })}>{draft.favorite ? "♥ Liked" : "♡ Like"}</button><span aria-live="polite">{saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved"}</span><button className="primary" disabled={saving || !draft.name.trim()} onClick={() => persist()}><Check size={16}/> Save song</button></div></div>
+    <div className="editor-top"><Artwork art={draft.art}/><div><div className="eyebrow">{song.example ? "EXAMPLE SONG" : "YOUR ORIGINAL"}</div><h1>{song.name}</h1><Badge stage={song.stage}/></div><div className="editor-save"><button className="secondary small" aria-pressed={draft.favorite === true} onClick={() => { if (!draft.favorite) sendLearningSignal(draft.id, "favorite"); patch({ favorite: !draft.favorite }); }}>{draft.favorite ? "♥ Liked" : "♡ Like"}</button><span aria-live="polite">{saving ? "Saving…" : dirty ? "Unsaved changes" : "Saved"}</span><button className="primary" disabled={saving || !draft.name.trim()} onClick={() => persist()}><Check size={16}/> Save song</button></div></div>
     <section className="panel form-panel song-recording">
       <div className="section-head"><h2>Recording</h2><HelpControl subject="Attach or replace audio" tip="Attach an audio file to this song, or replace the file already attached."><button className="secondary small" disabled={saving} onClick={attach}><Upload size={15}/>{song.audioFormat ? "Replace audio" : "Attach audio"}</button></HelpControl></div>
       {isExplicitSong(song) && <p className="notice">Playback and sharing are blocked. Clean the title, lyrics, or captions and replace a previously flagged recording with clean audio.</p>}
