@@ -85,7 +85,8 @@ export async function generateFal(key:string,input:FalInput|object,accepted:(id:
 /** fal retired "fal-ai/any-llm"; its replacement is the OpenRouter router, which needs a named model. */
 export const falLyricModel="openrouter/router";
 /** Pinned so lyric style never changes silently when a provider default moves. Update deliberately. */
-export const falLyricWriter="google/gemini-2.5-flash";
+// 18 Dec 2026: Gemini 2.5 Flash was retired on OpenRouter (every call failed with 422). Pinned to the current Flash.
+export const falLyricWriter="google/gemini-3.8-flash";
 const lyricPath="/"+falLyricModel;
 /** Plain-text instructions only: never put keys, account data or private notes in this prompt. */
 export function falLyricRequest(input:{description:string;singing:string;duration:number;opening?:string;arrangement?:string;voice?:string;genres?:string}){
@@ -101,7 +102,8 @@ export function falLyricRequest(input:{description:string;singing:string;duratio
   const prompt=[input.singing,`Song idea: ${input.description}`,input.genres&&`Genre and mood: ${input.genres}`,input.voice&&`Voice: ${input.voice}`,
     input.opening&&`Opening: ${input.opening}`,input.arrangement&&`Follow this section order and these cues:\n${input.arrangement}`]
     .filter(Boolean).join("\n").slice(0,4000);
-  return {prompt,system_prompt,model:falLyricWriter,temperature:0.9,max_tokens:1500};
+  // Current Gemini Flash models refuse requests unless reasoning is on ("Reasoning is mandatory").
+  return {prompt,system_prompt,model:falLyricWriter,reasoning:true,temperature:0.9,max_tokens:4000};
 }
 /** Remove anything an assistant adds around the lyrics; keep headings and sung lines only. */
 export function cleanFalLyrics(output:string){

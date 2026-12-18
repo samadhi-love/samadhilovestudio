@@ -90,7 +90,7 @@ export function songwriterRequest(input: SongwriterInput, revision?: { lyrics: s
     messages.push({ role: "assistant", content: `<lyrics>\n${revision.lyrics}\n</lyrics>` });
     messages.push({ role: "user", content: `Rewrite the whole song to fix these problems, keeping what works:\n- ${revision.issues.join("\n- ")}\nAnswer in the same format.` });
   }
-  return { model: options.model || songwriterModel, max_tokens: 2500, system: songwriterSystem, messages };
+  return { model: options.model || songwriterModel, max_tokens: 8000, system: songwriterSystem, messages };
 }
 
 const tag = (text: string, name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i").exec(text)?.[1]?.trim() ?? "";
@@ -128,7 +128,7 @@ async function askClaude(key: string, body: object, fetcher: Fetch) {
   const response = await fetcher(anthropicUrl, {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify(body), signal: AbortSignal.timeout(60_000),
+    body: JSON.stringify(body), signal: AbortSignal.timeout(150_000),
   }).catch(() => null);
   console.log(JSON.stringify({ level: response?.ok ? "info" : "warn", event: "songwriter.call", status: response?.status ?? 0, ms: Date.now() - started }));
   if (!response?.ok) throw new Error("The Songwriter could not answer.");

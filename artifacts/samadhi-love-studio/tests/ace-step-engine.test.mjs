@@ -168,7 +168,8 @@ test("Write them for me uses the fal writer with ACE-Step and keeps the ElevenLa
 test("writer prompt scales sections with length and strips assistant chatter",()=>{
   assert.match(api.falLyricRequest({description:"x",singing:"",duration:40}).system_prompt,/one verse and one chorus/);
   assert.match(api.falLyricRequest({description:"x",singing:"",duration:300}).system_prompt,/final chorus/);
-  assert.equal(api.falLyricRequest({description:"x",singing:"",duration:60}).model,"google/gemini-2.5-flash","lyric writer model is pinned, never a provider default");
+  assert.equal(api.falLyricRequest({description:"x",singing:"",duration:60}).model,"google/gemini-3.8-flash","lyric writer model is pinned, never a provider default");
+  assert.equal(api.falLyricRequest({description:"x",singing:"",duration:60}).reasoning,true,"current Gemini Flash refuses requests without reasoning");
   assert.equal(api.cleanFalLyrics("Sure! Here you go:\n```\n**[Verse]**\nHello light\n```"),"[Verse]\nHello light");
 });
 test("short and over-limit text preflight use backup without a fal submission; six-minute cap is enforced",async()=>{
