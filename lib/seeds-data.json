@@ -1,0 +1,6399 @@
+{
+"version": 1,
+"seeds": [
+{
+"key": "d17-another-morning",
+"n": null,
+"date": "2026-12-17",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the universe gives us another morning because somewhere, someone still needs the kindness we have yet to offer.",
+"ar": "لعلّ الكون يمنحنا صباحًا آخر، لأنّ هناك في مكانٍ ما إنسانًا لا يزال بحاجة إلى لطفٍ لم نقدّمه بعد.",
+"theme": "",
+"special": "",
+"note": "Added Dec 17 2026",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d18-curiosity-to-certainty",
+"n": null,
+"date": "2026-12-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Every time you surrender your curiosity to certainty, a small door closes in the universe of your understanding.",
+"ar": "كلّما تخلّيت عن فضولك واكتفيت بيقينك، أُغلق باب صغير في كون معرفتك.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d19-careful-what-you-normalize",
+"n": null,
+"date": "2026-12-19",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Be careful what you normalize in your life. The soul can become accustomed to conditions it was never meant to endure.",
+"ar": "احذر ما تَعتاد عليه في حياتك، فقد تألف الروح ظروفًا لم تُخلق لتحمّلها.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d20-meaning-for-someone-else",
+"n": null,
+"date": "2026-12-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Some people spend their entire lives searching for the meaning of existence while overlooking the meaning they could bring to someone else's existence.",
+"ar": "يقضي بعض الناس حياتهم في البحث عن معنى الوجود، ويغفلون عن المعنى الذي يستطيعون إضفاءه على وجود إنسان آخر.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d21-smallest-window",
+"n": null,
+"date": "2026-12-21",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The universe has billions of stars, yet the smallest window can be enough to remind a lonely soul of its vastness.",
+"ar": "يحتضن الكون مليارات النجوم، ومع ذلك قد تكفي نافذة صغيرة لتذكّر روحًا وحيدة بمدى اتّساعه.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d22-absence-of-consequences",
+"n": null,
+"date": "2026-12-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Never confuse the absence of consequences with the innocence of your actions.",
+"ar": "لا تخلط بين غياب العواقب وبراءة أفعالك.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d23-who-you-already-are",
+"n": null,
+"date": "2026-12-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Sometimes the person you are trying so desperately to become is standing in the way of discovering who you already are.",
+"ar": "أحيانًا يكون الشخص الذي تسعى جاهدًا لأن تصبحه هو العائق أمام اكتشاف حقيقتك.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d24-different-perspectives",
+"n": null,
+"date": "2026-12-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the universe gave us different perspectives so that no single human being would mistake their vision for the whole truth.",
+"ar": "لعلَّ الكون منحنا زوايا رؤية مختلفة حتى لا يظنَّ إنسان أن ما يراه هو الحقيقة بأكملها.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d25-distance-between-words",
+"n": null,
+"date": "2026-12-25",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The greatest distance between two human beings can exist between the words one speaks and the meaning the other receives.",
+"ar": "قد تكمن أعظم مسافة بين إنسانين في الفجوة بين الكلمات التي ينطق بها أحدهما والمعنى الذي يصل إلى الآخر.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d26-poisoning-the-well",
+"n": null,
+"date": "2026-12-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "There are people who would generously give you a glass of water while quietly poisoning the well from which you drink.",
+"ar": "هناك من يقدّم لك كأسًا من الماء بكل سخاء، بينما يدسّ السمّ خفيةً في البئر التي تشرب منها.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d27-soul-grows-lighter",
+"n": null,
+"date": "2026-12-27",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The soul grows lighter when it stops carrying responsibilities that belong to other people's consciences.",
+"ar": "تخفّ أعباء الروح حين تكفّ عن حمل مسؤوليات تقع على عاتق ضمائر الآخرين.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d28-existence-matters",
+"n": null,
+"date": "2026-12-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Never underestimate the spiritual significance of making another human being feel that their existence matters.",
+"ar": "لا تستهن أبدًا بالقيمة الروحية لأن تُشعر إنسانًا آخر بأنّ لوجوده معنى وأهمية.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d29-temporary-nature-generous",
+"n": null,
+"date": "2026-12-29",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A heart that understands the temporary nature of everything becomes more generous with the moments it can still share.",
+"ar": "القلب الذي يدرك أن كل شيء زائل يصبح أكثر سخاءً باللحظات التي لا يزال قادرًا على مشاركتها.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d30-atoms-learn-to-love",
+"n": null,
+"date": "2026-12-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "One day, the atoms that form your body will return to the universe, but until then, you have the extraordinary privilege of teaching them how to love.",
+"ar": "سيأتي يوم تعود فيه ذرّات جسدك إلى الكون، وحتى يحين ذلك اليوم، لك امتيازٌ فريد أن تعلّمها كيف تحبّ.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "d31-sunset-end-without-losing-beauty",
+"n": null,
+"date": "2026-12-31",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps every sunset is the universe's gentle reminder that something can come to an end without losing its beauty.",
+"ar": "لعلّ كلّ غروب هو تذكير رقيق من الكون بأنّ الأشياء قد تبلغ نهايتها دون أن تفقد جمالها.",
+"theme": "",
+"special": "",
+"note": "",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "s001-every-action-plants-a-seed",
+"n": 1,
+"date": "2027-01-01",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Every action plants a seed, every intention nourishes it, and every consequence carries a lesson.",
+"ar": "كل فعل يزرع بذرة، وكل نية تغذيها، وكل نتيجة تحمل درسًا.",
+"theme": "Nature & earth",
+"special": "New Year – first seed",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s002-keeper-of-the-well",
+"n": 2,
+"date": "2027-01-02",
+"title": {
+"en": "The Keeper of the Well",
+"ar": "حارس البئر"
+},
+"en": "Guard the purity of the water more carefully than you guard the ownership of the well, for the thirsty will remember what they drank long after they have forgotten who built it.",
+"ar": "احرص على نقاء الماء أكثر من حرصك على ملكيّة البئر، فالعطاش سيذكرون ما ارتووا به طويلًا بعد أن ينسوا من حفرها.",
+"theme": "Nature & earth",
+"special": "The Keeper of the Well",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s003-life-has-already-begun",
+"n": 3,
+"date": "2027-01-03",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not spend your entire life preparing to live. Life has already begun.",
+"ar": "لا تقضِ حياتك كلها في الاستعداد للعيش، فالحياة قد بدأت بالفعل.",
+"theme": "Truth & thinking",
+"special": "Life has already begun",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s004-mystery-of-closed-doors",
+"n": 4,
+"date": "2027-01-04",
+"title": {
+"en": "The Mystery of Closed Doors",
+"ar": "سر الأبواب المغلقة"
+},
+"en": "You may spend years mourning a door that never opened, unaware of the life you were spared behind it.",
+"ar": "قد تقضي سنوات تتحسر على باب لم يُفتح لك، وأنت لا تدري أي حياة نجوت منها خلفه.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s005-children-entrusted",
+"n": 5,
+"date": "2027-01-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Children are not our possessions. They are lives entrusted to our love and guidance.",
+"ar": "الأطفال ليسوا ممتلكاتنا، بل أرواح ائتُمنّا على محبتها وإرشادها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s006-intelligence-of-listening",
+"n": 6,
+"date": "2027-01-06",
+"title": {
+"en": "The Intelligence of Listening",
+"ar": "ذكاء الإصغاء"
+},
+"en": "Some questions disappear on their own when we allow people to finish their sentences.",
+"ar": "بعض الأسئلة تختفي من تلقاء نفسها حين نمنح الآخرين فرصة إكمال حديثهم.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s007-darkness-to-light",
+"n": 7,
+"date": "2027-01-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The purpose of seeing the darkness we created is to understand why we must become a source of light.",
+"ar": "غاية رؤية الظلام الذي صنعناه هي أن نفهم لماذا علينا أن نصبح مصدرًا للنور.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s008-light-language-metaphor",
+"n": 8,
+"date": "2027-01-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps light language is a spiritual metaphor for communication that reaches beyond ordinary words.",
+"ar": "لعل لغة النور رمز روحي لتواصل يتجاوز حدود الكلمات المألوفة.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s009-compassion-begins",
+"n": 9,
+"date": "2027-01-09",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Compassion begins where indifference ends.",
+"ar": "تبدأ الرحمة حيث تنتهي اللامبالاة.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s010-hidden-violence-of-indifference",
+"n": 10,
+"date": "2027-01-10",
+"title": {
+"en": "The Hidden Violence of Indifference",
+"ar": "العنف الخفي للامبالاة"
+},
+"en": "A human being can survive many hardships, yet begin to lose hope when their suffering becomes ordinary to everyone around them.",
+"ar": "قد يصمد الإنسان أمام شدائد كثيرة، ثم يبدأ بفقدان الأمل حين تصبح معاناته أمرًا عاديًا في نظر كل من حوله.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s011-mystery-of-death-cherish-life",
+"n": 11,
+"date": "2027-01-11",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The mystery of death should inspire us to cherish life, not to escape it.",
+"ar": "ينبغي لسر الموت أن يلهمنا بتقدير الحياة، لا بالهروب منها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s012-respecting-others",
+"n": 12,
+"date": "2027-01-12",
+"title": {
+"en": "Respecting Others · احترام الآخرين",
+"ar": ""
+},
+"en": "Your true character is revealed by how you treat those who can do nothing for you.",
+"ar": "تظهر أخلاقك الحقيقية في طريقة معاملتك لمن لا يستطيعون تقديم أي منفعة لك.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s013-belong-to-one-another",
+"n": 13,
+"date": "2027-01-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Before asking whether we belong to the stars, let us learn how to belong to one another.",
+"ar": "قبل أن نتساءل عمّا إذا كنا ننتمي إلى النجوم، لنتعلم كيف ننتمي إلى بعضنا بعضًا.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s014-someone-cares",
+"n": 14,
+"date": "2027-01-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Sometimes a person does not need your advice. They simply need to know that someone cares.",
+"ar": "أحيانًا لا يحتاج الإنسان إلى نصيحتك، بل يحتاج فقط إلى أن يعرف أن هناك من يهتم به.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s015-art-of-curiosity",
+"n": 15,
+"date": "2027-01-15",
+"title": {
+"en": "The Art of Curiosity",
+"ar": "فن الفضول"
+},
+"en": "An ordinary mind seeks answers to satisfy its curiosity. An extraordinary mind finds within every answer a reason to ask another question.",
+"ar": "العقل العادي يبحث عن إجابات تشبع فضوله، أما العقل الاستثنائي فيجد في كل إجابة سببًا لطرح سؤال جديد.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s016-forgiveness-window-heaven",
+"n": 16,
+"date": "2027-01-16",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Every act of forgiveness opens a little window toward heaven.",
+"ar": "كل فعل من أفعال التسامح يفتح نافذة صغيرة نحو الجنة.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s017-verbal-abuse",
+"n": 17,
+"date": "2027-01-17",
+"title": {
+"en": "Verbal Abuse · الإساءة اللفظية",
+"ar": ""
+},
+"en": "Be careful with your words. A wounded heart may remember what an angry tongue has forgotten.",
+"ar": "احذر كلماتك، فقد يتذكر القلب المجروح ما نسيه اللسان الغاضب.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s018-prison-walls-reality",
+"n": 18,
+"date": "2027-01-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A prison becomes difficult to escape when its walls are mistaken for the boundaries of reality.",
+"ar": "يصعب التحرر من السجن حين نظن أن جدرانه هي حدود الواقع.",
+"theme": "Life & time",
+"special": "",
+"note": "(picture has Chinese/Japanese characters 無始 at top); REMAKE PICTURE: Chinese/Japanese characters carved at the top",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s019-heart-filled-with-hatred",
+"n": 19,
+"date": "2027-01-19",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A heart filled with hatred cannot fully appreciate a world filled with love.",
+"ar": "القلب الممتلئ بالكراهية لا يستطيع أن يقدّر تمامًا عالمًا مملوءًا بالمحبة.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s020-cost-of-neglect",
+"n": 20,
+"date": "2027-01-20",
+"title": {
+"en": "The Cost of Neglect",
+"ar": "ثمن الإهمال"
+},
+"en": "Neglect teaches people how to live without you while you are still present in their lives.",
+"ar": "يعلّم الإهمال الناس كيف يعيشون من دونك وأنت لا تزال حاضرًا في حياتهم.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s021-life-review-gratitude",
+"n": 21,
+"date": "2027-01-21",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Live in such a way that reviewing your life becomes an encounter with gratitude.",
+"ar": "عش بطريقة تجعل مراجعة حياتك لقاءً مع الامتنان.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s022-cheating-and-lying",
+"n": 22,
+"date": "2027-01-22",
+"title": {
+"en": "Cheating and Lying · الخيانة والكذب",
+"ar": ""
+},
+"en": "A moment of cheating or lying can destroy years of trust that honesty has built.",
+"ar": "لحظة من الخيانة أو الكذب قد تهدم سنوات من الثقة التي بناها الصدق.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s023-humility-protects-wisdom",
+"n": 23,
+"date": "2027-01-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let humility protect your wisdom from becoming another form of arrogance.",
+"ar": "دع التواضع يحمي حكمتك من أن تتحول إلى شكل آخر من أشكال الغرور.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s024-home-sacred-safety",
+"n": 24,
+"date": "2027-01-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A home becomes sacred not through its decorations, but through the safety and affection experienced within it.",
+"ar": "لا يكتسب البيت قداسته من زينته، بل من الأمان والمودة اللذين يعيشهما من فيه.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s025-fear-of-beginning-again",
+"n": 25,
+"date": "2027-01-25",
+"title": {
+"en": "The Fear of Beginning Again",
+"ar": "الخوف من البداية من جديد"
+},
+"en": "Never allow the years you invested in the wrong direction to become your reason for continuing toward the wrong destination.",
+"ar": "لا تسمح للسنوات التي قضيتها في الاتجاه الخاطئ أن تصبح سببًا لمواصلة السير نحو الوجهة الخاطئة.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s026-animals-participants",
+"n": 26,
+"date": "2027-01-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Animals are not decorations in the landscape of creation. They are participants in the miracle of life.",
+"ar": "الحيوانات ليست مجرد زينة في مشهد الخليقة، بل هي جزء من معجزة الحياة.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s027-inheritance-of-hatred",
+"n": 27,
+"date": "2027-01-27",
+"title": {
+"en": "The Inheritance of Hatred",
+"ar": "ميراث الكراهية"
+},
+"en": "Some people spend their lives hating strangers because their ancestors never settled an argument.",
+"ar": "يقضي بعض الناس حياتهم في كراهية غرباء، لأن أسلافهم لم يحسموا خلافًا بينهم.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "(title misspelled \"Ihheritance\")",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s028-every-encounter",
+"n": 28,
+"date": "2027-01-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Every encounter offers an opportunity to discover how you respond to life.",
+"ar": "كل لقاء يمنحك فرصة لاكتشاف الطريقة التي تستجيب بها للحياة.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s029-teacher-demands-obedience",
+"n": 29,
+"date": "2027-01-29",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A teacher who demands your unquestioning obedience may be seeking followers rather than awakening minds.",
+"ar": "المعلم الذي يطالبك بالطاعة دون تساؤل قد يكون باحثًا عن الأتباع لا عن إيقاظ العقول",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s030-hidden-mathematics-of-love",
+"n": 30,
+"date": "2027-01-30",
+"title": {
+"en": "The Hidden Mathematics of Love",
+"ar": "حسابات الحب الخفية"
+},
+"en": "When affection becomes a record of who gave more, two hearts slowly become accountants of their own unhappiness.",
+"ar": "حين تتحوّل المودّة إلى سجلّ يحصي من أعطى أكثر، يتحوّل القلبان تدريجيًا إلى محاسبين لشقائهما.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s031-kindness-as-prayer",
+"n": 31,
+"date": "2027-01-31",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let every act of kindness become a prayer without words.",
+"ar": "اجعل كل عمل من أعمال الخير صلاة بلا كلمات.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "(picture vowel marks: أعمالُ, صلاةَ)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s032-mirror-of-character",
+"n": 32,
+"date": "2027-02-01",
+"title": {
+"en": "The Mirror of Character · مرآة الأخلاق",
+"ar": ""
+},
+"en": "Pay attention to the faults you condemn in others. Sometimes, they are the very faults you have learned to excuse in yourself.",
+"ar": "انتبه إلى العيوب التي تدانها في الآخرين، فقد تكون هي ذاتها العيوب التي اعتدت أن تجد لها الأعذار في نفسك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s033-charity-enters-the-heart",
+"n": 33,
+"date": "2027-02-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Charity is not measured only by what leaves your hands, but by what enters another heart.",
+"ar": "لا تُقاس الصدقة بما يخرج من يديك فقط، بل بما يدخل إلى قلب إنسان آخر.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s034-gravity-and-love",
+"n": 34,
+"date": "2027-02-03",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Gravity gathers matter without asking it to believe. Love should gather souls without asking them to agree.",
+"ar": "تجمع الجاذبية المادة دون أن تطلب منها الإيمان، وينبغي للمحبة أن تجمع الأرواح دون أن تشترط اتفاقها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s035-burden-of-perfection",
+"n": 35,
+"date": "2027-02-04",
+"title": {
+"en": "The Burden of Perfection",
+"ar": "عبء الكمال"
+},
+"en": "Perfectionism can turn a lifetime of achievements into an endless investigation of what is missing. (+ You are not what you lack. You are what you've done, and who you're becoming.)",
+"ar": "قد يحوّل السعي إلى الكمال عمرًا من الإنجازات إلى بحث لا ينتهي عمّا ينقصها. (+ لستَ ما ينقصك. أنت ما فعلته، وما تصير إليه.)",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "(picture shows عبّء and تنقصك)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s036-letters-in-alphabet-of-god",
+"n": 36,
+"date": "2027-02-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps we are letters in the alphabet of God, learning to form a sentence that can only be read when we stand together.",
+"ar": "لعلنا حروف في أبجدية الله، نتعلم كيف نؤلف جملة لا يمكن قراءتها إلا حين نجتمع معًا.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s037-meat-and-wealth",
+"n": 37,
+"date": "2027-02-06",
+"title": {
+"en": "Meat and wealth",
+"ar": ""
+},
+"en": "If eating meat made people clever, some would be the cleverest of the clever. And if foolishness brought wealth, they would be the wealthiest of the wealthy.",
+"ar": "لو كانَ أكلُ اللحومِ يصنعُ الذكاء، لكانَ بعضُ الناسِ أذكى الأذكياء، ولو كانَ الغباءُ يجلبُ الثراء، لكانوا أثرى الأثرياء",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s038-lesson-through-wisdom",
+"n": 38,
+"date": "2027-02-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A lesson understood through wisdom need not always be learned through suffering.",
+"ar": "الدرس الذي نفهمه بالحكمة لا يستوجب دائمًا أن نتعلمه من خلال المعاناة.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s039-mental-freedom-assumptions",
+"n": 39,
+"date": "2027-02-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Mental freedom begins when inherited assumptions are no longer exempt from examination.",
+"ar": "تبدأ الحرية الفكرية حين لا تعود المسلّمات الموروثة مستثناة من الفحص.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s040-the-conscience",
+"n": 40,
+"date": "2027-02-09",
+"title": {
+"en": "The Conscience",
+"ar": "الضمير"
+},
+"en": "(a) Before asking God to expose the intentions of others, ask yourself whether you would be comfortable if He exposed yours. (b) Wisdom begins on the day we stop collecting lessons for others and start applying them to ourselves.",
+"ar": "قبل أن تسأل الله أن يكشف لك نوايا الآخرين، اسأل نفسك إن كنت ستشعر بالارتياح لو كشف لهم نواياك. — تبدأ الحكمة في اليوم الذي نتوقف فيه عن جمع الدروس للآخرين ونبدأ في تطبيقها على أنفسنا.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s041-beautiful-lie-gentle-truth",
+"n": 41,
+"date": "2027-02-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A beautiful lie may comfort the moment, but a gentle truth can liberate a lifetime.",
+"ar": "قد تريح الكذبة الجميلة لحظة، لكن الحقيقة التي تقال بلطف قد تحرر الإنسان مدى الحياة.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s042-inheritance-of-pain",
+"n": 42,
+"date": "2027-02-11",
+"title": {
+"en": "The Inheritance of Pain",
+"ar": "ميراث الألم"
+},
+"en": "Perhaps the most honorable inheritance you can leave your children is the suffering you chose to end with yourself.",
+"ar": "لعلّ أنبل ميراث تتركه لأبنائك هو ذلك الألم الذي قرّرت أن تنتهي سلسلته عندك.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s043-simplicity-freedom",
+"n": 43,
+"date": "2027-02-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Simplicity is not the absence of abundance. It is freedom from the endless demand for more.",
+"ar": "البساطة ليست غياب الوفرة، بل التحرر من الرغبة التي لا تنتهي في المزيد.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s044-speak-with-confidence",
+"n": 44,
+"date": "2027-02-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not give your mind away to someone simply because they speak with confidence.",
+"ar": "لا تسلّم عقلك لإنسان لمجرد أنه يتحدث بثقة.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s045-love-not-a-reward",
+"n": 45,
+"date": "2027-02-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Love is not a reward for perfection. It is a gift that embraces imperfection.",
+"ar": "الحب ليس مكافأة على الكمال، بل هبة تحتضن النقص.",
+"theme": "Love & family",
+"special": "Valentine's Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s046-luxury-of-innocence",
+"n": 46,
+"date": "2027-02-15",
+"title": {
+"en": "The Luxury of Innocence",
+"ar": "رفاهية البراءة"
+},
+"en": "Some people believe they are incapable of doing wrong simply because they have never been offered the right temptation.",
+"ar": "يعتقد بعض الناس أنهم عاجزون عن ارتكاب الخطأ، فقط لأنهم لم يواجهوا بعد الإغراء المناسب.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s047-unity-not-identical",
+"n": 47,
+"date": "2027-02-16",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Unity does not ask us to become identical. It asks us to recognize our connection.",
+"ar": "الوحدة لا تطلب منا أن نصبح متطابقين، بل أن ندرك ما يربطنا ببعضنا.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s048-mystery-of-divine-mercy",
+"n": 48,
+"date": "2027-02-17",
+"title": {
+"en": "The Mystery of Divine Mercy",
+"ar": "سرّ الرحمة الإلهية"
+},
+"en": "How differently would we treat sinners if we could see the sins that God's mercy has concealed within our own lives?",
+"ar": "كيف كانت ستتغيّر معاملتنا للمذنبين لو رأينا ذنوبنا التي سترها الله برحمته؟",
+"theme": "Faith & prayer",
+"special": "",
+"note": "(picture shows سَرَّ)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s049-accountability-awakens-conscience",
+"n": 49,
+"date": "2027-02-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The purpose of accountability is not to destroy the soul, but to awaken its conscience.",
+"ar": "غاية المحاسبة ليست تدمير الروح، بل إيقاظ ضميرها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s050-heartbeat-celestial-harmonies",
+"n": 50,
+"date": "2027-02-19",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "From the rhythm of the heartbeat to the movement of celestial bodies, existence invites us to contemplate its many harmonies.",
+"ar": "من إيقاع نبض القلب إلى حركة الأجرام السماوية، يدعونا الوجود إلى التأمل في تناغماته المتعددة.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s051-beings-of-greater-light",
+"n": 51,
+"date": "2027-02-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If beings of greater light exist, may our greatest preparation to meet them be the refinement of our own character.",
+"ar": "إن وُجدت كائنات أكثر نورًا، فليكن أعظم استعداد للقائها هو الارتقاء بأخلاقنا.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s052-wisdom-of-distance",
+"n": 52,
+"date": "2027-02-21",
+"title": {
+"en": "The Wisdom of Distance",
+"ar": "حكمة المسافة"
+},
+"en": "Stand too close to a painting and you will mistake the brushstrokes for the entire picture. Life sometimes requires the same step backward.",
+"ar": "إذا اقتربت كثيرًا من لوحة، فقد تحسب ضربات الفرشاة هي الصورة بأكملها، والحياة أحيانًا تتطلّب منك أن تتراجع خطوة لتراها بوضوح.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s053-earn-your-bread",
+"n": 53,
+"date": "2027-02-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Earn your bread without taking the bread from another person's table.",
+"ar": "اكسب قوتك دون أن تسلب إنسانًا آخر قوته.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s054-cruelty-of-labels",
+"n": 54,
+"date": "2027-02-23",
+"title": {
+"en": "The Cruelty of Labels",
+"ar": "قسوة التصنيفات"
+},
+"en": "When you define a person by their worst chapter, you deny them the possibility of writing a better ending.",
+"ar": "حين تختزل إنسانًا في أسوأ فصل من حياته، فإنك تحرمه من فرصة كتابة نهاية أجمل.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s055-what-disturbs-you",
+"n": 55,
+"date": "2027-02-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Sometimes what disturbs you in another person reveals something within you that deserves attention.",
+"ar": "أحيانًا يكشف ما يزعجك في الآخرين عن شيء في داخلك يستحق الاهتمام.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s056-victory-humiliation",
+"n": 56,
+"date": "2027-02-25",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If your victory requires the humiliation of another human being, reconsider the meaning of victory.",
+"ar": "إن كان انتصارك يتطلب إذلال إنسان آخر، فأعد النظر في معنى الانتصار.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s057-morality-of-religion",
+"n": 57,
+"date": "2027-02-26",
+"title": {
+"en": "The Morality of Religion",
+"ar": "أخلاق التديّن"
+},
+"en": "If your worship brings you closer to God but makes you crueler toward His creation, examine what you have misunderstood about worship.",
+"ar": "إذا كانت عبادتك تقرّبك من الله وتزيدك قسوةً على خلقه، فراجع ما أسأت فهمه في معنى العبادة.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s058-moments-to-be-felt",
+"n": 58,
+"date": "2027-02-27",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Not every moment needs to be filled. Some moments need to be felt.",
+"ar": "ليست كل لحظة بحاجة إلى أن نملأها بشيء، فبعض اللحظات تحتاج منا أن نشعر بها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s059-mind-control",
+"n": 59,
+"date": "2027-02-28",
+"title": {
+"en": "Mind control",
+"ar": ""
+},
+"en": "Mind control is real. Check who you sold your soul to before you question what is happening to you.",
+"ar": "السيطرة على العقل حقيقية. تحقق لمن بعت روحك قبل أن تتساءل عما يحدث لك.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s060-creature-can-suffer",
+"n": 60,
+"date": "2027-03-01",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The inability of a creature to speak your language does not diminish its ability to suffer.",
+"ar": "عجز مخلوق عن التحدث بلغتك لا يقلّل من قدرته على الشعور بالألم.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s061-creation-diversity",
+"n": 61,
+"date": "2027-03-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Creation is not a competition between different forms of life. It is an extraordinary expression of diversity.",
+"ar": "الخليقة ليست منافسة بين أشكال الحياة المختلفة، بل تعبير مدهش عن التنوع.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s062-wisdom-of-silence",
+"n": 62,
+"date": "2027-03-03",
+"title": {
+"en": "The Wisdom of Silence · حكمة الصمت",
+"ar": ""
+},
+"en": "Silence is wisdom when it prevents harm, but it becomes cowardice when it protects injustice.",
+"ar": "الصمت حكمة حين يمنع الأذى، لكنه يصبح جبنًا حين يحمي الظلم.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "REMAKE PICTURE: Scrambled mirror-text in the water reflection",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s063-transform-karma-consciousness",
+"n": 63,
+"date": "2027-03-04",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The wisest way to transform your karma is to transform the consciousness behind your actions.",
+"ar": "أحكم طريقة لتغيير الكارما هي تغيير الوعي الذي تنبع منه أفعالك.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s064-self-worth",
+"n": 64,
+"date": "2027-03-05",
+"title": {
+"en": "Self-Worth · تقدير الذات",
+"ar": ""
+},
+"en": "Never measure your worth through the eyes of someone who refuses to see your value.",
+"ar": "لا تقِس قيمتك أبدًا بعيني شخص يرفض أن يرى قدرك.",
+"theme": "Life & time",
+"special": "",
+"note": "(small stone beside it: في سكون النفس تعرف الحقيقة)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s065-divine-love-not-hatred",
+"n": 65,
+"date": "2027-03-06",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not speak of divine love while planting hatred in human hearts.",
+"ar": "لا تتحدث عن المحبة الإلهية وأنت تزرع الكراهية في قلوب البشر.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s066-what-everyone-accepts",
+"n": 66,
+"date": "2027-03-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "What everyone accepts deserves examination just as much as what everyone rejects.",
+"ar": "ما يقبله الجميع يستحق الفحص بقدر ما يستحقه ما يرفضه الجميع.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s067-dignity-woman-man",
+"n": 67,
+"date": "2027-03-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The dignity of a woman does not depend on the permission of a man, and the dignity of a man does not require the submission of a woman.",
+"ar": "كرامة المرأة لا تتوقف على إذن الرجل، وكرامة الرجل لا تتطلب خضوع المرأة.",
+"theme": "Love & family",
+"special": "International Women's Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s068-illusion-of-superiority",
+"n": 68,
+"date": "2027-03-09",
+"title": {
+"en": "The Illusion of Superiority",
+"ar": "وهم التفوق"
+},
+"en": "Never look down upon someone struggling with a weakness simply because your own weakness wears a more socially acceptable disguise.",
+"ar": "لا تستعلِ على من يصارع ضعفًا، لمجرد أن ضعفك أنت يرتدي قناعًا أكثر قبولًا في المجتمع.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s069-teach-and-stay-humble",
+"n": 69,
+"date": "2027-03-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Teach what you have learned, but remain humble before what you have yet to discover.",
+"ar": "علّم ما تعلّمته، وابقَ متواضعًا أمام ما لم تكتشفه بعد.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s070-illusion-of-possession",
+"n": 70,
+"date": "2027-03-11",
+"title": {
+"en": "The Illusion of Possession",
+"ar": "وهم الملكية"
+},
+"en": "Every home you call yours will one day shelter strangers who may never know that you existed.",
+"ar": "كل بيت تسمّيه بيتك سيؤوي يومًا غرباء قد لا يعلمون أبدًا أنك كنت موجودًا.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s071-actions-evidence-of-wisdom",
+"n": 71,
+"date": "2027-03-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let your actions be the evidence of your wisdom.",
+"ar": "اجعل أفعالك شاهدًا على حكمتك.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "(picture: شاهدا)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s072-intelligence-of-manipulation",
+"n": 72,
+"date": "2027-03-13",
+"title": {
+"en": "The Intelligence of Manipulation",
+"ar": "ذكاء التلاعب"
+},
+"en": "The ability to manipulate a trusting heart reveals the weakness of your morality more than the strength of your intelligence.",
+"ar": "قدرتك على التلاعب بقلب يثق بك تكشف ضعف أخلاقك أكثر مما تثبت قوة ذكائك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s073-temporary-residence-eternal-home",
+"n": 73,
+"date": "2027-03-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not become so fascinated with your temporary residence that you forget to contemplate your eternal home.",
+"ar": "لا تنشغل بمسكنك المؤقت إلى درجة تنسى معها التأمل في موطنك الأبدي.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s074-silent-heart-prayer",
+"n": 74,
+"date": "2027-03-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Sometimes the most sincere prayer is a silent heart filled with love.",
+"ar": "أحيانًا تكون أصدق صلاة قلبًا صامتًا مملوءًا بالمحبة.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s075-consequences-of-actions",
+"n": 75,
+"date": "2027-03-16",
+"title": {
+"en": "The Consequences of Our Actions · عواقب أفعالنا",
+"ar": ""
+},
+"en": "You may forget what you did to someone because it was a moment in your life, while they spend years healing from that moment.",
+"ar": "قد تنسى ما فعلته بأحدهم لأنها كانت لحظة في حياتك، بينما يقضي هو سنوات يتعافى من تلك اللحظة.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s076-life-review-through-others",
+"n": 76,
+"date": "2027-03-17",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Imagine reviewing your entire life through the eyes of everyone you encountered. How differently would you live today?",
+"ar": "تخيّل أنك تراجع حياتك بأكملها من خلال عيون كل من التقيتهم، فكيف ستعيش يومك بطريقة مختلفة؟",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s077-mind-without-compassion",
+"n": 77,
+"date": "2027-03-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A mind without compassion may find a thousand reasons to justify aggression. A wise heart remembers the value of life.",
+"ar": "قد يجد العقل الخالي من الرحمة ألف سبب لتبرير العدوان، أما القلب الحكيم فيتذكر قيمة الحياة.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s078-fragility-of-peace",
+"n": 78,
+"date": "2027-03-19",
+"title": {
+"en": "The Fragility of Peace",
+"ar": "هشاشة السلام"
+},
+"en": "A family that maintains peace by silencing one wounded member has merely transferred its conflict into that person's heart.",
+"ar": "الأسرة التي تحافظ على هدوئها بإسكات أحد أفرادها المجروحين، تكون قد نقلت صراعها إلى قلبه فحسب.",
+"theme": "Love & family",
+"special": "",
+"note": "(fake Asian script on background scroll); REMAKE PICTURE: Fake Asian writing on the background scroll",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s079-wisdom-as-invitation",
+"n": 79,
+"date": "2027-03-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Share your wisdom as an invitation, never as an obligation.",
+"ar": "قدّم حكمتك على هيئة دعوة، لا على هيئة إلزام.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "(picture: إلزّام)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s080-memory-of-kindness",
+"n": 80,
+"date": "2027-03-21",
+"title": {
+"en": "The Memory of Kindness",
+"ar": "ذاكرة الإحسان"
+},
+"en": "Some people remember the one time you refused them more clearly than the hundred times you stood beside them.",
+"ar": "بعض الناس يتذكّرون المرة الوحيدة التي رفضت فيها طلبهم أكثر من مئة مرة وقفت فيها إلى جانبهم.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s081-cycle-transformed",
+"n": 81,
+"date": "2027-03-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A cycle is transformed when the consciousness within it learns a different response.",
+"ar": "تتغير الدورة حين يتعلم الوعي الذي يعيشها طريقة مختلفة للاستجابة.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s082-consciousness-sacred-gift",
+"n": 82,
+"date": "2027-03-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If consciousness is a sacred gift, its evolution should lead us toward greater responsibility for all existence.",
+"ar": "إن كان الوعي هبة مقدسة، فينبغي لتطوره أن يقودنا نحو مسؤولية أكبر تجاه الوجود بأسره.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s083-death-closing-chapter",
+"n": 83,
+"date": "2027-03-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps death is not the disappearance of the traveler, but the closing of one chapter of the journey.",
+"ar": "لعل الموت ليس اختفاء المسافر، بل إغلاق فصل من فصول رحلته.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s084-blindness-of-envy",
+"n": 84,
+"date": "2027-03-25",
+"title": {
+"en": "The Blindness of Envy",
+"ar": "عمى الحسد"
+},
+"en": "Envy makes you count the blessings in another person's life while leaving the treasures in your own unnoticed.",
+"ar": "يجعلك الحسد تُحصي النعم في حياة غيرك، بينما تغفل عن الكنوز الموجودة في حياتك.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s085-disagree-respect-humanity",
+"n": 85,
+"date": "2027-03-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "You may disagree with someone's beliefs without disrespecting their humanity.",
+"ar": "يمكنك أن تختلف مع معتقدات إنسان دون أن تنتقص من إنسانيته.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s086-courage-of-accountability",
+"n": 86,
+"date": "2027-03-27",
+"title": {
+"en": "The Courage of Accountability",
+"ar": "شجاعة تحمل المسؤولية"
+},
+"en": "An apology becomes meaningful when the person you hurt no longer has to recover from the same behavior.",
+"ar": "يكتسب اعتذارك معناه الحقيقي حين لا يضطر من آذيته إلى التعافي من السلوك نفسه مرة أخرى",
+"theme": "Life & time",
+"special": "",
+"note": "(picture shows آديته)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s087-karma-law-of-learning",
+"n": 87,
+"date": "2027-03-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Karma is not a law of revenge. It is a law of learning through consequences.",
+"ar": "الكارما ليست قانونًا للانتقام، بل قانون للتعلم من خلال العواقب.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s088-love",
+"n": 88,
+"date": "2027-03-29",
+"title": {
+"en": "Love · الحب",
+"ar": ""
+},
+"en": "True love is felt in the smallest actions and proven in the hardest moments.",
+"ar": "الحب الحقيقي يُشعَر به في أبسط التصرفات، ويُثبَت في أصعب اللحظات.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s089-sacred-symbol",
+"n": 89,
+"date": "2027-03-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A sacred symbol can inspire contemplation without becoming a substitute for understanding.",
+"ar": "يمكن للرمز المقدس أن يلهم التأمل دون أن يصبح بديلًا عن الفهم",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s090-walls-of-prejudice",
+"n": 90,
+"date": "2027-03-31",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Every wall built by prejudice separates us from another part of humanity.",
+"ar": "كل جدار يبنيه التعصب يفصلنا عن جزء آخر من الإنسانية.",
+"theme": "Life & time",
+"special": "",
+"note": "(Arabic words run together)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s091-forgotten-language-of-kindness",
+"n": 91,
+"date": "2027-04-01",
+"title": {
+"en": "The Forgotten Language of Kindness",
+"ar": "لغة الإحسان المنسية"
+},
+"en": "Offering someone help in a way that preserves their dignity is an art that generosity alone cannot teach.",
+"ar": "أن تمدّ يد العون لإنسان بطريقة تحفظ له كرامته، فنّ لا يكفي الكرم وحده لإتقانه.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s092-honor-anothers-pain",
+"n": 92,
+"date": "2027-04-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "You do not need to experience another person's pain to honor it.",
+"ar": "لستَ بحاجة إلى أن تعيش ألم الآخرين كي تحترم معاناتهم.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "(picture: بحاجةُ, ألمُ)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s093-wisdom-of-seasons",
+"n": 93,
+"date": "2027-04-03",
+"title": {
+"en": "The Wisdom of Seasons",
+"ar": "حكمة الفصول"
+},
+"en": "A tree that tried to produce fruit in every season would eventually exhaust the roots that keep it alive.",
+"ar": "لو حاولت الشجرة أن تُثمر في كل فصل، لاستنزفت في النهاية الجذور التي تمنحها الحياة.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s094-name-and-profession",
+"n": 94,
+"date": "2027-04-04",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Your name identifies you, your profession describes your work, but neither contains the entirety of your being.",
+"ar": "اسمك يعرّف بك، ومهنتك تصف عملك، لكن أيًّا منهما لا يختزل كيانك بأكمله.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s095-silence-space-of-wisdom",
+"n": 95,
+"date": "2027-04-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Silence is not the absence of wisdom. It is often the space in which wisdom becomes clear.",
+"ar": "الصمت ليس غياب الحكمة، بل هو غالبًا المساحة التي تتجلى فيها.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s096-ethics-of-progress",
+"n": 96,
+"date": "2027-04-06",
+"title": {
+"en": "The Ethics of Progress",
+"ar": "أخلاقيات التقدّم"
+},
+"en": "What shall we call progress if every generation receives a faster machine and a less habitable planet?",
+"ar": "ماذا نسمّي التقدّم إذا كان كل جيل يرث آلة أسرع وكوكبًا أقلّ صلاحية للحياة؟",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "(gibberish carving on stone); REMAKE PICTURE: Made-up \"Arabic\" carved on the small stone",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s097-deepest-lesson-beyond-life",
+"n": 97,
+"date": "2027-04-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the deepest lesson beyond this life is to experience exactly what we made others experience.",
+"ar": "لعل أعمق درس بعد هذه الحياة هو أن نختبر بأنفسنا كل ما جعلنا الآخرين يختبرونه.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s098-invisible-chains-of-tradition",
+"n": 98,
+"date": "2027-04-08",
+"title": {
+"en": "The Invisible Chains of Tradition",
+"ar": "قيود التقاليد الخفية"
+},
+"en": "A practice does not become sacred simply because generations have forgotten to question it.",
+"ar": "لا تكتسب العادة قداسةً لمجرد أن أجيالًا متعاقبةً نسيت أن تتساءل عن صوابها.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s099-intelligence-serves-love",
+"n": 99,
+"date": "2027-04-09",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Imagine a civilization where intelligence serves love, technology protects life, and knowledge belongs to everyone.",
+"ar": "تخيّل حضارة يخدم فيها الذكاء المحبة، وتحمي التكنولوجيا الحياة، وتكون المعرفة ملكًا للجميع.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s100-earth-gives-rain",
+"n": 100,
+"date": "2027-04-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The Earth gives without asking who deserves the rain. Learn from her generosity.",
+"ar": "تعطي الأرض دون أن تسأل من يستحق المطر، فتعلّم من كرمها.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s101-danger-of-comfort",
+"n": 101,
+"date": "2027-04-11",
+"title": {
+"en": "The Danger of Comfort",
+"ar": "خطورة الراحة"
+},
+"en": "Sometimes we defend the very habits that are destroying us because they have become more familiar than the possibility of change.",
+"ar": "أحيانًا ندافع عن العادات التي تدمّرنا، لأنها أصبحت أكثر ألفة لنا من فكرة التغيير.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s102-knowledge-to-living-love",
+"n": 102,
+"date": "2027-04-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let your journey through existence transform knowledge into wisdom, wisdom into compassion, and compassion into living love.",
+"ar": "اجعل رحلتك في الوجود تحوّل المعرفة إلى حكمة، والحكمة إلى رحمة، والرحمة إلى محبة حية.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s103-fragility-of-trust",
+"n": 103,
+"date": "2027-04-13",
+"title": {
+"en": "The Fragility of Trust",
+"ar": "هشاشة الثقة"
+},
+"en": "The deepest wound of betrayal is that it makes an honest person question their own ability to recognize honesty.",
+"ar": "أعمق جراح الخيانة أنها تجعل الإنسان الصادق يشكّ في قدرته على تمييز الصدق.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s104-hand-strike-protect",
+"n": 104,
+"date": "2027-04-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The hand that possesses the strength to strike possesses the greater opportunity to protect.",
+"ar": "اليد التي تملك قوة الضرب تملك فرصة أعظم للحماية.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s105-divine-justice-restoration",
+"n": 105,
+"date": "2027-04-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Divine justice seeks restoration, not retaliation.",
+"ar": "العدالة الإلهية تسعى إلى الإصلاح، لا إلى الانتقام.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s106-arrogance-of-knowledge",
+"n": 106,
+"date": "2027-04-16",
+"title": {
+"en": "The Arrogance of Knowledge",
+"ar": "غرور المعرفة"
+},
+"en": "The most dangerous ignorance is the ignorance that has convinced itself it has nothing left to learn.",
+"ar": "أخطر أنواع الجهل هو الجهل الذي أقنع نفسه بأنه لم يعد هناك ما يتعلّمه.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s107-new-lifetime-unwilling",
+"n": 107,
+"date": "2027-04-17",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A new lifetime would have little meaning if consciousness remained unwilling to learn.",
+"ar": "لن تكون لحياة جديدة قيمة كبيرة إن بقي الوعي رافضًا للتعلم.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s108-responsibility-of-influence",
+"n": 108,
+"date": "2027-04-18",
+"title": {
+"en": "The Responsibility of Influence",
+"ar": "مسؤولية التأثير"
+},
+"en": "Someone may be building their understanding of right and wrong by watching what you permit yourself to do.",
+"ar": "قد يكون هناك من يبني فهمه للصواب والخطأ من خلال مراقبة ما تسمح لنفسك بفعله.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s109-question-teachings-you-admire",
+"n": 109,
+"date": "2027-04-19",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Question even the teachings you admire. Genuine wisdom does not fear sincere examination.",
+"ar": "تساءل حتى بشأن التعاليم التي تعجبك، فالحكمة الحقيقية لا تخشى الفحص الصادق.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "(picture has Chinese characters 質疑 in place of \"Question\"); REMAKE PICTURE: Chinese characters replace the word \"Question\"",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s110-law-of-consequence-harmony",
+"n": 110,
+"date": "2027-04-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not fear the law of consequence. Learn to live in harmony with it.",
+"ar": "لا تخف من قانون العواقب، بل تعلّم كيف تعيش بانسجام معه.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s111-inner-peace",
+"n": 111,
+"date": "2027-04-21",
+"title": {
+"en": "Inner Peace · السلام الداخلي",
+"ar": ""
+},
+"en": "Sometimes, the greatest gift you can give yourself is the courage to walk away from what disturbs your peace.",
+"ar": "أحيانًا، أعظم هدية يمكنك أن تقدمها لنفسك هي شجاعة الابتعاد عما يعكّر صفو روحك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s112-earth-entrusted",
+"n": 112,
+"date": "2027-04-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Earth is not merely the ground beneath your feet. It is the living home entrusted to your care.",
+"ar": "الأرض ليست مجرد تراب تحت قدميك، بل موطن حيّ اؤتمنت على رعايته.",
+"theme": "Love & family",
+"special": "Earth Day",
+"note": "(picture: اؤتمنت written أؤتمنت)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s113-funeral-of-appreciation",
+"n": 113,
+"date": "2027-04-23",
+"title": {
+"en": "The Funeral of Appreciation",
+"ar": "التقدير المتأخر"
+},
+"en": "Why do we become poets at funerals when we could have spoken those beautiful words while people were alive to hear them?",
+"ar": "لماذا نصبح شعراء في الجنازات، بينما كان بإمكاننا أن نقول تلك الكلمات الجميلة لأصحابها وهم أحياء يسمعونها؟",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s114-loving-god-journey",
+"n": 114,
+"date": "2027-04-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Loving God is a journey from words of devotion to deeds of compassion.",
+"ar": "محبة الله رحلة تبدأ بكلمات التعبّد وتتجلّى في أعمال الرحمة.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s115-universe-our-language",
+"n": 115,
+"date": "2027-04-25",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The universe does not need to speak our language to inspire our understanding.",
+"ar": "لا يحتاج الكون إلى التحدث بلغتنا كي يلهم فهمنا.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s116-love-without-possession",
+"n": 116,
+"date": "2027-04-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Love without possession, give without calculation, and care without control.",
+"ar": "أحبّ دون تملّك، وأعطِ دون حساب، واهتمّ دون سيطرة.",
+"theme": "Love & family",
+"special": "",
+"note": "(picture: وأعط, واهْتم)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s117-selective-morality",
+"n": 117,
+"date": "2027-04-27",
+"title": {
+"en": "Selective Morality",
+"ar": "الأخلاق الانتقائية"
+},
+"en": "If your principles change depending on who commits the wrongdoing, your loyalty is to people, not to principles.",
+"ar": "إذا كانت مبادئك تتغير بحسب هوية المخطئ، فإن ولاءك للأشخاص لا للمبادئ",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s118-eyes-cannot-see",
+"n": 118,
+"date": "2027-04-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "What your eyes cannot see is not necessarily absent, and what your mind imagines is not necessarily present.",
+"ar": "ما لا تراه عيناك ليس بالضرورة غائبًا، وما يتخيله عقلك ليس بالضرورة موجودًا.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s119-wisdom-of-roots",
+"n": 119,
+"date": "2027-04-29",
+"title": {
+"en": "The Wisdom of Roots",
+"ar": "حكمة الجذور"
+},
+"en": "The strongest roots grow in a direction that receives neither sunlight nor applause.",
+"ar": "تنمو أقوى الجذور في اتجاه لا يصله ضوءُ الشمس ولا تصفيقُ الناس.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s120-freedom-of-thought",
+"n": 120,
+"date": "2027-04-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Freedom begins when you can examine your own thoughts without becoming their prisoner.",
+"ar": "تبدأ الحرية حين تستطيع تأمّل أفكارك دون أن تصبح أسيرًا لها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s121-heavenly-beings-on-earth",
+"n": 121,
+"date": "2027-05-01",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps we are not earthly beings searching for heaven, but heavenly beings learning how to live on Earth.",
+"ar": "لعلنا لسنا كائنات أرضية تبحث عن السماء، بل كائنات سماوية تتعلم كيف تعيش على الأرض.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s122-seduction-of-certainty",
+"n": 122,
+"date": "2027-05-02",
+"title": {
+"en": "The Seduction of Certainty",
+"ar": "إغراء اليقين"
+},
+"en": "Human beings sometimes embrace a comforting explanation simply because living with an unanswered question requires more courage.",
+"ar": "يتمسّك الإنسان أحيانًا بتفسيرٍ مريح، لأن التعايش مع سؤال بلا إجابة يتطلّب شجاعة أكبر.",
+"theme": "Love & family",
+"special": "",
+"note": "(picture shows بتفسيرُ)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s123-qualities-you-admire",
+"n": 123,
+"date": "2027-05-03",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The qualities you admire in others may be qualities waiting to awaken within you.",
+"ar": "قد تكون الصفات التي تعجبك في الآخرين صفات تنتظر أن تستيقظ في داخلك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s124-courage-to-receive",
+"n": 124,
+"date": "2027-05-04",
+"title": {
+"en": "The Courage to Receive",
+"ar": "شجاعة التلقّي"
+},
+"en": "Some people spend their lives giving because receiving would force them to admit how deeply they also need to be cared for.",
+"ar": "يقضي بعض الناس حياتهم في العطاء، لأن قبولهم عطاء الآخرين سيجبرهم على الاعتراف بمدى حاجتهم هم أيضًا إلى الرعاية.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "(English garbled: \"cared forɔ be cared for\")",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s125-universal-language-of-light",
+"n": 125,
+"date": "2027-05-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If light has a universal language, perhaps compassion is among its most beautiful expressions.",
+"ar": "إن كان للنور لغة كونية، فلعل الرحمة من أجمل تعابيرها.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s126-education-think-not-repeat",
+"n": 126,
+"date": "2027-05-06",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Education should teach us how to think, not merely what to repeat.",
+"ar": "ينبغي للتعليم أن يعلّمنا كيف نفكر، لا مجرد ما نردده.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s127-kneel-beside-them",
+"n": 127,
+"date": "2027-05-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not look down upon the suffering. Kneel beside them.",
+"ar": "لا تنظر إلى المتألمين باستعلاء، بل انحنِ إلى جوارهم.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s128-danger-of-judgment",
+"n": 128,
+"date": "2027-05-08",
+"title": {
+"en": "The Danger of Judgment · خطورة الحكم على الآخرين",
+"ar": ""
+},
+"en": "Be careful when judging the choices of others. You may be proud of virtues that life has never truly tested in you.",
+"ar": "تمهَّل في الحكم على اختيارات الآخرين، فقد تفتخر بفضائل لم تختبرها الحياة فيك يومًا.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s129-responsibility-of-parents",
+"n": 129,
+"date": "2027-05-09",
+"title": {
+"en": "The Responsibility of Parents",
+"ar": "مسؤولية الوالدين"
+},
+"en": "Be mindful of how you speak to your children. Your voice may become the voice they hear inside themselves for the rest of their lives.",
+"ar": "انتبه إلى الطريقة التي تخاطب بها أبناءك، فقد يصبح صوتك ذلك الصوت الذي يسمعونه في داخلهم طوال حياتهم.",
+"theme": "Soul & cosmos",
+"special": "Mother's Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s130-decorating-the-vessel",
+"n": 130,
+"date": "2027-05-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not become so occupied with decorating the vessel that you neglect what it carries.",
+"ar": "لا تنشغل بتزيين الوعاء إلى درجة تنسى معها ما يحمله.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s131-spirituality-of-waiting",
+"n": 131,
+"date": "2027-05-11",
+"title": {
+"en": "The Spirituality of Waiting",
+"ar": "روحانية الانتظار"
+},
+"en": "Sometimes we become so occupied with asking God to change our circumstances that we overlook what He is changing within us.",
+"ar": "أحيانًا ننشغل بدعاء الله أن يغيّر ظروفنا، فنغفل عمّا يغيّره في داخلنا.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s132-treasure-beneath-ancient-stones",
+"n": 132,
+"date": "2027-05-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the greatest treasure buried beneath ancient stones is the reminder that humanity has always searched for meaning.",
+"ar": "لعل أعظم كنز مدفون تحت الحجارة القديمة هو تذكيرنا بأن البشرية لطالما بحثت عن المعنى.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "(picture has a Chinese version carved on top); REMAKE PICTURE: Full Chinese version carved at the top",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s133-repeat-a-story",
+"n": 133,
+"date": "2027-05-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Before you repeat a story about someone, ask whether your words will heal a wound or create one.",
+"ar": "قبل أن تردد قصة عن إنسان، اسأل نفسك إن كانت كلماتك ستداوي جرحًا أم ستحدث جرحًا جديدًا.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s134-return-of-the-light",
+"n": 134,
+"date": "2027-05-14",
+"title": {
+"en": "The Return of the Light",
+"ar": "عودة النور"
+},
+"en": "Perhaps the light you have spent your life searching for is waiting for you to become the reason someone else can see.",
+"ar": "لعلّ النور الذي قضيت عمرك تبحث عنه ينتظر منك أن تصبح سببًا في أن يُبصر إنسان آخر.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s135-every-wrinkle",
+"n": 135,
+"date": "2027-05-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Every wrinkle is a reminder that life was lived, not a reason to hide from it.",
+"ar": "كل تجعيدة تذكير بأننا عشنا الحياة، وليست سببًا للاختباء منها.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s136-forgiveness",
+"n": 136,
+"date": "2027-05-16",
+"title": {
+"en": "Forgiveness · التسامح",
+"ar": ""
+},
+"en": "Forgiveness gives your heart permission to rest, even when the apology never comes.",
+"ar": "التسامح يمنح قلبك الإذن بالراحة، حتى وإن لم يأتِ الاعتذار أبدًا.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s137-wealth-becomes-poverty",
+"n": 137,
+"date": "2027-05-17",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Wealth becomes poverty when acquiring more leaves you with less time to live.",
+"ar": "تتحول الثروة إلى فقر حين يترك لك السعي وراء المزيد وقتًا أقل للحياة.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s138-equation-and-wonder",
+"n": 138,
+"date": "2027-05-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A mathematical equation may describe the movement of a star, but wonder gives us a reason to look at it.",
+"ar": "قد تصف معادلة رياضية حركة نجم، لكن الدهشة تمنحنا سببًا للنظر إليه.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s139-debt-of-time",
+"n": 139,
+"date": "2027-05-19",
+"title": {
+"en": "The Debt of Time",
+"ar": "دين الوقت"
+},
+"en": "We often give the best of our time to those we wish to impress and whatever remains to those who genuinely love us.",
+"ar": "غالبًا ما نمنح أجمل أوقاتنا لمن نسعى إلى إبهارهم، ونترك ما تبقّى منها لمن يحبّوننا بصدق",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s140-devotion-sincerity",
+"n": 140,
+"date": "2027-05-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Devotion is not measured by the volume of your prayers, but by the sincerity of your heart.",
+"ar": "لا يُقاس التعبّد بارتفاع صوت صلواتك، بل بصدق قلبك.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "(picture ends with a comma)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s141-economy-of-attention",
+"n": 141,
+"date": "2027-05-21",
+"title": {
+"en": "The Economy of Attention",
+"ar": "اقتصاد الانتباه"
+},
+"en": "Whatever receives the greatest share of your attention eventually receives the greatest share of your life.",
+"ar": "ما تمنحه النصيب الأكبر من انتباهك، تمنحه في النهاية النصيب الأكبر من حياتك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s142-purpose-of-power",
+"n": 142,
+"date": "2027-05-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The purpose of power should be to protect the vulnerable, not to make them more vulnerable.",
+"ar": "ينبغي أن تكون غاية القوة حماية الضعفاء، لا زيادة ضعفهم.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s143-read-with-curiosity",
+"n": 143,
+"date": "2027-05-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Read with curiosity, examine with intelligence, question with courage, and understand with humility.",
+"ar": "إقرأ بفضول، وافحص بذكاء، وتساءل بشجاعة، وافهم بتواضع.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s144-ethics-of-opportunity",
+"n": 144,
+"date": "2027-05-24",
+"title": {
+"en": "The Ethics of Opportunity",
+"ar": "أخلاقيات الفرص"
+},
+"en": "When you finally reach the position you once begged for, remember how heavy a closed door felt from the other side.",
+"ar": "حين تصل أخيرًا إلى المنصب الذي طالما تمنيته، تذكّر كم كان الباب المغلق ثقيلًا وأنت تقف على الجانب الآخر.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s145-civilization-compassion",
+"n": 145,
+"date": "2027-05-25",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A civilization reveals its compassion through its treatment of the most defenseless beings.",
+"ar": "تكشف الحضارة عن مدى رحمتها من خلال معاملتها لأضعف الكائنات.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s146-mathematics-of-humanity",
+"n": 146,
+"date": "2027-05-26",
+"title": {
+"en": "The Mathematics of Humanity",
+"ar": "حسابات الإنسانية"
+},
+"en": "Never calculate the worth of a human being by what they can add to your life. One day, you may have nothing left to offer except your existence.",
+"ar": "لا تحسب قيمة الإنسان بما يستطيع أن يضيفه إلى حياتك، فقد يأتي يوم لا تملك فيه شيئًا تقدّمه سوى وجودك.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s147-caring-for-your-body",
+"n": 147,
+"date": "2027-05-27",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Caring for your body is an expression of gratitude for the life you have received.",
+"ar": "العناية بجسدك تعبير عن الامتنان للحياة التي وُهبت لك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s148-previous-life-neglect-now",
+"n": 148,
+"date": "2027-05-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not become so occupied with discovering a previous life that you neglect the life you are living now.",
+"ar": "لا تنشغل باكتشاف حياة سابقة إلى درجة تهمل معها الحياة التي تعيشها الآن.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s149-wisdom-of-the-unanswered-prayer",
+"n": 149,
+"date": "2027-05-29",
+"title": {
+"en": "The Wisdom of the Unanswered Prayer",
+"ar": "حكمة الدعاء الذي تأخّرت إجابته"
+},
+"en": "Imagine how differently you might pray if you could see every consequence of receiving exactly what you asked for.",
+"ar": "تخيّل كيف قد يتغيّر دعاؤك لو استطعت أن ترى جميع عواقب حصولك على ما طلبته بالضبط.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s150-knowledge-treasure-blessing",
+"n": 150,
+"date": "2027-05-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Knowledge becomes a treasure when it is understood, and a blessing when it is shared.",
+"ar": "تصبح المعرفة كنزًا حين نفهمها، وبركة حين نشاركها.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s151-unseen-self",
+"n": 151,
+"date": "2027-05-31",
+"title": {
+"en": "The Unseen Self",
+"ar": "الذات الخفيّة"
+},
+"en": "Who would you have become if you had never been taught what to fear, whom to impress, what to desire, or how to measure your worth?",
+"ar": "من كنت ستصبح لو لم يعلّمك أحدٌ يومًا ممّ تخاف، ومن تحاول إبهاره، وماذا تشتهي، وبأيّ مقياس تحدّد قيمتك؟",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s152-examine-your-example",
+"n": 152,
+"date": "2027-06-01",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Before correcting the behavior of others, examine the example you are setting.",
+"ar": "قبل أن تصحح سلوك الآخرين، تأمل القدوة التي تقدمها لهم",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s153-birthplace-and-soul",
+"n": 153,
+"date": "2027-06-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Your birthplace may identify your earthly journey, but it may not reveal the origin of your soul.",
+"ar": "قد يحدد مكان ولادتك بداية رحلتك الأرضية، لكنه قد لا يكشف عن أصل روحك.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s154-loneliness-of-transformation",
+"n": 154,
+"date": "2027-06-03",
+"title": {
+"en": "The Loneliness of Transformation",
+"ar": "وحشة التحوّل"
+},
+"en": "Sometimes becoming the person you wish to be requires grieving the person you once understood so well.",
+"ar": "أحيانًا يتطلّب تحوّلك إلى الإنسان الذي تتمنّى أن تكونه أن تحزن على فقدان ذلك الإنسان الذي كنت تعرفه جيدًا في داخلك.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s155-higher-understanding",
+"n": 155,
+"date": "2027-06-04",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The higher your understanding grows the less you should need to look down upon others.",
+"ar": "كلما ارتقى فهمك، قلّ احتياجك إلى النظر إلى الآخرين باستعلاء.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s156-plant-shade",
+"n": 156,
+"date": "2027-06-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Plant something today that will offer shade to someone you may never meet.",
+"ar": "ازرع اليوم ما يمنح الظلّ غدًا لإنسان قد لا تلتقيه أبدًا.",
+"theme": "Nature & earth",
+"special": "World Environment Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s157-lower-self-illusion",
+"n": 157,
+"date": "2027-06-06",
+"title": {
+"en": "The lower self's illusion",
+"ar": ""
+},
+"en": "What you think God is making you cry for and about is an illusion your lower self has created in deceit.",
+"ar": "ما تعتقد أن الله يجعلك تبكي من أجله وعنه هو وهم خلقته نفسك السفلى في خداع.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s158-value-not-price-tag",
+"n": 158,
+"date": "2027-06-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The value of a human being cannot be printed on a price tag.",
+"ar": "لا يمكن كتابة قيمة الإنسان على بطاقة سعر.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s159-respect-ancestors-examine",
+"n": 159,
+"date": "2027-06-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Respect your ancestors without surrendering your responsibility to examine what they believed.",
+"ar": "احترم أسلافك دون أن تتخلى عن مسؤوليتك في فحص ما كانوا يؤمنون به.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s160-price-of-convenience",
+"n": 160,
+"date": "2027-06-09",
+"title": {
+"en": "The Price of Convenience",
+"ar": "ثمن الراحة"
+},
+"en": "Before celebrating how easy your life has become, ask whose life became more difficult to make it possible.",
+"ar": "قبل أن تحتفل بمدى سهولة حياتك، اسأل نفسك عمّن ازدادت حياته صعوبة حتى تنعم أنت بهذه السهولة.",
+"theme": "Life & time",
+"special": "",
+"note": "(picture shows أسألَ)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s161-give-with-dignity",
+"n": 161,
+"date": "2027-06-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Give in a way that preserves the dignity of the receiver.",
+"ar": "أعطِ بطريقة تحفظ كرامة من يتلقّى عطاءك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s162-fragility-of-civilization",
+"n": 162,
+"date": "2027-06-11",
+"title": {
+"en": "The Fragility of Civilization",
+"ar": "هشاشة الحضارة"
+},
+"en": "The true strength of a civilization is revealed in what people refuse to do to one another when the law can no longer stop them.",
+"ar": "تظهر القوة الحقيقية للحضارة فيما يمتنع الناس عن فعله ببعضهم حين يعجز القانون عن ردعهم.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s163-boundaries-of-understanding",
+"n": 163,
+"date": "2027-06-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not confuse the boundaries of your understanding with the boundaries of existence.",
+"ar": "لا تخلط بين حدود فهمك وحدود الوجود.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s164-discipline-of-anger",
+"n": 164,
+"date": "2027-06-13",
+"title": {
+"en": "The Discipline of Anger",
+"ar": "ضبط الغضب"
+},
+"en": "Anger may explain why you lost control, but it can never justify why someone else had to suffer for it.",
+"ar": "قد يفسر الغضب سبب فقدانك السيطرة على نفسك، لكنه لا يبرر أبداً أن يدفع غيرك الثمن.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s165-wiser-heart",
+"n": 165,
+"date": "2027-06-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not pray only for a lighter burden. Pray also for a wiser heart.",
+"ar": "لا تصلِّ فقط من أجل أن يخفّ حملك، بل صلِّ أيضًا من أجل قلب أكثر حكمة.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "(signature \"Samadhi..\")",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s166-guidance-lantern",
+"n": 166,
+"date": "2027-06-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The purpose of guidance is to illuminate your path, not to make you dependent on the person holding the lantern.",
+"ar": "غاية الإرشاد أن ينير طريقك، لا أن يجعلك معتمدًا على من يحمل المصباح.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s167-unfinished-portrait",
+"n": 167,
+"date": "2027-06-16",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps creation is a portrait that God never intended to finish, because every new expression of love adds a color that eternity has yet to celebrate.",
+"ar": "لعل الخليقة لوحة لم يشأ الله أن تكتمل، لأن كل تعبير جديد عن المحبة يضيف إليها لونًا لم تحتفل به الأبدية بعد.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s168-ownership-of-memories",
+"n": 168,
+"date": "2027-06-17",
+"title": {
+"en": "The Ownership of Memories",
+"ar": "ملكية الذكريات"
+},
+"en": "Two people can share the same moment and carry entirely different versions of it for the rest of their lives.",
+"ar": "قد يتشارك شخصان اللحظة نفسها، ويحمل كلٌّ منهما رواية مختلفة تمامًا عنها طوال حياته.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s169-suffering-not-evidence",
+"n": 169,
+"date": "2027-06-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not assume that another person's suffering is evidence of their wrongdoing. Compassion is your responsibility, not judgment.",
+"ar": "لا تفترض أن معاناة الآخرين دليل على أخطائهم، فمسؤوليتك هي الرحمة لا إصدار الأحكام.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s170-weight-of-a-secret",
+"n": 170,
+"date": "2027-06-19",
+"title": {
+"en": "The Weight of a Secret",
+"ar": "ثقل السرّ"
+},
+"en": "When someone entrusts you with a secret, they place a vulnerable part of their future in your hands.",
+"ar": "حين يستودعك إنسان سرًّا، فإنه يضع بين يديك جزءًا هشًّا من مستقبله.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s171-masculinity-femininity",
+"n": 171,
+"date": "2027-06-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Masculinity does not lose its strength through tenderness, and femininity does not lose its beauty through courage.",
+"ar": "لا تفقد الرجولة قوتها بالرقة، ولا تفقد الأنوثة جمالها بالشجاعة.",
+"theme": "Love & family",
+"special": "Father's Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s172-music-two-hearts",
+"n": 172,
+"date": "2027-06-21",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Music can introduce two hearts before their languages have met.",
+"ar": "تستطيع الموسيقى أن تجمع قلبين قبل أن تلتقي لغتاهما.",
+"theme": "Life & time",
+"special": "World Music Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s173-starseed-no-origin-more-valuable",
+"n": 173,
+"date": "2027-06-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A starseed is a beautiful spiritual symbol, but no origin makes one soul more valuable than another.",
+"ar": "بذرة النجوم رمز روحي جميل، لكن لا يوجد أصل يجعل روحًا أكثر قيمة من أخرى.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s174-voice-falls-silent",
+"n": 174,
+"date": "2027-06-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Even when a voice falls silent, the love it awakened can continue to speak through us.",
+"ar": "حتى حين يصمت صوت إنسان، تستطيع المحبة التي أيقظها أن تواصل الحديث من خلالنا.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s175-psychology-of-suspicion",
+"n": 175,
+"date": "2027-06-24",
+"title": {
+"en": "The Psychology of Suspicion",
+"ar": "سيكولوجية الشكّ"
+},
+"en": "When suspicion becomes a habit, even an innocent gesture must stand trial before a frightened imagination.",
+"ar": "حين يصبح الشكّ عادة، تخضع حتى أبسط التصرفات البريئة للمحاكمة أمام خيال يسكنه الخوف.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s176-ancient-stones",
+"n": 176,
+"date": "2027-06-25",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Ancient stones remind us that even the greatest civilizations are temporary guests in the passage of time.",
+"ar": "تذكّرنا الحجارة القديمة بأن أعظم الحضارات ليست سوى ضيوف عابرين في مسيرة الزمن.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s177-wisdom-of-emotional-honesty",
+"n": 177,
+"date": "2027-06-26",
+"title": {
+"en": "The Wisdom of Emotional Honesty",
+"ar": "حكمة الصدق العاطفي"
+},
+"en": "Many arguments about insignificant things are conversations about deeper wounds that neither person knows how to name.",
+"ar": "كثير من الخلافات حول أمور تافهة هي في حقيقتها حوارات عن جراح أعمق يعجز الطرفان عن تسميتها.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s178-mirror-of-relationships",
+"n": 178,
+"date": "2027-06-27",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Use the mirror of relationships for self-discovery, not self-condemnation.",
+"ar": "استخدم مرآة العلاقات لاكتشاف ذاتك، لا لإدانتها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s179-injustice-of-expectations",
+"n": 179,
+"date": "2027-06-28",
+"title": {
+"en": "The Injustice of Expectations",
+"ar": "ظلم التوقعات"
+},
+"en": "Do not punish people for failing to meet expectations you never had the courage to communicate.",
+"ar": "لا تعاقب الناس لأنهم لم يلبّوا توقعات لم تمتلك الشجاعة يومًا للتعبير عنها.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s180-elegant-letters-v2",
+"n": 180,
+"date": "2027-06-29",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Elegant letters can carry ugly intentions.",
+"ar": "قد تحمل الحروف الأنيقة نوايا قبيحة",
+"theme": "Truth & thinking",
+"special": "",
+"note": "(new version of #319)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s181-candle-loses-no-light",
+"n": 181,
+"date": "2027-06-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A candle loses none of its light by illuminating another candle.",
+"ar": "لا تفقد الشمعة شيئًا من نورها حين تضيء شمعة أخرى.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s182-humility-mountain",
+"n": 182,
+"date": "2027-07-01",
+"title": {
+"en": "Humility · التواضع",
+"ar": ""
+},
+"en": "The higher you rise in life, the more humble your heart should become.",
+"ar": "كلما ارتفعت مكانتك في الحياة، وجب أن يزداد قلبك تواضعًا.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s183-freedom-to-grow",
+"n": 183,
+"date": "2027-07-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The greatest expression of love is allowing another soul the freedom to grow.",
+"ar": "أسمى تعبير عن الحب هو أن تمنح روحًا أخرى حرية النمو.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "(picture: الحبَ, روحا)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s184-raise-children-improve-society",
+"n": 184,
+"date": "2027-07-03",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not raise children merely to succeed in society. Raise them to improve the society in which they succeed.",
+"ar": "لا تربوا الأطفال لمجرد النجاح في المجتمع، بل ربوهم ليساهموا في تحسين المجتمع الذي ينجحون فيه",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s185-hidden-cost-of-revenge",
+"n": 185,
+"date": "2027-07-04",
+"title": {
+"en": "The Hidden Cost of Revenge",
+"ar": "الثمن الخفي للانتقام"
+},
+"en": "Revenge allows the person who hurt you to continue shaping the person you become.",
+"ar": "يمنح الانتقام من آذاك فرصة الاستمرار في تشكيل الشخص الذي ستصبح عليه.",
+"theme": "Life & time",
+"special": "",
+"note": "(picture shows آداك)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s186-love-language-of-heaven",
+"n": 186,
+"date": "2027-07-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If love is the language of heaven, let us become fluent before we leave Earth.",
+"ar": "إن كانت المحبة لغة السماء، فلنتقنها قبل أن نغادر الأرض.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s187-responsibility-of-healing",
+"n": 187,
+"date": "2027-07-06",
+"title": {
+"en": "The Responsibility of Healing",
+"ar": "مسؤولية التعافي"
+},
+"en": "Your wounds deserve compassion, but the people who never wounded you deserve to be safe from your pain.",
+"ar": "جراحك تستحق التعاطف، لكن الذين لم يجرحوك يستحقون أن يكونوا في مأمن من آثار ألمك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s188-technology-and-morality",
+"n": 188,
+"date": "2027-07-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Technological advancement expands our abilities. Moral advancement determines how we use them.",
+"ar": "يوسّع التقدم التكنولوجي قدراتنا، أما التقدم الأخلاقي فيحدد كيفية استخدامها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s189-meet-again-another-lifetime",
+"n": 189,
+"date": "2027-07-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If we meet again in another lifetime, may the love we planted today make our reunion more beautiful.",
+"ar": "إن التقينا مجددًا في حياة أخرى، فلتجعل المحبة التي زرعناها اليوم لقاءنا أجمل.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s190-anatomy-of-gossip",
+"n": 190,
+"date": "2027-07-09",
+"title": {
+"en": "The Anatomy of Gossip",
+"ar": "تشريح الغيبة"
+},
+"en": "When a secret travels from one mouth to another, it often loses a little truth and gains a little imagination.",
+"ar": "حين ينتقل السرّ من فمّ إلى آخر، غالبًا ما يفقد شيئًا من الحقيقة ويكتسب شيئًا من الخيال.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s191-hell-as-fire-we-ignited",
+"n": 191,
+"date": "2027-07-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Imagine hell not as a fire prepared by God, but as the experience of every fire we ignited in another heart.",
+"ar": "تخيّل الجحيم لا كنار أعدّها الله، بل كتجربة لكل نار أشعلناها في قلب إنسان آخر.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s192-politics-of-popularity",
+"n": 192,
+"date": "2027-07-11",
+"title": {
+"en": "The Politics of Popularity",
+"ar": "سياسة الشعبية"
+},
+"en": "A thousand voices repeating the same mistake can make it familiar, but they cannot make it true.",
+"ar": "قد تجعل ألف حنجرة تردد الخطأ نفسه ذلك الخطأ مألوفًا، لكنها لن تجعله حقيقة.",
+"theme": "Life & time",
+"special": "",
+"note": "(title uses \"Politics\"; broken quote marks)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s193-slow-down-hear-heart",
+"n": 193,
+"date": "2027-07-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Slow down enough to hear what your heart has been trying to tell you.",
+"ar": "تمهّل بما يكفي لتسمع ما يحاول قلبك أن يخبرك به.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s194-reason-and-compassion",
+"n": 194,
+"date": "2027-07-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let reason examine the evidence and compassion examine the consequences. Together, they can guide a wiser decision.",
+"ar": "دع العقل يفحص الأدلة، والرحمة تتأمل العواقب، فمعًا يمكنهما أن يقودا إلى قرار أكثر حكمة.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s195-sacredness-of-ordinary-people",
+"n": 195,
+"date": "2027-07-14",
+"title": {
+"en": "The Sacredness of Ordinary People",
+"ar": "قدسيّة البسطاء"
+},
+"en": "Some of the most remarkable human beings will never appear in history books because their greatness was devoted to making someone else's life bearable.",
+"ar": "لن تظهر أسماء بعض أعظم البشر في كتب التاريخ، لأنهم سخّروا عظمتهم للتخفيف من مشقة الحياة عن غيرهم.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s196-why-someone-is-difficult",
+"n": 196,
+"date": "2027-07-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Before asking why someone is difficult, consider what difficulties they may have endured.",
+"ar": "قبل أن تتساءل عن سبب صعوبة التعامل مع إنسان، تأمل ما قد يكون مرّ به من صعوبات.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s197-mystery-of-human-encounters",
+"n": 197,
+"date": "2027-07-16",
+"title": {
+"en": "The Mystery of Human Encounters",
+"ar": "سرّ اللقاءات الإنسانية"
+},
+"en": "You may occupy only five minutes of someone's lifetime and still influence the direction of their next twenty years.",
+"ar": "قد لا تشغل من حياة إنسان سوى خمس دقائق، ومع ذلك تترك أثرًا يغيّر مسار عشرين عامًا من عمره.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s198-beauty-of-nature",
+"n": 198,
+"date": "2027-07-17",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not admire the beauty of nature while contributing to its destruction.",
+"ar": "لا تُعجَب بجمال الطبيعة وأنت تساهم في تدميرها.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s199-exchange-illusion-v2",
+"n": 199,
+"date": "2027-07-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not exchange one illusion for another and call the exchange an awakening.",
+"ar": "لا تستبدل وهمًا بوهم آخر وتسمِّ ذلك يقظة.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "(new version of #317)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s200-difficult-conversation",
+"n": 200,
+"date": "2027-07-19",
+"title": {
+"en": "(no title on picture)",
+"ar": ""
+},
+"en": "The most difficult conversation you will ever have is the one with yourself when you finally run out of excuses.",
+"ar": "أصعب حوار ستخوضه في حياتك هو حوارك مع نفسك حين تنفد منك جميع الأعذار",
+"theme": "Life & time",
+"special": "",
+"note": "REMAKE PICTURE: No title (all titled pictures from this set have one)",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s201-body-companion",
+"n": 201,
+"date": "2027-07-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Your body is not an obstacle to spiritual growth. It is your companion throughout the earthly journey.",
+"ar": "جسدك ليس عائقًا أمام نموّك الروحي، بل رفيقك طوال رحلتك الأرضية.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s202-test-of-integrity",
+"n": 202,
+"date": "2027-07-21",
+"title": {
+"en": "The Test of Integrity",
+"ar": "اختبار النزاهة"
+},
+"en": "Your integrity begins where the possibility of being caught ends.",
+"ar": "تبدأ نزاهتك الحقيقية حين تنعدم احتمالية انكشاف أمرك.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s203-material-and-inner-world",
+"n": 203,
+"date": "2027-07-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Enjoy the gifts of the material world without forgetting the treasures of the inner world.",
+"ar": "استمتع بعطايا العالم المادي دون أن تنسى كنوز عالمك الداخلي.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s204-soul-among-stars-love-earth",
+"n": 204,
+"date": "2027-07-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If your soul originated among the stars, your responsibility is still to love the Earth beneath your feet.",
+"ar": "إن كان أصل روحك بين النجوم، فتبقى مسؤوليتك أن تحب الأرض التي تحت قدميك.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s205-purpose-of-philosophy",
+"n": 205,
+"date": "2027-07-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The purpose of philosophy is not merely to explain life, but to help us live it more wisely.",
+"ar": "غاية الفلسفة ليست مجرد تفسير الحياة، بل مساعدتنا على عيشها بحكمة أكبر.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "(English has a stray quote mark mid-sentence)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s206-danger-of-desperation",
+"n": 206,
+"date": "2027-07-25",
+"title": {
+"en": "The Danger of Desperation",
+"ar": "خطورة اليأس"
+},
+"en": "Hunger can make a person mistake crumbs for a feast, and emotional hunger can make them mistake attention for love.",
+"ar": "قد يجعل الجوع الإنسان يرى في الفتات وليمة، وقد يجعله الجوع العاطفي يظنّ أن الاهتمام حبّ.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s207-thousand-voices-harmony",
+"n": 207,
+"date": "2027-07-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A thousand different voices can create one beautiful harmony.",
+"ar": "ألف صوت مختلف يمكن أن يصنع تناغمًا واحدًا جميلًا.",
+"theme": "Life & time",
+"special": "",
+"note": "(picture: تناغما)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s208-corruption-of-good-deeds",
+"n": 208,
+"date": "2027-07-27",
+"title": {
+"en": "The Corruption of Good Deeds",
+"ar": "إفساد المعروف"
+},
+"en": "Every time you remind someone of a favor you did for them, you collect a little of its price from their dignity.",
+"ar": "في كل مرة تُذكّر فيها أحدًا بمعروف صنعتَه له، فإنك تستوفي جزءًا من ثمنه من كرامته.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "(picture shows گل)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s209-heaven-our-origin-v2",
+"n": 209,
+"date": "2027-07-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If heaven is our origin, let our behavior become evidence of our remembrance.",
+"ar": "إن كانت السماء أصلنا، فليكن سلوكنا شاهدًا على تذكرنا لهذا الأصل.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "(new version of #302)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s210-your-own-shadow",
+"n": 210,
+"date": "2027-07-29",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Before pointing toward another person's shadow, become familiar with your own.",
+"ar": "قبل أن تشير إلى الجانب المظلم في إنسان آخر، تعرّف على الجانب المظلم في ذاتك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s211-true-friend-dignity",
+"n": 211,
+"date": "2027-07-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A true friend does not always tell you what pleases you, but never forgets your dignity when telling you the truth.",
+"ar": "الصديق الحقيقي لا يقول لك دائمًا ما يرضيك، لكنه لا ينسى كرامتك حين يخبرك بالحقيقة.",
+"theme": "Love & family",
+"special": "International Day of Friendship",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s212-meaning-of-maturity",
+"n": 212,
+"date": "2027-07-31",
+"title": {
+"en": "The Meaning of Maturity",
+"ar": "معنى النضج"
+},
+"en": "Maturity begins when you become more interested in discovering your mistakes than defending them.",
+"ar": "يبدأ النضج حين يصبح اكتشاف أخطائك أهمَّ لديك من الدفاع عنها",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s213-personality-worthy-of-source",
+"n": 213,
+"date": "2027-08-01",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If the personality is the temporary expression of the soul, let that expression be worthy of its source.",
+"ar": "إن كانت الشخصية تعبيرًا مؤقتًا عن الروح، فليكن هذا التعبير جديرًا بمصدره.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s214-illusion-of-urgency",
+"n": 214,
+"date": "2027-08-02",
+"title": {
+"en": "The Illusion of Urgency",
+"ar": "وهم الاستعجال"
+},
+"en": "Many decisions become wiser when we allow the emotion that demanded an immediate answer to pass.",
+"ar": "تصبح قرارات كثيرة أكثر حكمة حين نمهل العاطفة التي طالبتنا بإجابة فورية حتى تهدأ.",
+"theme": "Life & time",
+"special": "",
+"note": "(stray dashes/dot around Arabic title)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s215-spirituality-appreciation-earthly-life",
+"n": 215,
+"date": "2027-08-03",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Spirituality should deepen your appreciation of earthly life, not diminish it.",
+"ar": "ينبغي للروحانية أن تعمّق تقديرك للحياة الأرضية، لا أن تقلل منه.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s216-cemetery-of-dreams",
+"n": 216,
+"date": "2027-08-04",
+"title": {
+"en": "The Cemetery of Dreams",
+"ar": "مقبرة الأحلام"
+},
+"en": "Many dreams are buried beneath the opinions of people who never had the courage to pursue their own.",
+"ar": "تُدفن أحلام كثيرة تحت آراء أشخاص لم يمتلكوا يومًا الشجاعة للسعي وراء أحلامهم",
+"theme": "Truth & thinking",
+"special": "",
+"note": "REMAKE PICTURE: Made-up \"Arabic\" on the background gravestone",
+"w": 1792,
+"h": 1008,
+"remake": true
+},
+{
+"key": "s217-honor-past-create-future",
+"n": 217,
+"date": "2027-08-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Honor the mysteries of the past, investigate the realities of the present, and create a future worthy of remembrance.",
+"ar": "احترم أسرار الماضي، وابحث في حقائق الحاضر، واصنع مستقبلًا جديرًا بأن يُذكر",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s218-true-refinement",
+"n": 218,
+"date": "2027-08-06",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "True refinement is knowing how to remain kind when kindness is difficult.",
+"ar": "الرقي الحقيقي هو أن تعرف كيف تحافظ على لطفك حين يصعب عليك ذلك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s219-journey-within",
+"n": 219,
+"date": "2027-08-07",
+"title": {
+"en": "The Journey Within",
+"ar": "الرحلة إلى الداخل"
+},
+"en": "Perhaps the longest journey a human being can undertake is the distance between who they have been taught to be and who they truly are.",
+"ar": "لعلّ أطول رحلة يخوضها الإنسان هي المسافة بين ما تعلّم أن يكونه وما هو عليه حقًّا.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s220-soul-returns-to-deepen",
+"n": 220,
+"date": "2027-08-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If the soul returns to Earth, perhaps it returns not to repeat existence, but to deepen its understanding.",
+"ar": "إن عادت الروح إلى الأرض، فلعلها تعود لا لتكرار الوجود، بل لتعميق فهمها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s221-invisible-promise",
+"n": 221,
+"date": "2027-08-09",
+"title": {
+"en": "The Invisible Promise",
+"ar": "الوعد غير المُعلن"
+},
+"en": "Every habit you establish today is a promise you make on behalf of the person you will become tomorrow.",
+"ar": "كل عادة ترسّخها اليوم هي وعد تقطعه نيابةً عن الإنسان الذي ستكونه غدًا.",
+"theme": "Life & time",
+"special": "",
+"note": "(title garbled: غيراللّعلن)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s222-book-cover",
+"n": 222,
+"date": "2027-08-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The beauty of a book's cover reveals the talent of its designer, not necessarily the truth of its contents.",
+"ar": "يكشف جمال غلاف الكتاب عن موهبة مصممه، لا بالضرورة عن حقيقة محتواه.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s223-personality-and-character",
+"n": 223,
+"date": "2027-08-11",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A beautiful personality attracts attention. A beautiful character earns respect.",
+"ar": "الشخصية الجذابة تلفت الأنظار، أما الأخلاق الجميلة فتكسب الاحترام.",
+"theme": "Character & ego",
+"special": "",
+"note": "(picture: الأَحترام)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s224-wisdom-of-small-corrections",
+"n": 224,
+"date": "2027-08-12",
+"title": {
+"en": "The Wisdom of Small Corrections",
+"ar": "حكمة التصحيح المبكر"
+},
+"en": "A ship that corrects its course by a single degree today may avoid an ocean of regret tomorrow.",
+"ar": "قد تتجنّب سفينة تُصحّح مسارها درجة واحدة اليوم محيطًا من الندم غدًا.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s225-prayer-way-of-life",
+"n": 225,
+"date": "2027-08-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Prayer becomes a way of life when your actions begin to reflect your devotion.",
+"ar": "تصبح الصلاة أسلوب حياة حين تبدأ أفعالك في التعبير عن إخلاصك لله.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s226-planets-and-neighbor",
+"n": 226,
+"date": "2027-08-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Humanity has learned how to reach distant planets, yet it is still learning how to reach the heart of its neighbor.",
+"ar": "تعلّمت البشرية كيف تصل إلى الكواكب البعيدة، لكنها ما زالت تتعلم كيف تصل إلى قلب جارها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s227-emotional-bankruptcy",
+"n": 227,
+"date": "2027-08-15",
+"title": {
+"en": "Emotional Bankruptcy",
+"ar": "الإفلاس العاطفي"
+},
+"en": "You can provide someone with everything money can buy and still leave them starving for affection. + Affection is nourishment that cannot be bought.",
+"ar": "قد توفّر لإنسان كل ما يستطيع المال شراءه، وتتركه رغم ذلك يتضوّر جوعًا إلى الحنان. + الألفة غذاء لا يُشترى",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s228-meditation-observe-mind",
+"n": 228,
+"date": "2027-08-16",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Meditation is an invitation to observe the mind without obeying every thought.",
+"ar": "التأمل دعوة لمراقبة العقل دون الانقياد وراء كل فكرة.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s229-architecture-of-destiny",
+"n": 229,
+"date": "2027-08-17",
+"title": {
+"en": "The Architecture of Destiny",
+"ar": "هندسة المصير"
+},
+"en": "What you repeatedly do on ordinary days quietly determines what becomes possible on extraordinary ones. (+ One stone. One choice. One step.)",
+"ar": "ما تكرّر فعله في أيامك العادية يحدّد بصمت ما يصبح ممكنًا في أيامك الاستثنائية.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s230-do-not-sacrifice-health",
+"n": 230,
+"date": "2027-08-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not sacrifice your health in pursuit of possessions you may never have the health to enjoy.",
+"ar": "لا تضحِّ بصحتك سعيًا وراء ممتلكات قد لا تجد الصحة اللازمة للاستمتاع بها.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s231-truth-unpopular-falsehood-celebrated",
+"n": 231,
+"date": "2027-08-19",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Truth does not become false because it is unpopular, and falsehood does not become true because it is celebrated.",
+"ar": "لا تصبح الحقيقة باطلة لأنها غير مقبولة، ولا يصبح الباطل حقيقة لأنه يحظى بالاحتفاء.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s232-hypocrisy-of-justice",
+"n": 232,
+"date": "2027-08-20",
+"title": {
+"en": "The Hypocrisy of Justice",
+"ar": "النفاق في العدل"
+},
+"en": "Everyone demands justice when they are the victim.",
+"ar": "الجميع يطالب بالعدل حين يكون ضحية، لكن حقيقة الأخلاق تظهر حين يقتضي العدل منهم أن يؤدوا ما عليهم",
+"theme": "Life & time",
+"special": "",
+"note": "(Arabic continues: but true morals show when justice requires them to give what they owe)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s233-qualities-of-heaven",
+"n": 233,
+"date": "2027-08-21",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not wait for heaven to practice the qualities of heaven.",
+"ar": "لا تنتظر الجنة كي تبدأ بتجسيد صفاتها.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s234-paradox-of-existence",
+"n": 234,
+"date": "2027-08-22",
+"title": {
+"en": "The Paradox of Existence",
+"ar": "مفارقة الوجود"
+},
+"en": "We enter this world with nothing, spend our lives collecting things, and leave with only what we have become. (+ You brought nothing. You carried much. You leave transformed. That is enough.)",
+"ar": "ندخل هذا العالم بلا شيء، ونقضي أعمارنا في جمع الأشياء، ثم نرحل ولا نأخذ معنا سوى ما صرنا إليه.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s235-do-not-ask-a-flower",
+"n": 235,
+"date": "2027-08-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not ask a flower to become another flower before you appreciate its beauty.",
+"ar": "لا تطلب من زهرة أن تصبح زهرة أخرى قبل أن تقدّر جمالها.",
+"theme": "Nature & earth",
+"special": "",
+"note": "(picture: أخرّى)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s236-loyalty",
+"n": 236,
+"date": "2027-08-24",
+"title": {
+"en": "Loyalty · الوفاء",
+"ar": ""
+},
+"en": "True loyalty is revealed in conversations that happen in your absence.",
+"ar": "يظهر الوفاء الحقيقي في الأحاديث التي تدور في غيابك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s237-dignity-recognized",
+"n": 237,
+"date": "2027-08-25",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Dignity is not something we grant to others. It is something we must recognize in them.",
+"ar": "الكرامة ليست شيئًا نمنحه للآخرين، بل حق علينا أن نعترف به فيهم.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s238-mind-heart-wisdom-respond",
+"n": 238,
+"date": "2027-08-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let the mind identify aggression, let the heart recognize its suffering, and let wisdom determine how to respond.",
+"ar": "دع العقل يميّز العدوان والقلب يدرك المعاناة الناجمة عنه، والحكمة تحدد كيفية الاستجابة له.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s239-many-faces-of-the-soul",
+"n": 239,
+"date": "2027-08-27",
+"title": {
+"en": "The Many Faces of the Soul",
+"ar": "وجوه الروح المتعددة"
+},
+"en": "Having different sides to your personality is a gift, provided they all share the same conscience.",
+"ar": "تعدّد جوانب شخصيتك نعمة، ما دامت جميعها تشترك في ضمير واحد.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s240-generosity-begins",
+"n": 240,
+"date": "2027-08-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Generosity begins when another person's well-being becomes important to you.",
+"ar": "يبدأ الكرم حين تصبح راحة الآخرين وسلامتهم أمرًا يهمك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s241-sacred-clothing",
+"n": 241,
+"date": "2027-08-29",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Sacred clothing does not guarantee sacred intentions. Observe the behavior beneath the garment.",
+"ar": "الثياب المقدسة لا تضمن قدسية النوايا، فتأمل السلوك خلف الثوب.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s242-question-of-a-lifetime",
+"n": 242,
+"date": "2027-08-30",
+"title": {
+"en": "The Question of a Lifetime",
+"ar": "سؤال العمر"
+},
+"en": "If you were to meet yourself as a stranger, would you feel safe enough to become your own friend?",
+"ar": "لو التقيت بنفسك كشخص غريب، فهل كنت ستشعر بالأمان الكافي لتتخذ من نفسك صديقًا؟",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s243-karma-travels-wisdom-companion",
+"n": 243,
+"date": "2027-08-31",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If karma travels with the soul, let wisdom become the companion that transforms its journey.",
+"ar": "إن رافقت الكارما الروح في رحلتها، فلتكن الحكمة رفيقتها التي تغيّر مسارها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s244-wisdom-of-uncertainty",
+"n": 244,
+"date": "2027-09-01",
+"title": {
+"en": "The Wisdom of Uncertainty",
+"ar": "حكمة عدم اليقين"
+},
+"en": "A wise person leaves a little room in every conviction for the possibility of being mistaken.",
+"ar": "يترك الحكيم في كل قناعة مساحة صغيرة لاحتمال أن يكون مخطئًا.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s245-rest-is-not-wasted",
+"n": 245,
+"date": "2027-09-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Rest is not wasted time. It is part of the rhythm of life.",
+"ar": "الراحة ليست وقتًا ضائعًا، بل جزء من إيقاع الحياة.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "(picture: جزَّءُ)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s246-birth-of-wisdom",
+"n": 246,
+"date": "2027-09-03",
+"title": {
+"en": "The Birth of Wisdom",
+"ar": "ولادة الحكمة"
+},
+"en": "Wisdom often begins with the death of an explanation that once made everything seem simple.",
+"ar": "غالبًا ما تولد الحكمة حين يموت تفسير كان يجعل كل شيء يبدو بسيطًا.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s247-evolution-invitation",
+"n": 247,
+"date": "2027-09-04",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Evolution is not only a story of what humanity has become, but an invitation to consider what humanity could become.",
+"ar": "التطور ليس مجرد قصة عما أصبحت عليه البشرية، بل دعوة للتأمل فيما يمكن أن تصبح عليه.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s248-mirror-of-eternity",
+"n": 248,
+"date": "2027-09-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If eternity had a mirror, perhaps it would not reflect our faces, but every feeling our existence awakened in others.",
+"ar": "لو كانت للأبدية مرآة، فلعلها لا تعكس وجوهنا، بل كل شعور أيقظه وجودنا في الآخرين",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s249-spiritual-maturity",
+"n": 249,
+"date": "2027-09-06",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Spiritual maturity is not announcing how awakened you are, but becoming more responsible for how you live.",
+"ar": "النضج الروحي ليس في إعلان مدى يقظتك، بل في تحمّل مسؤولية أكبر عن طريقة عيشك.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s250-prison-of-nostalgia",
+"n": 250,
+"date": "2027-09-07",
+"title": {
+"en": "The Prison of Nostalgia",
+"ar": "سجن الحنين"
+},
+"en": "Memory has a talented way of decorating the past with the very happiness we struggled to find while living it.",
+"ar": "للذاكرة براعة في تزيين الماضي بالسعادة ذاتها التي كنا نكافح للعثور عليها حين عشناه.",
+"theme": "Life & time",
+"special": "",
+"note": "(stray symbol above title)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s251-correct-with-kindness",
+"n": 251,
+"date": "2027-09-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Correct with kindness. Disagree with respect. Walk away without cruelty.",
+"ar": "صحّح بلطف، واختلف باحترام، وابتعد دون قسوة.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s252-education-of-the-heart",
+"n": 252,
+"date": "2027-09-09",
+"title": {
+"en": "The Education of the Heart",
+"ar": "تربية القلب"
+},
+"en": "What is the value of an educated mind if its owner has never learned how to spare another human being unnecessary pain?",
+"ar": "ما قيمة العقل المتعلّم إذا لم يتعلّم صاحبه كيف يجنّب إنسانًا آخر ألمًا لا داعي له؟",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s253-mind-doors-heart-windows",
+"n": 253,
+"date": "2027-09-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The mind builds doors to protect its knowledge. The heart builds windows to let new understanding enter. Wisdom knows when to open both.",
+"ar": "يبني العقل أبوابًا ليحمي معرفته، ويبني القلب نوافذ ليدخل منها فهم جديد، والحكمة تعرف متى تفتح الأبواب والنوافذ معًا.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s254-reflection-in-mirror",
+"n": 254,
+"date": "2027-09-11",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Your reflection in the mirror reveals your appearance, not the entirety of your being.",
+"ar": "صورتك في المرآة تكشف مظهرك، لا حقيقة كيانك بأكمله.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s255-expiration-of-opportunities",
+"n": 255,
+"date": "2027-09-12",
+"title": {
+"en": "The Expiration of Opportunities",
+"ar": "فوات الفرص"
+},
+"en": "Never mistake someone's repeated forgiveness for a lifetime guarantee of their presence.",
+"ar": "لا تظنّ أن تكرار مسامحة أحدهم لك يضمن بقاءه في حياتك إلى الأبد.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s256-victory-over-humanity",
+"n": 256,
+"date": "2027-09-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "When humanity celebrates victory over humanity, who has truly won?",
+"ar": "حين تحتفل الإنسانية بانتصارها على الإنسانية، لمن النصر حقًا؟",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s257-stranger-within",
+"n": 257,
+"date": "2027-09-14",
+"title": {
+"en": "The Stranger Within",
+"ar": "الغريب في داخلنا"
+},
+"en": "How much of your personality is truly yours, and how much was created to survive circumstances you no longer live in?",
+"ar": "كم من شخصيتك ينتمي إليك حقًا، وكم منها تشكّل لتجاوز ظروف لم تعد تعيشها؟",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s258-carry-heaven-within",
+"n": 258,
+"date": "2027-09-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Carry heaven within your heart rather than spending your entire life searching for its address.",
+"ar": "احمل السماء في قلبك بدلًا من أن تقضي حياتك كلها في البحث عن عنوانها.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s259-farewell-and-meaning",
+"n": 259,
+"date": "2027-09-16",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "We cannot control every farewell, but we can fill our encounters with meaning.",
+"ar": "لا نستطيع التحكم في كل لحظة وداع، لكننا نستطيع أن نملأ لقاءاتنا بالمعنى.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s260-witness-within",
+"n": 260,
+"date": "2027-09-17",
+"title": {
+"en": "The Witness Within",
+"ar": "الشاهد الداخلي"
+},
+"en": "You may succeed in rewriting your story for everyone around you, but your conscience was present when the original was written.",
+"ar": "قد تنجح في إعادة كتابة قصتك أمام الجميع، لكن ضميرك كان حاضرًا حين كُتبت النسخة الأصلية.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s261-give-quietly",
+"n": 261,
+"date": "2027-09-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Give quietly. Let the blessing speak louder than the giver.",
+"ar": "أعطِ بصمت، ودع أثر البركة يتحدث بصوت أعلى من صوت المعطي.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s262-danger-of-half-truths",
+"n": 262,
+"date": "2027-09-19",
+"title": {
+"en": "The Danger of Half-Truths",
+"ar": "خطورة أنصاف الحقائق"
+},
+"en": "A person can destroy someone's reputation without telling a single lie, simply by choosing which parts of the truth to leave out.",
+"ar": "يستطيع الإنسان أن يدمّر سمعة غيره دون أن ينطق بكذبة واحدة، بمجرد أن ينتقي الأجزاء التي يحذفها من الحقيقة.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s263-ancient-monuments-questions",
+"n": 263,
+"date": "2027-09-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Ancient monuments may preserve the questions of humanity long after their builders have disappeared.",
+"ar": "قد تحفظ المعالم القديمة تساؤلات البشرية بعد زمن طويل من رحيل من شيدوها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s264-unity-of-humanity",
+"n": 264,
+"date": "2027-09-21",
+"title": {
+"en": "The Unity of Humanity",
+"ar": "وحدة الإنسانية"
+},
+"en": "Every border drawn upon the earth disappears when we look at our planet from the heavens. Perhaps humanity needs a higher perspective.",
+"ar": "تختفي كل الحدود التي رسمناها على الأرض حين ننظر إلى كوكبنا من السماء، فلعلّ الإنسانية تحتاج إلى نظرة أسمى.",
+"theme": "Faith & prayer",
+"special": "International Day of Peace",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s265-own-what-you-need",
+"n": 265,
+"date": "2027-09-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Own what you need, enjoy what you have but do not let your possessions define you.",
+"ar": "امتلك ما تحتاج إليه، واستمتع بما لديك، لكن لا تسمح لممتلكاتك بأن تحدد هويتك.",
+"theme": "Life & time",
+"special": "",
+"note": "(English missing comma after \"have\")",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s266-wisdom-of-grief",
+"n": 266,
+"date": "2027-09-23",
+"title": {
+"en": "The Wisdom of Grief",
+"ar": "حكمة الحزن"
+},
+"en": "Grief is sometimes love searching for a new way to exist after losing the person it once embraced.",
+"ar": "الحزن أحيانًا حبّ يبحث عن طريقة جديدة للوجود بعد أن فقد من كان يحتضنه.",
+"theme": "Love & family",
+"special": "",
+"note": "(stray ” marks)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s267-body-instrument-musician",
+"n": 267,
+"date": "2027-09-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "In spiritual understanding, the body is the instrument, consciousness is the musician, and life is the composition.",
+"ar": "في الفهم الروحي، الجسد هو الآلة، والوعي هو العازف، والحياة هي المقطوعة الموسيقية.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s268-wisdom-of-the-empty-chair",
+"n": 268,
+"date": "2027-09-25",
+"title": {
+"en": "The Wisdom of the Empty Chair",
+"ar": "حكمة المقعد الفارغ"
+},
+"en": "Leave a chair at the table of every important decision for the person who will suffer its consequences but has no voice in the room.",
+"ar": "اترك مقعدًا على مائدة كل قرار مهم لمن سيتحمّل عواقبه دون أن يكون له صوت بين الحاضرين.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s269-courage-not-absence-of-fear",
+"n": 269,
+"date": "2027-09-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Courage is not the absence of fear. It is the refusal to let fear write your destiny.",
+"ar": "الشجاعة ليست غياب الخوف، بل رفض السماح له بكتابة مصيرك.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s270-earthly-garment-care",
+"n": 270,
+"date": "2027-09-27",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Whether your soul has worn one earthly garment or a thousand, the garment you wear today deserves your care.",
+"ar": "سواء ارتدت روحك ثوبًا أرضيًا واحدًا أم ألف ثوب، فإن الثوب الذي ترتديه اليوم يستحق عنايتك.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s271-responsibility-of-leadership",
+"n": 271,
+"date": "2027-09-28",
+"title": {
+"en": "The Responsibility of Leadership",
+"ar": "مسؤولية القيادة"
+},
+"en": "The finest leader prepares people to think clearly in their absence, even when that thinking leads them to disagree with their leader.",
+"ar": "أفضل القادة من يُعدّ الناس للتفكير بوضوح في غيابه، حتى حين يقودهم تفكيرهم إلى الاختلاف معه.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s272-vulnerability-not-permission",
+"n": 272,
+"date": "2027-09-29",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Never mistake another being's vulnerability for permission to harm it.",
+"ar": "لا تعتبر ضعف كائن آخر إذنًا بإيذائه.",
+"theme": "Life & time",
+"special": "",
+"note": "(picture: بإيذائه has a dot under ي missing? reads بايذائه)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s273-illusion-of-power",
+"n": 273,
+"date": "2027-09-30",
+"title": {
+"en": "The Illusion of Power · وهم القوة",
+"ar": ""
+},
+"en": "Before you take pride in how many people fear you, ask yourself how many would still respect you if you lost your power.",
+"ar": "قبل أن تفتخر بعدد من يخافونك، اسأل نفسك كم منهم سيظل يحترمك لو فقدت سلطتك.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s274-compassion-foundation-future",
+"n": 274,
+"date": "2027-10-01",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If hell is the reflection of the suffering we created, let compassion become the foundation of our future.",
+"ar": "إن كان الجحيم انعكاسًا للمعاناة التي تسببنا بها، فلنجعل الرحمة أساس مستقبلنا.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s275-lie-repeated-for-centuries",
+"n": 275,
+"date": "2027-10-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A lie repeated for centuries does not become a truth. It becomes a tradition of misunderstanding.",
+"ar": "الكذبة التي تتكرر عبر القرون لا تصبح حقيقة، بل تتحول إلى تقليد من سوء الفهم.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s276-intelligence-of-restraint",
+"n": 276,
+"date": "2027-10-03",
+"title": {
+"en": "The Intelligence of Restraint",
+"ar": "حكمة ضبط النفس"
+},
+"en": "Your ability to cause damage is a poor measure of your strength. Consider how much damage you could have caused and consciously chose to prevent.",
+"ar": "قدرتك على إلحاق الضرر مقياس ضعيف لقوتك، فتأمّل مقدار الأذى الذي كان بإمكانك إحداثه واخترت بوعي أن تمنعه.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s277-progress-destroys-home",
+"n": 277,
+"date": "2027-10-04",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Progress that destroys our home cannot be called complete progress.",
+"ar": "التقدّم الذي يدمّر موطننا لا يمكن أن يُسمّى تقدّمًا متكاملًا.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s278-true-teacher",
+"n": 278,
+"date": "2027-10-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A true teacher awakens questions rather than demanding agreement.",
+"ar": "المعلّم الحقيقي يوقظ التساؤلات بدلًا من أن يفرض الموافقة.",
+"theme": "Truth & thinking",
+"special": "World Teachers' Day",
+"note": "(picture: الحُقيقي)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s279-ethics-of-advice",
+"n": 279,
+"date": "2027-10-06",
+"title": {
+"en": "The Ethics of Advice",
+"ar": "أخلاقيات النصيحة"
+},
+"en": "Give advice with the humility of someone who will never have to live with all the consequences of another person's decision.",
+"ar": "قدّم نصيحتك بتواضع من يدرك أنه لن يضطر إلى تحمّل جميع عواقب قرار شخص آخر.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "(broken quote marks)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s280-admit-a-mistake",
+"n": 280,
+"date": "2027-10-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The ability to admit a mistake is a greater strength than the ability to defend one.",
+"ar": "القدرة على الاعتراف بالخطأ قوة أعظم من القدرة على الدفاع عنه.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s281-truth-we-avoid",
+"n": 281,
+"date": "2027-10-08",
+"title": {
+"en": "The Truth We Avoid",
+"ar": "الحقيقة التي نتجنّبها"
+},
+"en": "We spend years asking why certain people entered our lives, yet rarely ask what lesson others had to learn from surviving us.",
+"ar": "نقضي سنوات نتساءل لماذا دخل بعض الأشخاص حياتنا، ونادرًا ما نتساءل عن الدرس الذي اضطر الآخرون إلى تعلّمه كي يتجاوزوا ما عانوه بسببنا.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s282-love-for-god-not-hate",
+"n": 282,
+"date": "2027-10-09",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not turn your love for God into a reason to hate those who seek God differently.",
+"ar": "لا تجعل محبتك لله سببًا لكراهية من يسعون إليه بطريقة مختلفة.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s283-creation-before-first-word",
+"n": 283,
+"date": "2027-10-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Before humanity wrote its first word, creation was already expressing itself through form, rhythm and movement.",
+"ar": "قبل أن تكتب البشرية كلمتها الأولى، كانت الخليقة تعبر عن ذاتها من خلال الشكل والإيقاع والحركة.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s284-courage-to-be-ordinary",
+"n": 284,
+"date": "2027-10-11",
+"title": {
+"en": "The Courage to Be Ordinary",
+"ar": "شجاعة أن تكون عاديًا"
+},
+"en": "An extraordinary life may consist of ordinary days lived so attentively that none of them feels wasted.",
+"ar": "قد تتكوّن الحياة الاستثنائية من أيام عادية نعيشها بكامل وعينا، فلا نشعر أن يومًا منها قد ضاع.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s285-humanity-is-a-family",
+"n": 285,
+"date": "2027-10-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Humanity is a family still learning how to recognize its own members.",
+"ar": "الإنسانية عائلة ما زالت تتعلم كيف يتعرف أفرادها على بعضهم.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s286-mystery-ancient-civilization",
+"n": 286,
+"date": "2027-10-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The mystery of an ancient civilization is an invitation to investigate, not a permission to invent certainty.",
+"ar": "غموض الحضارة القديمة دعوة إلى البحث، لا إذن باختلاق اليقين",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s287-technology-and-humanity",
+"n": 287,
+"date": "2027-10-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let technology expand our intelligence without allowing it to diminish our humanity.",
+"ar": "دع التكنولوجيا توسع ذكاءنا دون أن تسمح لها بالانتقاص من إنسانيتنا.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s288-morality-of-necessity",
+"n": 288,
+"date": "2027-10-15",
+"title": {
+"en": "The Morality of Necessity",
+"ar": "أخلاق الضرورة"
+},
+"en": "Before praising your generosity, consider whether anyone has ever needed something you were unwilling to live without.",
+"ar": "قبل أن تمدح كرمك، تأمّل إن كان أحدهم قد احتاج يومًا إلى شيء لم تكن مستعدًا للاستغناء عنه.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "(picture shows أنّ / إنّ)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s289-peace-not-emergency",
+"n": 289,
+"date": "2027-10-16",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Peace grows when we stop treating every thought as an emergency.",
+"ar": "ينمو السلام الداخلي حين نتوقف عن التعامل مع كل فكرة وكأنها حالة طارئة.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "(signature placed above the Arabic)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s290-freedom-of-simplicity",
+"n": 290,
+"date": "2027-10-17",
+"title": {
+"en": "The Freedom of Simplicity",
+"ar": "حرية البساطة"
+},
+"en": "Every unnecessary possession asks for a small portion of your time, your space, your attention and eventually your freedom.",
+"ar": "كل ما تملكه ولا تحتاج إليه يطالبك بنصيب صغير من وقتك ومساحتك وانتباهك، ثم من حريتك في نهاية المطاف.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s291-species-truly-advanced",
+"n": 291,
+"date": "2027-10-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A species becomes truly advanced when its discoveries increase the well-being of life rather than its capacity for destruction.",
+"ar": "يرتقي النوع الحي حقًا حين تزيد اكتشافاته من رفاه الحياة بدلًا من قدرته على تدميرها.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s292-reincarnation-education",
+"n": 292,
+"date": "2027-10-19",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Reincarnation, understood as a spiritual possibility, invites us to see existence as a continuing education.",
+"ar": "يدعونا مفهوم التناسخ، بوصفه احتمالًا روحيًا، إلى النظر إلى الوجود كرحلة مستمرة من التعلم.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s293-price-of-ego",
+"n": 293,
+"date": "2027-10-20",
+"title": {
+"en": "The Price of Ego",
+"ar": "ثمن الأنا"
+},
+"en": "Many people have lost someone irreplaceable because their pride was more precious to them than their relationship.",
+"ar": "خسر كثيرون أشخاصًا لا يُعوَّضون، لأن كبرياءهم كان أغلى لديهم من علاقتهم بهم.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s294-temporary-and-eternal",
+"n": 294,
+"date": "2027-10-21",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Honor the temporary without forgetting the possibility of the eternal.",
+"ar": "أكرم ما هو مؤقت دون أن تنسى احتمال وجود ما هو أبدي.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s295-courage-to-disappoint",
+"n": 295,
+"date": "2027-10-22",
+"title": {
+"en": "The Courage to Disappoint",
+"ar": "شجاعة تخييب التوقعات"
+},
+"en": "Sometimes you must disappoint the people who planned your life in order to honor the life you were meant to live.",
+"ar": "أحيانًا عليك أن تخيّب آمال الذين رسموا لك حياتك، حتى تفي بحق الحياة التي خُلقت لتعيشها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s296-society-accustomed-to-illusion",
+"n": 296,
+"date": "2027-10-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A society can become so accustomed to an illusion that questioning it appears more dangerous than living within it.",
+"ar": "قد يعتاد المجتمع على وهم إلى درجة يصبح فيها التشكيك فيه أشد خطرًا في نظره من العيش داخله.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s297-nourish-body-mind-heart",
+"n": 297,
+"date": "2027-10-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Nourish your body with care, your mind with knowledge, and your heart with love.",
+"ar": "غذِّ جسدك بالعناية، وعقلك بالمعرفة، وقلبك بالمحبة.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s298-disguised-prison",
+"n": 298,
+"date": "2027-10-25",
+"title": {
+"en": "The Disguised Prison",
+"ar": "السجن المقنّع"
+},
+"en": "If your happiness depends entirely on people's approval, you have handed them the keys to your prison.",
+"ar": "إذا كانت سعادتك تعتمد كليًا على رضا الناس، فقد سلّمتهم مفاتيح سجنك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s299-mercy-is-strength",
+"n": 299,
+"date": "2027-10-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Mercy is strength that has learned tenderness.",
+"ar": "الرحمة قوة تعلّمت الرقّة.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s300-danger-of-spiritual-pride",
+"n": 300,
+"date": "2027-10-27",
+"title": {
+"en": "The Danger of Spiritual Pride",
+"ar": "خطورة الغرور الروحي"
+},
+"en": "The ego can surrender its desire for wealth and fame, only to return wearing the beautiful garments of spiritual superiority.",
+"ar": "قد تتخلى الأنا عن رغبتها في المال والشهرة، ثم تعود مرتدية أجمل أثواب الاستعلاء الروحي.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "(picture says والثروة instead of والشهرة)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s301-mistakes-and-humanity",
+"n": 301,
+"date": "2027-10-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A person's mistakes may require accountability, but never the denial of their humanity.",
+"ar": "قد تستوجب أخطاء الإنسان محاسبته، لكنها لا تبرر أبدًا إنكار إنسانيته.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s302-deception-of-busyness",
+"n": 302,
+"date": "2027-10-29",
+"title": {
+"en": "The Deception of Busyness",
+"ar": "خداع الانشغال"
+},
+"en": "A person can spend an entire lifetime climbing a staircase without ever asking where it leads.",
+"ar": "قد يقضي الإنسان عمره كلّه في صعود سلّم دون أن يسأل نفسه يومًا إلى أين يقوده.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s303-sells-fear-salvation",
+"n": 303,
+"date": "2027-10-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Beware of anyone who sells fear and then offers salvation at a price.",
+"ar": "احذر ممن يبيعك الخوف ثم يعرض عليك الخلاص مقابل ثمن",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s304-meaningful-question",
+"n": 304,
+"date": "2027-10-31",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "An answer may satisfy the mind, but a meaningful question can transform a life.",
+"ar": "قد ترضي الإجابة العقل، لكن سؤالًا عميقًا قد يغيّر حياة بأكملها.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s305-cruelty-of-comparison",
+"n": 305,
+"date": "2027-11-01",
+"title": {
+"en": "The Cruelty of Comparison",
+"ar": "قسوة المقارنة"
+},
+"en": "Before comparing two people's achievements, remember that one may have spent years surviving what the other was protected from.",
+"ar": "قبل أن تقارن إنجازات شخصين، تذكّر أن أحدهما ربما قضى سنوات يحاول النجاة مما كان الآخر محميًا منه.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s306-seek-serve-walk",
+"n": 306,
+"date": "2027-11-02",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Seek the Divine with reverence, serve life with gratitude, and walk among others with humility.",
+"ar": "اطلب القرب من الله بخشوع، واخدم الحياة بامتنان، وسر بين الناس بتواضع.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s307-logic-of-heart-v2",
+"n": 307,
+"date": "2027-11-03",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The logic of the heart does not excuse cruelty. It teaches us to confront cruelty without becoming cruel.",
+"ar": "منطق القلب لا يبرر القسوة، بل يعلمنا كيف نواجهها دون أن نصبح قساة.",
+"theme": "Character & ego",
+"special": "",
+"note": "(new version of #325)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s308-wisdom-of-the-observer",
+"n": 308,
+"date": "2027-11-04",
+"title": {
+"en": "The Wisdom of the Observer",
+"ar": "حكمة المراقب"
+},
+"en": "The moment you become capable of observing a thought before obeying it, a new dimension of freedom opens within you.",
+"ar": "في اللحظة التي تصبح فيها قادرًا على مراقبة الفكرة قبل الانقياد لها، ينفتح في داخلك بُعد جديد من الحرية.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s309-honor-ancient-wisdom",
+"n": 309,
+"date": "2027-11-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Honor the wisdom of ancient civilizations, but do not abandon the responsibility to question and discover.",
+"ar": "احترم حكمة الحضارات القديمة، لكن لا تتخلَّ عن مسؤولية التساؤل والاكتشاف.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s310-captivity-of-resentment",
+"n": 310,
+"date": "2027-11-06",
+"title": {
+"en": "The Captivity of Resentment",
+"ar": "أسر الضغينة"
+},
+"en": "Every morning you awaken carrying yesterday's resentment, you give an old wound another day of your life.",
+"ar": "في كل صباح تستيقظ فيه حاملًا ضغينة الأمس، تمنح جرحًا قديمًا يومًا جديدًا من عمرك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s311-meal-shared-with-love",
+"n": 311,
+"date": "2027-11-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A meal shared with love carries nourishment beyond the body.",
+"ar": "وجبة نتقاسمها بمحبة تحمل غذاءً يتجاوز حاجات الجسد.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s312-appreciate-beauty-without-owning",
+"n": 312,
+"date": "2027-11-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Learn to appreciate beauty without needing to own everything that is beautiful.",
+"ar": "تعلّم أن تقدّر الجمال دون الحاجة إلى امتلاك كل ما هو جميل.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s313-comfort-of-blame",
+"n": 313,
+"date": "2027-11-09",
+"title": {
+"en": "The Comfort of Blame",
+"ar": "راحة إلقاء اللوم"
+},
+"en": "Blame offers immediate relief because it allows the mind to postpone the difficult work of finding a solution.",
+"ar": "يمنحنا إلقاء اللوم راحة فورية، لأنه يسمح للعقل بتأجيل المهمة الصعبة المتمثلة في إيجاد الحل.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s314-beneath-the-stars",
+"n": 314,
+"date": "2027-11-10",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Beneath the vastness of the stars, remain humble enough to consider that humanity may not be alone.",
+"ar": "أمام اتساع عالم النجوم، كن متواضعًا بما يكفي لتتأمل احتمال ألا تكون البشرية وحدها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s315-architecture-of-trust",
+"n": 315,
+"date": "2027-11-11",
+"title": {
+"en": "The Architecture of Trust",
+"ar": "بناء الثقة"
+},
+"en": "Every small promise you keep teaches another person's heart how safely it can place a greater hope in your hands.",
+"ar": "كل وعد صغير تفي به يعلّم قلب إنسان آخر مدى الأمان الذي يمكن أن يشعر به حين يضع بين يديك أملًا أكبر.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s316-shell-to-galaxy",
+"n": 316,
+"date": "2027-11-12",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "From the spiral of a shell to the structure of a galaxy, creation invites us to contemplate the beauty of order.",
+"ar": "من لولب الصدفة إلى بنية المجرة، تدعونا الخليقة إلى التأمل في جمال النظام.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s317-forgotten-kindness",
+"n": 317,
+"date": "2027-11-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The kindness you have forgotten may be the kindness another soul remembers forever.",
+"ar": "قد يكون الخير الذي نسيته هو الخير الذي تتذكره روح أخرى إلى الأبد.",
+"theme": "Soul & cosmos",
+"special": "World Kindness Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s318-borrowed-beliefs",
+"n": 318,
+"date": "2027-11-14",
+"title": {
+"en": "Borrowed Beliefs",
+"ar": "القناعات المستعارة"
+},
+"en": "Before defending an opinion with your life, ask yourself whether you ever chose it or simply inherited it.",
+"ar": "قبل أن تدافع عن رأي بحياتك، اسأل نفسك هل اخترته يومًا أم أنك ورثته فحسب؟",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s319-chapter-invitation-to-learn",
+"n": 319,
+"date": "2027-11-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps what we fail to understand in one chapter of existence becomes an invitation to learn in another.",
+"ar": "لعل ما نعجز عن فهمه في فصل من فصول الوجود يصبح دعوة للتعلم في فصل آخر.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s320-dignity-of-asking",
+"n": 320,
+"date": "2027-11-16",
+"title": {
+"en": "The Dignity of Asking",
+"ar": "كرامة السؤال"
+},
+"en": "A person who asks for help gives another human being the opportunity to practice humanity.",
+"ar": "من يطلب المساعدة يمنح إنسانًا آخر فرصة لممارسة إنسانيته.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s321-justice-and-compassion",
+"n": 321,
+"date": "2027-11-17",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Justice without compassion becomes cruelty. Compassion without accountability loses its wisdom.",
+"ar": "العدالة بلا رحمة تتحول إلى قسوة، والرحمة بلا محاسبة تفقد حكمتها.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s322-tyranny-of-tomorrow",
+"n": 322,
+"date": "2027-11-18",
+"title": {
+"en": "The Tyranny of Tomorrow",
+"ar": "طغيان الغد"
+},
+"en": "How many beautiful days have we sacrificed to the preparation for a future we may never experience?",
+"ar": "كم من الأيام الجميلة ضحّينا بها استعدادًا لمستقبل قد لا نعيشه أبدًا؟",
+"theme": "Life & time",
+"special": "",
+"note": "(picture shows كُم)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s323-memories-rich-in-love",
+"n": 323,
+"date": "2027-11-19",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If consciousness continues beyond the body, may the memories we carry be rich in love rather than regret.",
+"ar": "إن استمر الوعي بعد مفارقة الجسد، فلتكن الذكريات التي نحملها غنية بالمحبة لا بالندم.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s324-child-innocence-protection",
+"n": 324,
+"date": "2027-11-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A child's innocence is not an opportunity for control. It is a responsibility entrusted to our protection.",
+"ar": "براءة الطفل ليست فرصة للسيطرة عليه، بل أمانة تقع على عاتقنا مسؤولية حمايتها",
+"theme": "Love & family",
+"special": "World Children's Day",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s325-teacher-between-heart-and-god",
+"n": 325,
+"date": "2027-11-21",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "A genuine spiritual teacher does not place himself between your heart and God.",
+"ar": "المعلم الروحي الصادق لا ينصب نفسه وسيطًا يحول بين قلبك والله.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s326-responsibility-of-freedom",
+"n": 326,
+"date": "2027-11-22",
+"title": {
+"en": "The Responsibility of Freedom",
+"ar": "مسؤولية الحرية"
+},
+"en": "Freedom reveals its greatest difficulty when you can no longer blame anyone else for the direction of your life.",
+"ar": "تكشف الحرية عن أصعب جوانبها حين لا يعود بإمكانك إلقاء اللوم على أحد في المسار الذي تسلكه حياتك",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s327-presence-brings-safety",
+"n": 327,
+"date": "2027-11-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let your presence bring safety to life, not fear.",
+"ar": "اجعل حضورك مصدر أمان للكائنات الحية، لا مصدر خوف.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s328-spirituality-abuse-love-protects",
+"n": 328,
+"date": "2027-11-24",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Never use spirituality to persuade someone to remain in an abusive situation. Love also protects.",
+"ar": "لا تستخدم الروحانية لإقناع إنسان بالبقاء في وضع يتعرض فيه للإساءة، فالمحبة تحمي أيضًا.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s329-weight-of-gratitude",
+"n": 329,
+"date": "2027-11-25",
+"title": {
+"en": "The Weight of Gratitude",
+"ar": "قيمة الامتنان"
+},
+"en": "Never become so accustomed to someone's kindness that you begin to mistake it for their obligation.",
+"ar": "لا تعتد على إحسان أحدهم إليك لدرجة تجعلك تظن أنه واجب عليه",
+"theme": "Kindness & giving",
+"special": "Thanksgiving",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s330-karma-asks-how-power-used",
+"n": 330,
+"date": "2027-11-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Karma does not ask how powerful you are. It asks how you have used your power.",
+"ar": "الكارما لا تسأل عن مقدار قوتك، بل عن كيفية استخدامك لها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s331-wisdom-of-endings",
+"n": 331,
+"date": "2027-11-27",
+"title": {
+"en": "The Wisdom of Endings",
+"ar": "حكمة النهايات"
+},
+"en": "A beautiful chapter does not become a mistake simply because it was never meant to be the entire book.",
+"ar": "لا يصبح الفصل الجميل خطأً لمجرّد أنه لم يكن مقدّرًا له أن يكون الكتاب بأكمله.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s332-chapter-not-judgment",
+"n": 332,
+"date": "2027-11-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Never turn a chapter of someone's life into a judgment of their entire existence.",
+"ar": "لا تجعل فصلًا واحدًا من حياة إنسان حكمًا على وجوده بأكمله.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s333-silence-of-disappointment",
+"n": 333,
+"date": "2027-11-29",
+"title": {
+"en": "The Silence of Disappointment",
+"ar": "صمت الخذلان"
+},
+"en": "When someone stops explaining what hurts them, do not assume you have changed. They may have simply stopped believing that you will.",
+"ar": "حين يتوقّف أحدهم عن شرح ما يؤلمه، فلا تظن أنك تغيّرت، فربما توقف فقط عن الإيمان بأنك ستتغيّر",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s334-arrive-without-titles",
+"n": 334,
+"date": "2027-11-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "We arrive without titles, acquire them during our journey, and leave without taking them with us.",
+"ar": "نأتي بلا ألقاب، ونكتسبها خلال رحلتنا، ثم نرحل دون أن نحملها معنا.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s335-moment-of-anger",
+"n": 335,
+"date": "2027-12-01",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not give a moment of anger the authority to destroy years of love.",
+"ar": "لا تمنح لحظة غضب سلطة تدمير سنوات من المحبة.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s336-well-of-wisdom",
+"n": 336,
+"date": "2027-12-02",
+"title": {
+"en": "The Well of Wisdom",
+"ar": "بئر الحكمة"
+},
+"en": "An empty well teaches us to appreciate the rain, while a full well tests whether we are willing to share the water. (+ Give with an open hand, receive with a grateful heart.)",
+"ar": "تعلّمنا البئر الفارغة أن نقدّر المطر، بينما تختبر البئر الممتلئة استعدادنا لمشاركة الماء مع الآخرين.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s337-same-roots",
+"n": 337,
+"date": "2027-12-03",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The branches may grow in different directions, but they are nourished by the same roots.",
+"ar": "قد تنمو الأغصان في اتجاهات مختلفة، لكنها تتغذى من الجذور ذاتها.",
+"theme": "Nature & earth",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s338-invisible-labor",
+"n": 338,
+"date": "2027-12-04",
+"title": {
+"en": "The Invisible Labor",
+"ar": "الجهد الخفي"
+},
+"en": "Some responsibilities become visible only when the person who quietly carried them is no longer there.",
+"ar": "بعض المسؤوليات لا تظهر للعيان إلا حين يغيب من كان يحملها بصمت.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s339-intelligence-beyond-imagination",
+"n": 339,
+"date": "2027-12-05",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The universe may hold forms of intelligence beyond the reach of our present imagination.",
+"ar": "قد يحتضن الكون أشكالًا من الذكاء تتجاوز حدود خيالنا الحالي.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s340-intelligence-of-the-body",
+"n": 340,
+"date": "2027-12-06",
+"title": {
+"en": "The Intelligence of the Body",
+"ar": "حكمة الجسد"
+},
+"en": "Sometimes the body begins whispering through exhaustion what the mind has been refusing to acknowledge for years.",
+"ar": "أحيانًا يبدأ الجسد بالهمس عبر الإرهاق بما ظلّ العقل يرفض الاعتراف به سنوات طويلة.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s341-once-or-many-times",
+"n": 341,
+"date": "2027-12-07",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Whether we live once or return many times, the responsibility to live wisely remains the same.",
+"ar": "سواء عشنا مرة واحدة أم عدنا مرات عديدة، تبقى مسؤولية العيش بحكمة كما هي.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s342-love-for-the-creator",
+"n": 342,
+"date": "2027-12-08",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Let your love for the Creator be visible in your treatment of creation.",
+"ar": "اجعل محبتك للخالق تتجلى في طريقة معاملتك لخليقته.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "(stray mark after Samadhi)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s343-illusion-of-victory",
+"n": 343,
+"date": "2027-12-09",
+"title": {
+"en": "The Illusion of Victory",
+"ar": "وهم الانتصار"
+},
+"en": "You may win every argument and slowly lose every heart that once enjoyed speaking to you.",
+"ar": "قد تنتصر في كل نقاش، وتخسر تدريجيًا كل قلب كان يستمتع بالحديث معك",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s344-wisdom-of-compassionate-curiosity",
+"n": 344,
+"date": "2027-12-10",
+"title": {
+"en": "The Wisdom of Compassionate Curiosity",
+"ar": "حكمة التساؤل الرحيم"
+},
+"en": "Before asking what is wrong with someone, consider asking what happened to them and what they have been carrying ever since.",
+"ar": "قبل أن تتساءل عمّا يعيب إنسانًا، اسأل عمّا حدث له، وما ظلّ يحمله في داخله منذ ذلك الحين.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s345-beliefs-are-windows",
+"n": 345,
+"date": "2027-12-11",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Beliefs are windows through which we observe reality, not necessarily reality itself.",
+"ar": "المعتقدات نوافذ ننظر من خلالها إلى الواقع، وليست بالضرورة الواقع ذاته.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s346-illusion-of-independence",
+"n": 346,
+"date": "2027-12-12",
+"title": {
+"en": "The Illusion of Independence",
+"ar": "وهم الاستقلال"
+},
+"en": "Before declaring that you built yourself alone, remember the hands that held you when you were too young to stand.",
+"ar": "قبل أن تعلن أنك صنعت نفسك بنفسك، تذكّر الأيدي التي حملتك حين كنت أصغر من أن تقف على قدميك.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s347-unconditional-love",
+"n": 347,
+"date": "2027-12-13",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Unconditional love does not require unconditional tolerance of harmful behavior.",
+"ar": "الحب غير المشروط لا يعني القبول غير المشروط بالسلوك المؤذي.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s348-soul-collects-experiences",
+"n": 348,
+"date": "2027-12-14",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the soul collects experiences across lifetimes, while wisdom teaches it what those experiences mean.",
+"ar": "لعل الروح تجمع التجارب عبر حيوات متعددة، بينما تعلّمها الحكمة معاني تلك التجارب.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s349-peace-courage-without-hatred",
+"n": 349,
+"date": "2027-12-15",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Peace does not require silence in the presence of injustice. It requires courage without hatred.",
+"ar": "السلام لا يقتضي الصمت أمام الظلم، بل يتطلب الشجاعة دون كراهية.",
+"theme": "Inner peace & healing",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s350-patience",
+"n": 350,
+"date": "2027-12-16",
+"title": {
+"en": "Patience · الصبر",
+"ar": ""
+},
+"en": "Some blessings arrive late because your heart needs time to prepare for them.",
+"ar": "بعض النعم تتأخر لأن قلبك يحتاج إلى وقت ليستعد لاستقبالها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s351-heaven-consciousness",
+"n": 351,
+"date": "2027-12-17",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Heaven may be more than a destination. It may be a consciousness in harmony with divine love.",
+"ar": "قد تكون الجنة أكثر من مجرد وجهة، فقد تكون حالة من الوعي المنسجم مع المحبة الإلهية.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s352-integrity-agreement",
+"n": 352,
+"date": "2027-12-18",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Integrity is the agreement between your conscience and your actions.",
+"ar": "النزاهة هي الانسجام بين ضميرك وأفعالك.",
+"theme": "Character & ego",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s353-final-measure-of-a-life",
+"n": 353,
+"date": "2027-12-19",
+"title": {
+"en": "The Final Measure of a Life",
+"ar": "المقياس الأخير للحياة"
+},
+"en": "When your name is spoken after you are gone, will people remember the comfort they found in your presence or the relief they felt in your absence?",
+"ar": "حين يُذكر اسمك بعد رحيلك، هل ستتذكّر الناس الطمأنينة التي وجدوها في حضورك، أم الراحة التي شعروا بها في غيابك؟",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s354-poverty-of-infinity",
+"n": 354,
+"date": "2027-12-20",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Imagine the poverty of infinity if it contained only one expression of beauty. Diversity is the wealth of creation.",
+"ar": "تخيل فقر اللانهاية لو أنها لم تحتوِ إلا على صورة واحدة من الجمال، فالتنوع هو ثروة الخليقة.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s355-addiction-to-being-right",
+"n": 355,
+"date": "2027-12-21",
+"title": {
+"en": "The Addiction to Being Right",
+"ar": "إدمان الصواب"
+},
+"en": "Beware of loving the feeling of being right more than you love discovering the truth.",
+"ar": "احذر أن تحبّ شعورك بأنك على صواب أكثر من حبّك لاكتشاف الحقيقة.",
+"theme": "Love & family",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s356-treasures-experienced",
+"n": 356,
+"date": "2027-12-22",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The world offers countless objects to possess, yet some of life's greatest treasures can only be experienced.",
+"ar": "يقدم العالم أشياء لا تحصى لامتلاكها، لكن بعض أعظم كنوز الحياة لا يمكن إلا أن نعيشها.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s357-do-not-postpone-kindness",
+"n": 357,
+"date": "2027-12-23",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not postpone kindness in the hope of another lifetime. This moment is already an opportunity.",
+"ar": "لا تؤجل فعل الخير على أمل حياة أخرى، فهذه اللحظة فرصة قائمة بذاتها.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s358-legacy-we-leave",
+"n": 358,
+"date": "2027-12-24",
+"title": {
+"en": "The Legacy We Leave · الأثر الذي نتركه",
+"ar": ""
+},
+"en": "One day, everything you own will belong to someone else, but the kindness or cruelty you planted in people's hearts will remain part of your story.",
+"ar": "سيأتي يوم يصبح فيه كل ما تملكه ملكًا لغيرك، لكن ما زرعته في قلوب الناس من لطف أو قسوة سيبقى جزءًا من قصتك.",
+"theme": "Kindness & giving",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s359-spirituality-of-service",
+"n": 359,
+"date": "2027-12-25",
+"title": {
+"en": "The Spirituality of Service",
+"ar": "روحانية الخدمة"
+},
+"en": "Perhaps one of the most beautiful answers to someone's prayer is the moment you decide to help them.",
+"ar": "لعلّ من أجمل صور الاستجابة لدعاء إنسان أن تقرّر أنت في تلك اللحظة أن تمدّ له يد العون.",
+"theme": "Faith & prayer",
+"special": "Season of giving",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s360-compassionate-civilization",
+"n": 360,
+"date": "2027-12-26",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Before searching the heavens for higher civilizations, build a more compassionate civilization here on Earth.",
+"ar": "قبل أن تبحث في السماوات عن حضارات أكثر رقيًا، ابنِ حضارة أكثر رحمة هنا على الأرض.",
+"theme": "Faith & prayer",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s361-wisdom-from-other-lives",
+"n": 361,
+"date": "2027-12-27",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If we have lived other lives, perhaps their greatest treasures are not their memories, but the wisdom they left within us.",
+"ar": "إن كنا قد عشنا حيوات أخرى، فلعل أعظم كنوزها ليست ذكرياتها، بل الحكمة التي تركتها في داخلنا.",
+"theme": "Soul & cosmos",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s362-who-you-choose-now",
+"n": 362,
+"date": "2027-12-28",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The most meaningful question is not who you may have been before, but who you are choosing to become now.",
+"ar": "السؤال الأهم ليس من ربما كنت في الماضي، بل من تختار أن تصبح الآن.",
+"theme": "Truth & thinking",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s363-poverty-of-greed",
+"n": 363,
+"date": "2027-12-29",
+"title": {
+"en": "The Poverty of Greed",
+"ar": "فقر الطمع"
+},
+"en": "A person who can never have enough carries poverty within, regardless of how much wealth surrounds them.",
+"ar": "من لا يعرف الاكتفاء يحمل الفقر في داخله، مهما أحاطت به الثروات.",
+"theme": "Life & time",
+"special": "",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s364-final-question",
+"n": 364,
+"date": "2027-12-30",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the final question is not what you acquired, but what your existence meant to others.",
+"ar": "لعل السؤال الأخير ليس عما امتلكته، بل عما كان يعنيه وجودك للآخرين.",
+"theme": "Truth & thinking",
+"special": "The final question",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "s365-civilization-worthy-of-welcoming",
+"n": 365,
+"date": "2027-12-31",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "May humanity one day become a civilization worthy of welcoming other civilizations: peaceful in its intentions, wise in its intelligence, and loving in its actions.",
+"ar": "عسى أن تصبح البشرية يومًا حضارة جديرة باستقبال حضارات أخرى، مسالمة في نواياها، حكيمة في استخدام ذكائها، ومحبة في أفعالها.",
+"theme": "Soul & cosmos",
+"special": "Closing seed of the year",
+"note": "",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r07-humility-stone",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The higher you rise in life, the more humble your heart should become.",
+"ar": "كلما ارتفعت مكانتك في الحياة، وجب أن يزداد قلبك تواضعًا.",
+"theme": "",
+"special": "",
+"note": "Same saying as #6 (Humility) – second picture",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r143-character-revealed",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Your character is revealed not by how you treat those above you, but by how you treat those who can offer you nothing.",
+"ar": "تتجلى أخلاقك ليس في طريقة معاملتك لمن هم أعلى منك مكانة، بل في معاملتك لمن لا يملكون ما يقدمونه لك.",
+"theme": "",
+"special": "",
+"note": "Nearly the same words as #4 (Respecting Others)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r249-greater-teacher-pain",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "What greater teacher could there be than feeling the pain we once refused to acknowledge in another?",
+"ar": "أي معلّم أعظم من أن نشعر بالألم الذي رفضنا يومًا الاعتراف به لدى الآخرين؟",
+"theme": "",
+"special": "",
+"note": "Near-repeat (hell as pain we caused) – swapped for new #378",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r266-purpose-of-returning",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The purpose of returning would not be to collect more experiences, but to understand them more deeply.",
+"ar": "لن تكون غاية العودة جمع المزيد من التجارب، بل فهمها بعمق أكبر.",
+"theme": "",
+"special": "",
+"note": "Near-repeat (past lives) – swapped for new #373",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r302-heaven-our-origin",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If heaven is our origin, let our behavior become evidence of our remembrance.",
+"ar": "إن كانت السماء أصلنا، فليكن سلوكنا شاهدًا على تذكرنا لهذا الأصل.",
+"theme": "",
+"special": "",
+"note": "Older version – replaced by #372",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r306-civilizations-measure-compassion",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the universe contains civilizations that measure advancement by compassion rather than conquest.",
+"ar": "لعل الكون يحتضن حضارات تقيس تقدمها بالرحمة لا بالغزو.",
+"theme": "",
+"special": "",
+"note": "Near-repeat (civilizations) – swapped for new #376",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r317-exchange-one-illusion",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Do not exchange one illusion for another and call the exchange an awakening.",
+"ar": "لا تستبدل وهمًا بوهم آخر وتسمِّ ذلك يقظة.",
+"theme": "",
+"special": "",
+"note": "Older version – replaced by #370",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r319-beautifully-written",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Never believe something merely because it is beautifully written. Elegant letters can carry ugly intentions.",
+"ar": "لا تصدق شيئًا لمجرد أنه مكتوب بأسلوب جميل، فقد تحمل الحروف الأنيقة نوايا قبيحة.",
+"theme": "",
+"special": "",
+"note": "Older version – replaced by #369",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r325-logic-of-heart-cruelty",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "The logic of the heart does not excuse cruelty. It teaches us to confront cruelty without becoming cruel.",
+"ar": "منطق القلب لا يبرر القسوة، بل يعلّمنا كيف نواجهها دون أن نصبح قساة.",
+"theme": "",
+"special": "",
+"note": "Older version – replaced by #371",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r326-win-argument-lose-love",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Intelligence asks how to win an argument. The wisdom of the heart asks whether the argument is worth losing love over.",
+"ar": "يسأل الذكاء كيف ينتصر في الجدال، بينما تسأل حكمة القلب إن كان الجدال يستحق خسارة المحبة.",
+"theme": "",
+"special": "",
+"note": "Nearly the same idea as #37 (The Illusion of Victory)",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r329-aggression-not-strength",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Aggression is not evidence of strength. Sometimes it reveals an inability to manage one's own emotions.",
+"ar": "العدوان ليس دليلًا على القوة، بل قد يكشف أحيانًا عن العجز عن ضبط المشاعر.",
+"theme": "",
+"special": "",
+"note": "Near-repeat (aggression) – swapped for new #377",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r334-inherited-thoughts",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Not every thought you carry originated within you. Some were inherited before you learned how to question.",
+"ar": "ليست كل فكرة تحملها قد نشأت في داخلك، فبعض الأفكار ورثتها قبل أن تتعلم كيف تتساءل.",
+"theme": "",
+"special": "",
+"note": "Near-repeat (inherited beliefs) – swapped for new #375",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r360-possess-temporary-things",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "How strange that humanity spends so much of its temporary existence trying to possess temporary things permanently.",
+"ar": "كم هو غريب أن تقضي البشرية جزءًا كبيرًا من وجودها المؤقت في محاولة امتلاك أشياء مؤقتة بصورة دائمة.",
+"theme": "",
+"special": "",
+"note": "Near-repeat (possessions) – swapped for new #374",
+"w": 1792,
+"h": 1008
+},
+{
+"key": "r900-flowers-garden-of-eternity",
+"n": null,
+"date": "",
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps we are flowers in the garden of eternity, given only a brief season to leave our fragrance in the souls of others.",
+"ar": "لعلّنا أزهارٌ في حديقة الخلود، مُنحنا موسمًا قصيرًا لنترك عبيرنا في أرواح الآخرين.",
+"theme": "",
+"special": "",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408,
+"reserve": true
+},
+{
+"key": "r901-fragrance-follows-into-eternity",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "What if the fragrance we leave in the hearts of others is the only perfume that follows us into eternity?",
+"ar": "ماذا لو كان العبير الذي نتركه في قلوب الآخرين هو العطر الوحيد الذي يرافقنا إلى الأبدية؟",
+"theme": "",
+"special": "",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "r902-mothers-prayer-beyond-last-star",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "If love could be measured by the distance it travels, a mother's prayer would reach beyond the last star.",
+"ar": "لو كان الحبّ يُقاس بالمسافات التي يقطعها، لبلغ دعاء الأمّ ما وراء آخر نجمة.",
+"theme": "",
+"special": "",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "r903-souls-like-familiar-fragrance",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Some souls arrive like a familiar fragrance, awakening memories of a home we cannot remember visiting.",
+"ar": "تأتي بعض الأرواح كعبيرٍ مألوف، فتوقظ فينا ذكريات وطنٍ لا نذكر أنّنا زرناه يومًا.",
+"theme": "",
+"special": "",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
+},
+{
+"key": "r904-heart-no-bones",
+"n": null,
+"date": "",
+"reserve": true,
+"title": {
+"en": "",
+"ar": ""
+},
+"en": "Perhaps the heart was given no bones so that it could learn to bend without breaking and expand without limits.",
+"ar": "لعلَّ القلب خُلق بلا عظام ليتعلّم كيف يلين دون أن ينكسر، وكيف يتّسع بلا حدود.",
+"theme": "",
+"special": "",
+"note": "Added Dec 17 2026 – waiting for a day",
+"w": 1408,
+"h": 1408
+}
+]
+}

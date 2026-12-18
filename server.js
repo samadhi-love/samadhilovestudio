@@ -49,6 +49,8 @@ import { addShare, refreshCommunity, MAX_SHARE_UPLOAD } from "./lib/community.js
 import { readBody, parseForm, one } from "./lib/forms.js";
 import { refreshSongs, visibleSongs } from "./lib/songs.js";
 import { loadZodiac, readZodiacFile, signFor } from "./lib/zodiac.js";
+import { loadSeedChanges, seedOn, readSeedFile, builtInImageFile, shownSeeds } from "./lib/seeds.js";
+import { seedsPage } from "./lib/pages.js";
 import { handleZodiacRead, todaysMessages } from "./lib/ai/zodiac-reader.js";
 import { replacementFile } from "./lib/replacements.js";
 import { safeCandidatePath } from "./lib/pictures.js";
@@ -63,6 +65,8 @@ const isPublic = process.env.SITE_PUBLIC === "true";
 
 const files = {
   "/zodiac.css": ["public/zodiac.css", "text/css; charset=utf-8"],
+  "/seeds.css": ["public/seeds.css", "text/css; charset=utf-8"],
+  "/seeds.js": ["public/seeds.js", "text/javascript; charset=utf-8"],
   "/images/zodiac/aries.webp": ["public/images/zodiac/aries.webp", "image/webp"],
   "/images/zodiac/taurus.webp": ["public/images/zodiac/taurus.webp", "image/webp"],
   "/images/zodiac/gemini.webp": ["public/images/zodiac/gemini.webp", "image/webp"],
@@ -498,9 +502,46 @@ export async function handle(req, res) {
   if (gate === "wait") return send(res, 429, "Too many wrong passwords. Please wait 15 minutes and try again.", "text/plain; charset=utf-8", { "Retry-After": "900", "Cache-Control": "no-store" });
   if (gate === "ask") return send(res, 401, pages.askPassword(), undefined, { "WWW-Authenticate": 'Basic realm="SAMADHI LOVE private preview", charset="UTF-8"', "Cache-Control": "no-store" });
   if (pathname.startsWith("/music/api/")) return handleSongStats(req, res, pathname, send, await getAiStore());
+  // Samadhi (Dec 17, 2026): 365 Seeds of Light. A seed is never shown to visitors before its own day.
+  const sd = /^\/well-of-wisdom\/seeds(?:\/(find|\d{4}-\d{2}-\d{2}))?$/.exec(pathname);
+  if (sd) {
+    const owner = signedIn(req);
+    await loadSeedChanges({ force: owner }).catch(() => null);
+    const noStore = { "Cache-Control": "private, no-store", "Vary": "Cookie" };
+    let selected = null, notice = "";
+    if (sd[1] === "find") {
+      const d = String(url.searchParams.get("date") || "");
+      const hit = seedOn(d, { owner });
+      if (hit) return send(res, 303, "", "text/plain; charset=utf-8", { Location: "/well-of-wisdom/seeds/" + d, ...noStore });
+      notice = /^\d{4}-\d{2}-\d{2}$/.test(d) ? `There is no seed to show for ${d} yet. Seeds appear on their own day; try another date.` : "Please choose a date.";
+    } else if (sd[1]) {
+      selected = seedOn(sd[1], { owner });
+      if (!selected) return send(res, 404, pages.notFound(), undefined, noStore);
+    }
+    setRequest(origin, pathname);
+    return send(res, 200, seedsPage({ selected, owner, notice }), undefined, owner || notice ? noStore : { "Cache-Control": "public, max-age=60", "Vary": "Cookie" });
+  }
+  if (pathname.startsWith("/images/seeds/")) {
+    const name = pathname.slice("/images/seeds/".length), file = builtInImageFile(name);
+    if (!file) return send(res, 404, pages.notFound());
+    // A seed's picture is only sent once its day has come (Samadhi always sees them).
+    const seedKey = name.replace(/(\.sm)?\.webp$/, "");
+    const owner = signedIn(req);
+    if (!owner) { await loadSeedChanges().catch(() => null); if (!shownSeeds().some((x) => x.key === seedKey && !x.art)) return send(res, 404, pages.notFound(), undefined, { "Cache-Control": "no-store" }); }
+    try {
+      const body = await readFile(path.join(root, file));
+      return send(res, 200, body, "image/webp", { "Cache-Control": "public, max-age=604800" });
+    } catch { return send(res, 404, pages.notFound()); }
+  }
+  if (pathname.startsWith("/seed-media/")) {
+    const file = await readSeedFile(pathname.slice("/seed-media/".length)).catch(() => null);
+    if (!file) return send(res, 404, pages.notFound());
+    return send(res, 200, file.bytes, file.type, { "Cache-Control": "public, max-age=31536000, immutable" });
+  }
   // Samadhi (Dec 15, 2026): the Well of Wisdom, its one shared feed, and its uploaded files.
   if (pathname === "/well-of-wisdom" || /^\/well-of-wisdom\/wow-\d{4,6}$/.test(pathname) || pathname === "/api/wisdom.json") {
     let feed;
+    await loadSeedChanges().catch(() => null);
     try { feed = await wisdomFeed(); } catch (err) { console.error("Well of Wisdom:", err.message); feed = { wisdom: [], daily: null, today: "" }; }
     if (pathname === "/api/wisdom.json") return send(res, 200, JSON.stringify(feed), "application/json; charset=utf-8", { "Cache-Control": isPublic ? "public, max-age=120" : "no-store" });
     setRequest(origin, pathname);
