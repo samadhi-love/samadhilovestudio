@@ -2366,7 +2366,7 @@ html[dir="rtl"] body { overflow-x: clip; }
 @media(max-width:640px){.orient-card{padding:20px 14px}.or-steps{grid-template-columns:repeat(2,1fr)}.wl-step{grid-template-columns:1fr;text-align:center}.wl-step .or-pic{margin:0 auto}}
 
 /* The welcome plaque on the home page (Samadhi's Grok plaque, Dec 17 2026). The plaque grows with its words. */
-.plq{container-type:inline-size;position:relative;aspect-ratio:1792/1008;background:url(/images/welcome/plaque-wide.webp) center/100% 100% no-repeat;max-width:1180px;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
+.plq{container-type:inline-size;position:relative;aspect-ratio:1792/1008;background:url(/images/welcome/plaque-wide-2.webp) center/100% 100% no-repeat;max-width:1180px;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
 .plq-in{padding:18% 13% 12.4%;text-align:center;color:#f6e7c4;text-shadow:0 1px 2px rgba(0,0,0,.85)}
 .plq h2{font-family:var(--display);font-size:3cqw;line-height:1.1;margin:0;color:#f4cf7a;text-shadow:0 2px 0 #4a3510,0 3px 6px rgba(0,0,0,.7)}
 .plq h2 span{color:#9db7ff;text-shadow:0 2px 0 #10224a,0 3px 6px rgba(0,0,0,.7)}
@@ -2382,7 +2382,7 @@ html[dir="rtl"] body { overflow-x: clip; }
 .plq-full{display:inline-block;font-family:var(--display);color:#fff3d8;font-size:1.15cqw;border:1px solid rgba(242,196,109,.7);border-radius:999px;padding:.3cqw 1.5cqw;text-decoration:none;background:rgba(0,0,0,.25)}
 .plq-full:hover,.plq-full:focus,.plq .or-go:hover{color:#fff;border-color:#f4cf7a;text-decoration:underline}
 @media(max-width:900px){
-.plq{aspect-ratio:1008/1792;background-image:url(/images/welcome/plaque-tall.webp);max-width:520px}
+.plq{aspect-ratio:1008/1792;background-image:url(/images/welcome/plaque-tall-2.webp);max-width:520px}
 .plq-in{padding:38% 17% 25%}
 .plq h2{font-size:7.6cqw}.plq-sub{font-size:3.4cqw;margin:1.2cqw 0 3cqw}.plq-lead{font-size:3.4cqw;margin-bottom:3cqw}
 .plq-lead br{display:none}
