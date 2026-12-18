@@ -391,7 +391,7 @@ async function createMusic(request: Request) {
     if(input.autoTitle===true&&draft.notes.lyrics.trim()){const suggested=titlesFromLyrics(draft.notes.lyrics)[0];if(suggested)draft.name=suggested;}
     let falInput:FalInput|undefined;
     if(useFal){
-      try{falInput=falSongInput({prompt,lyrics:draft.notes.lyrics,voice,genres,instruments,arrangement,duration,language:languageProfile?.resolved??"en",dialect:languageProfile?.dialect?musicDialects[languageProfile.dialect]:undefined,instrumental,versions:input.versions===1?1:2,negativeStyle,spark:input.spark});}
+      try{falInput=falSongInput({prompt,lyrics:draft.notes.lyrics,voice,genres,instruments,arrangement,duration,language:languageProfile?.resolved??"en",dialect:languageProfile?.dialect?musicDialects[languageProfile.dialect]:undefined,instrumental,versions:input.versions===2?2:1,negativeStyle,spark:input.spark});}
       catch(error){
         engineNotice=error instanceof Error?error.message:"ACE-Step cannot use these inputs. Using ElevenLabs.";
         if(!key)return problem(engineNotice+(studioFunded?" Your credits were returned.":" Connect ElevenLabs for this song."),400);

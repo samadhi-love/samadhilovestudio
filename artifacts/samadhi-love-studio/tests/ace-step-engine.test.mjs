@@ -69,7 +69,7 @@ const input={action:"song",title:"Light",prompt:"Hopeful soul with piano",lyrics
 const request=(body=input)=>new Request("https://studio.test/api/studio/create",{method:"POST",headers:{"Content-Type":"application/json",origin:"https://studio.test"},body:JSON.stringify(body)});
 test("owner defaults to thinking ACE-Step; two outputs save as private FLAC takes with completed receipts",async()=>{
   const {state,objects}=fixture();
-  const response=await api.create(request()),body=await response.json();
+  const response=await api.create(request({...input,versions:2})),body=await response.json();
   assert.equal(response.status,200,JSON.stringify(body));assert.equal(body.songIds.length,2);
   assert.equal(state.eleven.length,0);assert.equal(state.fal.filter(c=>c.method==="POST").length,1);
   const paid=state.fal[0].input;assert.equal(paid.num_outputs,2);assert.equal(paid.thinking,true);assert.equal(paid.duration,30);assert.equal(paid.vocal_language,"en");assert.equal(paid.enable_safety_checker,true);
@@ -113,15 +113,20 @@ for(const scenario of [{submitStatus:503},{networkFailure:true},{resultFailure:t
     assert.equal(state.studio.data.songs[0].creationDraft,true);assert.equal(state.studio.data.songs[0].notes.lyrics,input.lyrics);
   });
 }
+test("one song per Begin is the default (18 Dec 2026); a second take only when asked for",async()=>{
+  const {state}=fixture();const response=await api.create(request()),body=await response.json();
+  assert.equal(response.status,200,JSON.stringify(body));assert.equal(body.songIds.length,1);
+  assert.equal(state.fal.find(c=>c.input).input.num_outputs,1);
+});
 test("partial two-output result keeps the first take and reports the missing one without replay",async()=>{
-  const {state}=fixture({outputs:1});const response=await api.create(request()),body=await response.json();
+  const {state}=fixture({outputs:1});const response=await api.create(request({...input,versions:2})),body=await response.json();
   assert.equal(response.status,200);assert.equal(body.songIds.length,1);assert.match(body.warning,/fewer takes/);assert.equal(state.fal.filter(c=>c.method==="POST").length,1);
 });
 test("private downloads remain recoverable after final library conflicts",async()=>{
   const {state,objects}=fixture();
   const original=state.env.BUCKET.put;
   state.env.BUCKET.put=async(...args)=>{const result=await original(...args);if(args[0].startsWith("songs/"))state.writeConflict=true;return result;};
-  const response=await api.create(request());assert.equal(response.status,502);
+  const response=await api.create(request({...input,versions:2}));assert.equal(response.status,502);
   assert.equal([...objects.keys()].filter(k=>k.startsWith("songs/")).length,2);
   assert.equal([...objects.keys()].filter(k=>k.startsWith("private/recovery/")).length,2);
 });

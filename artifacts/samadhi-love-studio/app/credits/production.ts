@@ -40,7 +40,8 @@ export async function productionDescription(owner: string, route: string, input:
     } else seconds = 0; // Do not invent measured duration for personal-account uploads.
   }
   // Studio-funded songs run two ACE-Step takes unless one is chosen; the price follows the takes.
-  const takes: 1 | 2 = operation === "music" && input.versions === 1 ? 1 : 2;
+  // One song per Begin by default (owner decision, 18 Dec 2026); a second take only when asked for.
+  const takes: 1 | 2 = operation === "music" && input.versions === 2 ? 2 : 1;
   return { operation, seconds: Math.ceil(seconds), takes };
 }
 export async function quoteProduction(owner: string, route: string, input: Record<string, unknown>): Promise<CreditQuote> {

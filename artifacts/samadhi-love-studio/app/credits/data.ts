@@ -5,10 +5,10 @@
  * priceCents is the exact Stripe amount, so checkout never compares floating-point dollars.
  */
 export const plans = {
-  free: { name: "Explorer", price: 0, priceCents: 0, credits: 60, concurrent: 1, daily: 3, musicSeconds: 360, makes: "1 song (2 takes) and its lyric video, once, free" },
-  creator: { name: "Starter", price: 4.99, priceCents: 499, credits: 400, concurrent: 1, daily: 20, musicSeconds: 360, makes: "About 8 songs, or 4 songs and 1 short music video, every month" },
-  pro: { name: "Creator", price: 9.99, priceCents: 999, credits: 900, concurrent: 2, daily: 60, musicSeconds: 360, makes: "About 18 songs, or 10 songs and 2 short music videos, every month" },
-  studio: { name: "Pro", price: 19.99, priceCents: 1999, credits: 2000, concurrent: 3, daily: 100, musicSeconds: 360, makes: "About 40 songs, or 24 songs and 5 short music videos, every month" },
+  free: { name: "Explorer", price: 0, priceCents: 0, credits: 60, concurrent: 1, daily: 3, musicSeconds: 360, makes: "2 songs and their lyric videos, once, free" },
+  creator: { name: "Starter", price: 4.99, priceCents: 499, credits: 400, concurrent: 1, daily: 20, musicSeconds: 360, makes: "About 16 songs, or 8 songs and 1 short music video, every month" },
+  pro: { name: "Creator", price: 9.99, priceCents: 999, credits: 900, concurrent: 2, daily: 60, musicSeconds: 360, makes: "About 36 songs, or 20 songs and 2 short music videos, every month" },
+  studio: { name: "Pro", price: 19.99, priceCents: 1999, credits: 2000, concurrent: 3, daily: 100, musicSeconds: 360, makes: "About 80 songs, or 48 songs and 5 short music videos, every month" },
 } as const;
 /** One-time credit top-ups for members who run out. Top-up credits never expire; monthly credits renew each billing month. */
 export const topUps = {
@@ -24,7 +24,7 @@ export type Operation = "music" | "lyrics" | "captions" | "stems" | "voice" | "p
 export const visualOperations: readonly Operation[] = ["picture", "clip", "singing"];
 /** 1-cent credits, approved by the owner on 2 Dec 2026: 10 a scene picture, 100 a 4-second moving clip, 20 a second of singing shot. */
 export const visualPrices = { picture: 10, clip: 100, singingPerSecond: 20 } as const;
-/** A song (two takes on the Studio's ACE-Step engine) is 50 credits per three minutes; one take is half. */
+/** A song is one take by default (18 Dec 2026): 25 credits per three minutes; a second take, when asked for, doubles it. */
 export const songPrice = { twoTakesPerThreeMinutes: 50, minimum: 5 } as const;
 export const operationNames: Record<Operation, string> = { music: "Song generation", lyrics: "Lyric planning", captions: "Caption processing", stems: "Stem separation", voice: "Voice design", picture: "Scene picture", clip: "Moving clip", singing: "Singing shot" };
 export function creditPrice(operation: Operation, seconds: number, takes: 1 | 2 = 2) {
