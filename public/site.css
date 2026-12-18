@@ -2339,20 +2339,28 @@ html[dir="rtl"] body { overflow-x: clip; }
 .ww-inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 8px 4px 0; }
 .zf-music-link { margin: 18px auto 0; text-align: center; }
 
-/* "Welcome. A three-minute orientation." (Samadhi, Dec 17 2026) */
+/* Welcome to Samadhi Love (Samadhi, Dec 17 2026): the home-page card and the /welcome page */
 .orient{margin:10px auto 34px}
 .orient-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 28px;box-shadow:0 10px 40px rgba(0,0,0,.4);text-align:center}
-.orient-card h2{font-family:var(--display);color:var(--gold);font-size:clamp(1.35rem,3vw,1.9rem);margin:.2rem 0 .6rem}
-.or-lead,.or-close{font-family:Georgia,serif;font-style:italic;color:var(--ink-strong);line-height:1.7;margin:0 auto 18px}
-.or-steps{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:left}
-.or-step{position:relative;background:#0d0b08;border:1px solid var(--line);border-radius:14px;padding:16px 14px 14px;display:flex;flex-direction:column}
-.or-step h3{font-family:var(--display);color:var(--gold);font-size:1rem;margin:4px 0 6px}
-.or-step p{margin:0 0 8px;color:var(--ink-soft);font-size:.95rem;line-height:1.55}
-.or-step ul{margin:0 0 10px;padding-left:18px;font-size:.95rem}.or-step ul a{color:var(--ink-strong)}
-.or-step p a{color:var(--ink-strong)}
-.or-n{display:inline-flex;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);align-items:center;justify-content:center;font-family:var(--display);font-size:.9rem}
-.or-go{margin-top:auto;color:var(--gold);font-size:.92rem;text-decoration:none}
-.or-go:hover,.or-go:focus{text-decoration:underline}
-.or-close b{color:var(--gold);font-style:normal}.or-sign{color:var(--gold);margin:0}
-@media(max-width:900px){.or-steps{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.orient-card{padding:20px 16px}.or-steps{grid-template-columns:1fr}}
+.orient-card h2#orient-h{font-family:var(--display);color:var(--gold);font-size:clamp(1.4rem,3vw,2rem);margin:.2rem 0 .1rem}
+.or-sub{color:var(--ink-soft);font-style:italic;margin:0 0 14px}
+.or-lead,.or-close,.or-open{font-family:Georgia,serif;font-style:italic;color:var(--ink-strong);line-height:1.75;margin:0 auto 18px;max-width:680px}
+.or-open{font-style:normal}.or-open b{color:var(--gold);font-weight:400}
+.or-steps{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;text-align:center}
+.or-step{background:#0d0b08;border:1px solid var(--line);border-radius:14px;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center}
+.or-pic{width:100%;max-width:200px;height:auto;aspect-ratio:470/435;object-fit:cover;border-radius:8px;display:block;margin:0 auto 6px}
+.or-step h3{font-family:var(--display);color:var(--gold);font-size:.98rem;margin:4px 0 6px;line-height:1.3}
+.or-step p{margin:0 0 8px;color:var(--ink-soft);font-size:.92rem;line-height:1.5}.or-step p a{color:var(--ink-strong)}
+.or-n{display:inline-flex;width:24px;height:24px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);align-items:center;justify-content:center;font-family:var(--display);font-size:.8rem;vertical-align:middle}
+.or-go{margin-top:auto;color:var(--gold);font-size:.92rem;text-decoration:none}.or-go:hover,.or-go:focus{text-decoration:underline}
+.or-sign{color:var(--gold);margin:0}
+.welcome{max-width:900px;margin:0 auto 40px}.wl-card{text-align:left}.wl-card .or-open,.wl-card>.or-lead{text-align:center}
+.wl-step{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center;border-top:1px solid var(--line);padding:22px 0}
+.wl-step .or-pic{max-width:220px}
+.wl-step h2,.wl-before h2{font-family:var(--display);color:var(--gold);font-size:1.3rem;margin:0 0 10px}
+.wl-step p,.wl-before p{color:var(--ink);line-height:1.75;margin:0 0 10px}.wl-step a{color:var(--ink-strong)}.wl-step .or-go{color:var(--gold)}
+.wl-before{border-top:1px solid var(--line);padding-top:22px;text-align:center}
+.wl-love{font-family:var(--display);color:var(--gold);font-size:1.25rem;margin-top:16px!important}
+.wl-motto{font-style:italic;color:var(--ink-soft)}.wl-motto span{display:block;font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.2rem;color:var(--ink-strong);text-align:center}
+@media(max-width:1000px){.or-steps{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.orient-card{padding:20px 14px}.or-steps{grid-template-columns:repeat(2,1fr)}.wl-step{grid-template-columns:1fr;text-align:center}.wl-step .or-pic{margin:0 auto}}
