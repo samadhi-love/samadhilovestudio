@@ -38,6 +38,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { pages, sitemapXml, robotsTxt, setRequest, sharePage, libraryTabRedirect } from "./lib/pages.js";
 import { handleSongSharing } from "./lib/song-sharing.js";
+import { handleCreationsFeed } from "./lib/creations-feed.js";
 import { scheduleAudioUploadCleanup } from "./lib/song-uploads.js";
 import { openStoredSong } from "./lib/song-upload-storage.js";
 import { handleVisitorGuide, syncGuideSwitch } from "./lib/ai/visitor-guide.js";
@@ -539,6 +540,8 @@ export async function handle(req, res) {
     if (!file) return send(res, 404, pages.notFound());
     return send(res, 200, file.bytes, file.type, { "Cache-Control": "public, max-age=31536000, immutable" });
   }
+  // Samadhi (Dec 18, 2026): his SAMADHI CREATIONS app reads his songs (read only, his signed-in app only).
+  if (pathname === "/api/creations/songs") return handleCreationsFeed(req, res, { origin, send });
   // Samadhi (Dec 15, 2026): the Well of Wisdom, its one shared feed, and its uploaded files.
   if (pathname === "/well-of-wisdom" || /^\/well-of-wisdom\/wow-\d{4,6}$/.test(pathname) || pathname === "/api/wisdom.json") {
     let feed;
