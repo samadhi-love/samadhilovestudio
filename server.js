@@ -66,7 +66,7 @@ const isPublic = process.env.SITE_PUBLIC === "true";
 const files = {
   "/zodiac.css": ["public/zodiac.css", "text/css; charset=utf-8"],
   "/seeds.css": ["public/seeds.css", "text/css; charset=utf-8"],
-  ...Object.fromEntries(["music", "well", "teaching", "create", "library", "plaque-wide", "plaque-tall", "m-music", "m-well", "m-teaching", "m-create", "m-library", "motto-plaque"].map((k) => [`/images/welcome/${k}.webp`, [`public/images/welcome/${k}.webp`, "image/webp"]])),
+  ...Object.fromEntries(["music", "well", "teaching", "create", "library", "plaque-wide", "plaque-tall", "m-music", "m-well", "m-teaching", "m-create", "m-library", "motto-plaque", "doors-plaque"].map((k) => [`/images/welcome/${k}.webp`, [`public/images/welcome/${k}.webp`, "image/webp"]])),
   "/seeds.js": ["public/seeds.js", "text/javascript; charset=utf-8"],
   "/images/zodiac/aries.webp": ["public/images/zodiac/aries.webp", "image/webp"],
   "/images/zodiac/taurus.webp": ["public/images/zodiac/taurus.webp", "image/webp"],
