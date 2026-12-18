@@ -342,7 +342,7 @@ ${revision.lyrics}
 - ${revision.issues.join("\n- ")}
 Answer in the same format.` });
   }
-  return { model: options.model || songwriterModel, max_tokens: 2500, temperature: 0.9, system: songwriterSystem, messages };
+  return { model: options.model || songwriterModel, max_tokens: 2500, system: songwriterSystem, messages };
 }
 var tag = (text, name) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i").exec(text)?.[1]?.trim() ?? "";
 function parseSongwriter(text) {
