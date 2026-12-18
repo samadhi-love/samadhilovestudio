@@ -2364,3 +2364,31 @@ html[dir="rtl"] body { overflow-x: clip; }
 .wl-motto{font-style:italic;color:var(--ink-soft)}.wl-motto span{display:block;font-family:'Amiri','Noto Naskh Arabic',serif;font-size:1.2rem;color:var(--ink-strong);text-align:center}
 @media(max-width:1000px){.or-steps{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.orient-card{padding:20px 14px}.or-steps{grid-template-columns:repeat(2,1fr)}.wl-step{grid-template-columns:1fr;text-align:center}.wl-step .or-pic{margin:0 auto}}
+
+/* The welcome plaque on the home page (Samadhi's Grok plaque, Dec 17 2026). The plaque grows with its words. */
+.plq{container-type:inline-size;position:relative;aspect-ratio:1792/1008;background:url(/images/welcome/plaque-wide.webp) center/100% 100% no-repeat;max-width:1180px;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
+.plq-in{padding:9.6% 13% 11.2%;text-align:center;color:#f6e7c4;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.plq h2{font-family:var(--display);font-size:3cqw;line-height:1.1;margin:0;color:#f4cf7a;text-shadow:0 2px 0 #4a3510,0 3px 6px rgba(0,0,0,.7)}
+.plq h2 span{color:#9db7ff;text-shadow:0 2px 0 #10224a,0 3px 6px rgba(0,0,0,.7)}
+.plq-sub{font-family:Georgia,serif;font-style:italic;font-size:1.2cqw;margin:.3cqw 0 .7cqw;color:#f1dca8}
+.plq-lead{font-family:Georgia,serif;font-size:1.15cqw;line-height:1.45;margin:0 0 .8cqw}
+.plq-rows{list-style:none;margin:0 auto;padding:0;max-width:94%;text-align:left}
+.plq-row{display:grid;grid-template-columns:2.7cqw 1fr auto;gap:1cqw;align-items:center;padding:.2cqw 0;border-top:1px solid rgba(242,196,109,.35);font-size:1.12cqw;line-height:1.3}
+.plq-row:last-child{border-bottom:1px solid rgba(242,196,109,.35)}
+.plq-medal{width:2.7cqw;height:2.7cqw;display:block}
+.plq-text b{color:#f4cf7a;font-weight:600}.plq-text a{color:#fff3d8}
+.plq .or-go{margin:0;color:#f4cf7a;font-family:var(--display);font-size:1.12cqw;white-space:nowrap}
+.plq-close{font-family:var(--display);color:#f4cf7a;font-size:1.4cqw;margin:.7cqw 0 .4cqw}
+.plq-full{display:inline-block;font-family:var(--display);color:#fff3d8;font-size:1.15cqw;border:1px solid rgba(242,196,109,.7);border-radius:999px;padding:.3cqw 1.5cqw;text-decoration:none;background:rgba(0,0,0,.25)}
+.plq-full:hover,.plq-full:focus,.plq .or-go:hover{color:#fff;border-color:#f4cf7a;text-decoration:underline}
+@media(max-width:900px){
+.plq{aspect-ratio:1008/1792;background-image:url(/images/welcome/plaque-tall.webp);max-width:520px}
+.plq-in{padding:25% 16% 28%}
+.plq h2{font-size:7.6cqw}.plq-sub{font-size:3.4cqw;margin:1.2cqw 0 3cqw}.plq-lead{font-size:3.4cqw;margin-bottom:3cqw}
+.plq-lead br{display:none}
+.plq-rows{max-width:100%}
+.plq-row{grid-template-columns:9cqw 1fr;gap:3cqw;font-size:3.7cqw;padding:2.2cqw 0}
+.plq-short{display:none}
+.plq-medal{width:9cqw;height:9cqw;grid-row:span 2}
+.plq .or-go{grid-column:2;font-size:3.4cqw}
+.plq-close{font-size:4cqw;margin:3cqw 0 2cqw}.plq-full{font-size:3.6cqw;padding:1.5cqw 4cqw}}
