@@ -217,7 +217,7 @@ var falMusicModel = "fal-ai/ace-step-1.5";
 var path = "/" + falMusicModel;
 var client = { request: falRequest, media: falMediaRequest, wait: (ms) => new Promise((r) => setTimeout(r, ms)), now: () => Date.now() };
 var falLyricModel = "openrouter/router";
-var falLyricWriter = "google/gemini-2.5-flash";
+var falLyricWriter = "google/gemini-3.8-flash";
 var lyricPath = "/" + falLyricModel;
 function falLyricRequest(input) {
   const minutes = Math.max(0.5, Math.min(6, input.duration / 60));
@@ -238,7 +238,7 @@ function falLyricRequest(input) {
     input.arrangement && `Follow this section order and these cues:
 ${input.arrangement}`
   ].filter(Boolean).join("\n").slice(0, 4e3);
-  return { prompt, system_prompt, model: falLyricWriter, temperature: 0.9, max_tokens: 1500 };
+  return { prompt, system_prompt, model: falLyricWriter, temperature: 0.9, max_tokens: 4e3 };
 }
 function cleanFalLyrics(output) {
   const lines = output.replace(/\r/g, "").replace(/^```[^\n]*\n?|```$/gm, "").split("\n").map((line) => line.replace(/^\*\*(\[.+\])\*\*$/, "$1").trimEnd());
@@ -342,7 +342,7 @@ ${revision.lyrics}
 - ${revision.issues.join("\n- ")}
 Answer in the same format.` });
   }
-  return { model: options.model || songwriterModel, max_tokens: 2500, system: songwriterSystem, messages };
+  return { model: options.model || songwriterModel, max_tokens: 8e3, system: songwriterSystem, messages };
 }
 var tag = (text, name) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i").exec(text)?.[1]?.trim() ?? "";
 function parseSongwriter(text) {
@@ -377,7 +377,7 @@ async function askClaude(key, body, fetcher) {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(6e4)
+    signal: AbortSignal.timeout(15e4)
   }).catch(() => null);
   console.log(JSON.stringify({ level: response?.ok ? "info" : "warn", event: "songwriter.call", status: response?.status ?? 0, ms: Date.now() - started }));
   if (!response?.ok) throw new Error("The Songwriter could not answer.");
