@@ -238,7 +238,7 @@ function falLyricRequest(input) {
     input.arrangement && `Follow this section order and these cues:
 ${input.arrangement}`
   ].filter(Boolean).join("\n").slice(0, 4e3);
-  return { prompt, system_prompt, model: falLyricWriter, temperature: 0.9, max_tokens: 4e3 };
+  return { prompt, system_prompt, model: falLyricWriter, reasoning: true, temperature: 0.9, max_tokens: 4e3 };
 }
 function cleanFalLyrics(output) {
   const lines = output.replace(/\r/g, "").replace(/^```[^\n]*\n?|```$/gm, "").split("\n").map((line) => line.replace(/^\*\*(\[.+\])\*\*$/, "$1").trimEnd());
