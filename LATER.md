@@ -4,7 +4,7 @@ Everything Samadhi and Claude agreed to do "later", in one place, so nothing dep
 **Every Claude working on the Studio or the website: read this first, add to it when something is postponed,
 and tick items off (with the date) when they are done. Never delete an item without Samadhi's OK.**
 
-Last updated: 15 Dec 2026.
+Last updated: 18 Dec 2026.
 
 ## Waiting for Samadhi's decision
 
@@ -71,6 +71,11 @@ Stage 1 (record → MP4 → Save to Photos) built 15 Dec 2026. Still to do:
 - [ ] Publish only from one Claude at a time; pull the latest from GitHub before any change.
 
 ## Done (keep for the record)
+
+- [x] 18 Dec: Phase 0 of the build plan: outdated Create/phone-dock tests matched to the 14-15 Dec design, 3 lint errors fixed,
+  Admin page wording updated for Studio credits. Full suite 68/68 groups, 585/585 tests, lint 0 errors.
+- [ ] 18 Dec, Samadhi to confirm: Replit Deployments -> Secrets -> STUDIO_PUBLIC_ORIGIN = https://versualstudio.com
+  (.replit still says samadhi-love-studio.replit.app; update it after confirming).
 
 - [x] 8 Dec: Plans and Membership Notice pages were unreadable (pale text on white cards: two themes clashing). Fixed with the dark look; checked by screenshots.
 

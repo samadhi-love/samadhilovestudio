@@ -2511,7 +2511,7 @@ function LyricVideoProContent(props: Props) {
                         }}/>
                       <button type="button" className="lvp-music-video-cta" data-testid="button-open-music-video" disabled={busy} onClick={openMusicVideo}>
                         <span aria-hidden="true">🎬</span>
-                        <span><strong>Make a music video</strong><small>Real scenes that tell your song's story · your own photos · singing shots · lyrics on or off</small></span>
+                        <span><strong>Make a music video</strong><small>Real scenes that tell your song&apos;s story · your own photos · singing shots · lyrics on or off</small></span>
                       </button>
                       <details className="lvp-finetune" id="lvp-finetune" open={fineTune} onToggle={e => setFineTune((e.currentTarget as HTMLDetailsElement).open)} data-testid="details-fine-tune">
                       <summary>Fine-tune · fix words, timing, fonts, animation, AI visuals, ads, versions</summary>

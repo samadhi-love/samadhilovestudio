@@ -55,7 +55,7 @@ export function StudioHelper({ workspace, screen, apply }: { workspace: string; 
         <button type="button" className="text-button" aria-label="Close Helper" data-testid="button-helper-close" onClick={() => setOpen(false)}>✕</button></header>
       <div className="studio-helper-messages" ref={list} aria-live="polite">
         {!messages.length && <div className="studio-helper-hello">
-          <p>Hi! Tell me what you'd like to make. I can write your song, fill in Create or Music Video for you, or show you how things work. I never spend your credits. You always press the button yourself.</p>
+          <p>Hi! Tell me what you&apos;d like to make. I can write your song, fill in Create or Music Video for you, or show you how things work. I never spend your credits. You always press the button yourself.</p>
           <div className="studio-helper-starters">{starters.map(s => <button key={s} type="button" onClick={() => void send(s)} disabled={waiting}>{s}</button>)}</div>
         </div>}
         {messages.map((m, i) => <p key={i} className={`studio-helper-msg ${m.role}`}>{m.content}</p>)}

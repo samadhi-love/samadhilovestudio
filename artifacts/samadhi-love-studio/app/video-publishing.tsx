@@ -58,7 +58,7 @@ export function VideoPublishing({ output, title, caption, platform, setPlatform,
       {canShareFile && <HelpControl subject="Share video file" tip="Open your device’s share menu with the video attached. If it can't, the video is saved to your Downloads instead."><button className="secondary" type="button" disabled={blocked} data-testid="button-share-video-file" onClick={share}><Share2 size={15}/> Share video file</button></HelpControl>}
       {!blocked && <HelpControl subject="Open email draft" tip="Open a draft in your email app. Attach the downloaded video there before sending."><a className="secondary" href={email}><Mail size={15}/> Open email draft</a></HelpControl>}
     </div>
-    <p className="muted creation-note">Saves to your Downloads folder. It's also kept in Your songs → 🎬 My Videos.</p>
+    <p className="muted creation-note">Saves to your Downloads folder. It&apos;s also kept in Your songs → 🎬 My Videos.</p>
     {output.savedUrl && <VideoLinkActions url={output.savedUrl} title={title} />}
     <HelpField label="Social platform" tip="Choose a destination to open its upload page. You review and publish the video there."><select value={platform} onChange={event => setPlatform(event.target.value as VideoPlatform)}>
       {Object.entries(videoPlatforms).map(([id, item]) => <option value={id} key={id}>{item.label}</option>)}</select></HelpField>
