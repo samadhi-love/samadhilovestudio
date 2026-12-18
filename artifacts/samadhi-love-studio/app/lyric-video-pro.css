@@ -1496,3 +1496,10 @@
 .lyric-video-pro .mvs-describe textarea { width:100%; }
 .lyric-video-pro .mvs-note { padding:12px 14px;border-radius:12px;border:1px dashed #80709c;color:#e6e2f5; }
 .lyric-video-pro .mvs button.selected,.lyric-video-pro[data-skin] .mvs button.selected { border-color:#e9c46a;box-shadow:0 0 0 1px #e9c46a inset,0 0 18px #e9c46a33; }
+
+/* Video Director, 18 Dec 2026 */
+.mv-director { display: grid; gap: 8px; margin: 10px 0; }
+.mv-shot-list { display: grid; gap: 8px; border: 1px solid rgba(212,175,255,.35); border-radius: 14px; padding: 10px 12px; }
+.mv-shot-list label { display: grid; gap: 4px; font-weight: 600; }
+.mv-shot-list textarea { font-weight: 400; }
+.mv-shot p { margin: 2px 0 0; font-size: .85rem; }

@@ -49,7 +49,7 @@ export function musicVideoPlan(project: LyricProject, settings: MusicVideoSettin
   const scenes = musicVideoScenes(project, settings);
   const facesOk = facesAllowed(settings);
   const references = facesOk ? settings.references : [];
-  const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: references.length > 0, look };
+  const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: references.length > 0, look, cast: settings.cast };
   const pictures: PlannedVisual[] = settings.images.length ? [] : scenes.map(scene => ({
     key: "picture:" + scene.key, tag: sceneTag(look, scene.name), mode: "image", prompt: musicScenePrompt(scene, { ...input, note: settings.sceneNotes?.[scene.name] }),
     ...(references.length ? { references } : {}),
@@ -59,7 +59,7 @@ export function musicVideoPlan(project: LyricProject, settings: MusicVideoSettin
   const clips: PlannedVisual[] = [];
   if (settings.clips) scenes.forEach((scene, i) => {
     const picture = pictureOf(i);
-    if (picture) clips.push({ key: "clip:" + scene.key, tag: clipTag(look, scene.name), mode: "animate", prompt: musicClipPrompt(scene, settings.style, look), reference: picture });
+    if (picture) clips.push({ key: "clip:" + scene.key, tag: clipTag(look, scene.name), mode: "animate", prompt: musicClipPrompt(scene, settings.style, look, settings.sceneMotion?.[scene.name]), reference: picture });
   });
   // Singing shots: your first photo (or the part's picture) sings the first time that part is sung.
   const sings: PlannedVisual[] = [];
@@ -82,7 +82,7 @@ export function musicVideoBatch(project: LyricProject, settings: MusicVideoSetti
   const facesOk = facesAllowed(settings);
   const references = facesOk ? settings.references : [];
   const consent = facesOk && settings.faceConsent ? settings.faceConsent.kind : undefined;
-  const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: references.length > 0, look };
+  const input = { title, style: settings.style || "natural, cinematic, warm light", story: settings.story, kind: settings.kind, withPerson: references.length > 0, look, cast: settings.cast };
   const state = (tag: string, mode: PlannedVisual["mode"]) => planStates([{ key: "", tag, mode, prompt: "" }], jobs, p.sourceAudioId)[0];
   const items: (BatchItemRequest & { audioRange?: { start: number; end: number } })[] = [];
   const pictureFor = (scene: Scene) => {
@@ -99,7 +99,7 @@ export function musicVideoBatch(project: LyricProject, settings: MusicVideoSetti
   if (settings.clips) for (const scene of scenes) {
     if (state(clipTag(look, scene.name), "animate").state !== "missing") continue;
     const picture = pictureFor(scene);
-    if (picture) items.push({ key: "clip:" + scene.key, mode: "animate", prompt: musicClipPrompt(scene, settings.style, look), ...picture });
+    if (picture) items.push({ key: "clip:" + scene.key, mode: "animate", prompt: musicClipPrompt(scene, settings.style, look, settings.sceneMotion?.[scene.name]), ...picture });
   }
   if (!settings.images.length && facesOk) {
     const firstWords = project.cues.find(cue => cue.text.trim())?.time ?? p.range.start;
@@ -374,6 +374,7 @@ export function MusicVideoPanel({ project, title, audioUrl, change, disabled }: 
         <p className="lvp-note">{settings.images.length} of 8 pictures · they play in this order{settings.images.length < 8 ? " · add more with “From my pictures”" : ""}.</p></>
         : <><label>The story of your video <span className="muted">· optional</span><textarea rows={3} maxLength={800} value={settings.story} disabled={locked} placeholder="A man walks home through the old village at dusk, his family waiting at the door" onChange={e => { update({ story: e.target.value }); setBilling(false); }}/></label>
           <p className="lvp-note">{scenes.length} scene{scenes.length === 1 ? "" : "s"}: {scenes.map(scene => scene.name).join(", ")}. Each one is drawn from that part’s own words, your story and your look.</p>
+          <VideoDirector settings={settings} scenes={scenes} title={title} locked={locked} update={update}/>
           <div className="mv-person"><strong>Keep the same person in every scene</strong> <span className="muted">· optional</span>
             <p className="lvp-note">Add up to five clear photos of yourself (face and upper body). Every new picture will show the same person.</p>
             {childrenStory ? <p className="notice">Photos of real people and singing shots are turned off because this story or look is about children. Change the story to use them.</p>
@@ -467,4 +468,43 @@ export function applyMusicVideoChoice(project: LyricProject, choice: { kind: "ly
     story: choice.story.slice(0, 800), images: choice.images.filter(id => /^[\w-]{1,80}$/.test(id)).slice(0, 8),
   };
   return { ...styled, pro: { ...styled.pro!, musicVideo } };
+}
+
+/**
+ * 🎬 Video Director (18 Dec 2026): Claude writes a shot list for every song part, one cast for every scene, and a
+ * camera move for each clip. Free (daily limit). It only fills the editable notes: nothing is made or paid for until
+ * the member approves the cost as before.
+ */
+function VideoDirector({ settings, scenes, title, locked, update }: { settings: MusicVideoSettings; scenes: Scene[]; title: string; locked: boolean; update: (patch: Partial<MusicVideoSettings>) => void }) {
+  const [busy, setBusy] = useState(false), [note, setNote] = useState("");
+  const directed = !!settings.cast || scenes.some(scene => settings.sceneNotes?.[scene.name]);
+  async function direct() {
+    if (directed && !confirm("Replace the current shot list and cast with a new one from the Video Director?")) return;
+    setBusy(true); setNote("");
+    try {
+      const response = await fetch("/api/studio/video-director", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, style: settings.style, story: settings.story, kind: settings.kind, withPerson: settings.references.length > 0 && !!settings.faceConsent,
+          parts: scenes.map(scene => ({ name: scene.name, lyrics: scene.lyrics })) }) });
+      const body = await response.json().catch(() => ({})) as { cast?: string; shots?: { part: string; scene: string; motion: string }[]; remaining?: number; error?: string };
+      if (!response.ok || !body.shots?.length) throw new Error(body.error ?? "The Video Director couldn't answer just now.");
+      const sceneNotes: Record<string, string> = {}, sceneMotion: Record<string, string> = {};
+      for (const shot of body.shots) { sceneNotes[shot.part] = shot.scene.slice(0, 300); if (shot.motion) sceneMotion[shot.part] = shot.motion.slice(0, 160); }
+      update({ sceneNotes, sceneMotion, cast: (body.cast ?? "").slice(0, 300) });
+      setNote(`Your shot list is ready${typeof body.remaining === "number" ? ` (${body.remaining} plans left today)` : ""}. Read it, change anything you like, then make the pictures.`);
+    } catch (error) { setNote(error instanceof Error ? error.message : "The Video Director couldn't answer just now."); }
+    finally { setBusy(false); }
+  }
+  return <div className="mv-director" data-testid="video-director">
+    <div className="actions"><button type="button" className="secondary" data-testid="button-direct-video" disabled={locked || busy} onClick={() => void direct()}>{busy ? "Directing…" : directed ? "🎬 Direct it again" : "🎬 Direct my video · free"}</button>
+      <span className="muted">A shot list for every part, the same people in every scene, and a camera move for each clip.</span></div>
+    {note && <p role="status" data-testid="text-director-note">{note}</p>}
+    {directed && <div className="mv-shot-list" data-testid="shot-list">
+      <label>Cast · the same people in every scene<textarea rows={2} maxLength={300} value={settings.cast ?? ""} disabled={locked} data-testid="input-director-cast" onChange={e => update({ cast: e.target.value })}/></label>
+      {scenes.map(scene => <div key={scene.key} className="mv-shot">
+        <label>{scene.name}<textarea rows={2} maxLength={300} value={settings.sceneNotes?.[scene.name] ?? ""} disabled={locked} data-testid={`input-shot-${scene.key}`}
+          onChange={e => { const notes = { ...settings.sceneNotes }; if (e.target.value) notes[scene.name] = e.target.value; else delete notes[scene.name]; update({ sceneNotes: notes }); }}/></label>
+        {settings.clips && settings.sceneMotion?.[scene.name] && <p className="muted">🎥 {settings.sceneMotion[scene.name]}</p>}
+      </div>)}
+    </div>}
+  </div>;
 }
