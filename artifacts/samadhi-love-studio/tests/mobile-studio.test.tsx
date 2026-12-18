@@ -1,14 +1,14 @@
 import "./browser-platform";
 import test from 'node:test';import assert from 'node:assert/strict';import React,{act} from 'react';import {JSDOM} from 'jsdom';import {StudioNavigation} from '../app/studio-navigation';import {MobileProjectBar} from '../app/mobile-project-bar';import {freshSong} from '../app/studio-data';
 async function setup(){const dom=new JSDOM('<div id="root"></div>',{url:'https://studio.test'});let scrolls=0;Object.assign(globalThis,{window:dom.window,document:dom.window.document,HTMLElement:dom.window.HTMLElement,getComputedStyle:dom.window.getComputedStyle,requestAnimationFrame:(fn:FrameRequestCallback)=>setTimeout(fn,0),cancelAnimationFrame:(id:number)=>clearTimeout(id),IS_REACT_ACT_ENVIRONMENT:true});dom.window.scrollTo=()=>{scrolls++;};const{createRoot}=await import('react-dom/client');const root=createRoot(document.getElementById('root')!);return{dom,root,scrolls:()=>scrolls,close:async()=>{await act(async()=>root.unmount());dom.window.close();}};}
-test('phone dock keeps five screens and Studio menu exposes Account: Settings, Guide and Plan',async()=>{
+test('phone dock keeps six screens and Studio menu exposes Account: Settings, Guide and Plan',async()=>{
  const h=await setup(),visited:string[]=[],utilities:string[]=[];
  try{
   await act(async()=>h.root.render(<StudioNavigation activeView="overview" owner beginner navigate={()=>true} openScreen={screen=>{visited.push(screen);return true;}} settings={()=>utilities.push("settings")} guide={()=>utilities.push("guide")}/>));
   const dock=document.querySelector('[aria-label="Mobile quick actions"]')!;
-  assert.equal(dock.querySelectorAll('button').length,5);
-  for(const name of ['Create','Songs','LyriVid','Record','Explore'])await act(async()=>[...dock.querySelectorAll('button')].find(b=>b.textContent===name)!.click());
-  assert.deepEqual(visited,['create','songs','lyric-video','record','explore']);assert.equal(h.scrolls(),5);
+  assert.equal(dock.querySelectorAll('button').length,6); // Music Video became its own screen on 14 Dec 2026
+  for(const name of ['Create','Songs','LyriVid','Music Video','Record','Explore'])await act(async()=>[...dock.querySelectorAll('button')].find(b=>b.textContent===name)!.click());
+  assert.deepEqual(visited,['create','songs','lyric-video','music-video','record','explore']);assert.equal(h.scrolls(),6);
   const menu=document.querySelector<HTMLButtonElement>('.studio-menu-toggle')!;
   await act(async()=>menu.click());
   assert.equal(document.querySelector('.studio-navigation')!.getAttribute('data-mobile-open'),'true');
