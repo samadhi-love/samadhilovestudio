@@ -5,6 +5,7 @@ import path from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const checks = [
   ["Owner-only ACE-Step, safe backup and private two-take saving", ["--test", "tests/ace-step-engine.test.mjs"]],
+  ["Studio Songwriter: Claude writes, Studio checks, one rewrite, fal backup; long prompts fitted", ["--test", "tests/songwriter.test.mjs"]],
   ["Song lifecycle, private duplication, voice references and region edits", ["--test", "tests/song-lifecycle.test.mjs"]],
   ["Encrypted pending provider keys, safe check logs and owner-only reachability", ["--test", "tests/elevenlabs-connection-reliability.test.mjs"]],
   ["Offline song, lyrics, caption, private video save/reopen and download journey", ["--test", "tests/core-creation-path.test.mjs"]],

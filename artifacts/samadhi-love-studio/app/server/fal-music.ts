@@ -4,6 +4,21 @@ import {productionPolish} from "../production-polish";
 export const falMusicModel="fal-ai/ace-step-1.5";
 const path="/"+falMusicModel;
 export class FalRejected extends Error { constructor(public status:number){super("fal.ai rejected this request before accepting a generation.");} }
+/** Why a song's directions were shortened to fit ACE-Step (shown to the member). Kept beside the input, never sent to fal. */
+export const falFitNotes=new WeakMap<object,string>();
+/** Words that make a prompt longer without changing the sound. Removed first when directions are too long. */
+const fillerWords=/\b(?:beautiful|beautifully|sophisticated|exceptionally|extremely|very|really|truly|incredibly|absolutely|highly|super|amazing|stunning|gorgeous)\s+/gi;
+/** Fit directions into ACE-Step's limit: drop length/title notes and filler first, then whole least-important parts from the end. */
+export function fitAceDirections(text:string,limit=512):{text:string;note:string}{
+  if(text.length<=limit)return {text,note:""};
+  let fitted=text.replace(/\btarget(?:ing)?\s+(?:about\s+)?\d+(?:[.:]\d+)?\s*(?:minutes?|mins?)\.?/gi,"").replace(/\bsong\s+title\s*:\s*[^.;\n]*[.;]?/gi,"")
+    .replace(fillerWords,"").replace(/\s+([,;.])/g,"$1").replace(/([,;.]\s*){2,}/g,"$1 ").replace(/\s{2,}/g," ").trim().replace(/[;,.\s]+$/,"");
+  if(fitted.length<=limit)return {text:fitted,note:"Your style directions were tidied to fit the music engine (filler words, title and length notes removed; the title and length boxes still apply)."};
+  const parts=fitted.split(/(?<=[;,.])\s+/);let kept="";
+  for(const part of parts){const next=kept?kept+" "+part:part;if(next.length>limit)break;kept=next;}
+  fitted=(kept||fitted.slice(0,limit)).replace(/[;,.\s]+$/,"");
+  return {text:fitted,note:"Your style directions were longer than the music engine accepts, so the last details were left out. Put the most important style words first."};
+}
 export type FalInput={prompt:string;lyrics:string;duration:number;vocal_language:string;num_outputs:1|2;thinking:true;enable_safety_checker:true;bpm?:number;lm_negative_prompt?:string;lm_temperature?:number};
 export function falSongInput(input:{prompt:string;lyrics:string;voice:string;genres:string;instruments:string;arrangement:string;duration:number;language:string;dialect?:string;instrumental:boolean;versions:1|2;negativeStyle?:string;spark?:number}):FalInput{
   if(input.duration<10||input.duration>360)throw new Error("ACE-Step supports 0:10 to 6:00 here. Using ElevenLabs for shorter songs.");
@@ -23,13 +38,17 @@ export function falSongInput(input:{prompt:string;lyrics:string;voice:string;gen
   // Tell the engine what each picked instrument sounds like and ask for a polished production, as far as 512 characters allow.
   const polished=(text:string)=>`${text}; ${productionPolish}`;
   const described=directions(describeInstruments(input.instruments)),plain=directions(input.instruments);
-  const compact=[polished(described),described,polished(plain),plain].find(p=>p.length<=512)??plain;
-  if(compact.length>512)throw new Error("These combined directions exceed ACE-Step's 512-character limit. Using ElevenLabs without dropping your directions.");
+  const found=[polished(described),described,polished(plain),plain].find(p=>p.length<=512);
+  // 18 Dec 2026: long, detailed prompts are fitted instead of refused (members have no other engine on Studio credits).
+  const fit=found?{text:found,note:""}:fitAceDirections(plain);
+  const compact=fit.text;
   const bpm=Number(/\b(\d{2,3})\s*bpm\b/i.exec(style)?.[1]);
-  return {prompt:compact,lyrics,duration:input.duration,vocal_language:input.instrumental?"unknown":input.language,
+  const result:FalInput={prompt:compact,lyrics,duration:input.duration,vocal_language:input.instrumental?"unknown":input.language,
     num_outputs:input.versions,thinking:true,enable_safety_checker:true,...(bpm>=30&&bpm<=300?{bpm}:{}),
     ...(input.negativeStyle?.trim()?{lm_negative_prompt:input.negativeStyle.trim()}:{}),
     ...(input.spark!==undefined?{lm_temperature:input.spark}:{})};
+  if(fit.note)falFitNotes.set(result,fit.note);
+  return result;
 }
 export type FalResult={audio?:{url:string};audios?:{audio:{url:string};seed?:number}[];duration?:number};
 export type FalClient={

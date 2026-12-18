@@ -169,6 +169,13 @@ test("short and over-limit text preflight use backup without a fal submission; s
   }
   const {state}=fixture();assert.equal((await api.create(request({...input,duration:361}))).status,400);assert.equal(state.fal.length,0);
 });
+test("with no other engine connected, long detailed directions are fitted for ACE-Step and the creator is told (18 Dec 2026)",async()=>{
+  const {state}=fixture({elevenKey:null});
+  const long="Beautiful sophisticated Arabian Turkish organic melodic house fusion, 116 BPM, exceptionally clear vocals, oud, Turkish saz, ney, qanun, darbuka, "+"warm spacious production, ".repeat(25)+"Target 3 minutes. Song title: DEVOTION IN MOTION.";
+  const response=await api.create(request({...input,prompt:long}));assert.equal(response.status,200);
+  assert.equal(state.fal.filter(call=>call.input).length,1,"ACE-Step still sings, once");assert.ok(state.fal[0].input.prompt.length<=512);assert.match(state.fal[0].input.prompt,/qanun/);
+  assert.match((await response.json()).engineNotice,/style directions/);
+});
 test("instrumentals use the documented Instrumental token and need no ElevenLabs key",async()=>{
   const {state}=fixture({elevenKey:null});assert.equal((await api.create(request({...input,instrumental:true}))).status,200);assert.equal(state.fal[0].input.lyrics,"[Instrumental]");
 });

@@ -215,6 +215,7 @@ function routeHarness(sourceSongs: songData.Song[] = []) {
     "../../../server/audio-storage": {storePaidAudio: async (_owner:string,song:unknown) => song,finishPaidAudio:async()=>true},
     "../../../server/music-engine": {musicEngineStatus:async()=>({engine:"elevenlabs",notice:""}),falKey:()=>""},
     "../../../server/fal-music": {FalRejected:class extends Error{}},
+    "../../../server/songwriter": {songwriterKey:()=>"",writeStudioLyrics:async()=>{throw new Error("not used offline");}},
     "../../../server/job-runner": {saveJobDocument:async()=>{throw new Error("This language fixture must not start fal jobs.");}},
     "../../../track-duration": duration,
     "../../../family-voices": family,

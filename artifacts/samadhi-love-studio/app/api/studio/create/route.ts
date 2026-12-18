@@ -28,7 +28,8 @@ import { audioKey, maxStudioBytes, privateHeaders, readStudio, writeStudio } fro
 import { privateWorkspace } from "../../../studio-access";
 import { reserveCreatorGeneration } from "../../../creator-accounts";
 import {musicEngineStatus,falKey} from "../../../server/music-engine";
-import {falSongInput,generateFal,downloadFalAudio,FalRejected,falMusicModel,writeFalLyrics,type FalInput} from "../../../server/fal-music";
+import {falSongInput,generateFal,downloadFalAudio,FalRejected,falMusicModel,falFitNotes,type FalInput} from "../../../server/fal-music";
+import {writeStudioLyrics,songwriterKey,type SongwriterResult} from "../../../server/songwriter";
 import {saveJobDocument} from "../../../server/job-runner";
 import { readBoundedText, recoverableRoute } from "../request-errors";
 
@@ -224,12 +225,13 @@ async function createMusic(request: Request) {
       const prompt = text("prompt").trim(), duration = creationDuration(input);
       if (!prompt || prompt.length > 1600 || !isTrackDuration(duration)) return problem("Describe the song and choose Auto or a length from 0:03 to 6:00.",400);
       if (access.role === "creator" && !managedProviderKey(request) && !await reserveCreatorGeneration(id)) return problem("This account reached its daily provider attempt limit.",429);
-      if(useFal){
-        let written="";
-        try{written=await writeFalLyrics(falKey(),{description:prompt,singing:singingDirection(languageProfile!),duration,opening:songOpenings[openingMode].direction});}
+      // Studio Songwriter (18 Dec 2026): Claude writes, the fal.ai writer is the backup (only where the Studio pays fal).
+      if(useFal||songwriterKey()){
+        let written:SongwriterResult|undefined;
+        try{written=await writeStudioLyrics({description:prompt,singing:singingDirection(languageProfile!),duration,opening:songOpenings[openingMode].direction},{falKey:useFal?falKey():""});}
         catch(error){if(!key)return problem(error instanceof Error?error.message:"The lyric writer could not finish. Try again or add your own lyrics.",502);}
-        const issue=written?writtenLyricsIssue(written,languageProfile!):"";
-        if(written&&!issue)return Response.json({lyrics:written,languageProfile},options);
+        const issue=written?writtenLyricsIssue(written.lyrics,languageProfile!):"";
+        if(written&&!issue)return Response.json({lyrics:written.lyrics,languageProfile,...(written.musicPrompt?{musicPrompt:written.musicPrompt}:{}),...(written.title?{suggestedTitle:written.title}:{}),writer:written.writer},options);
         if(!key)return problem(issue||"The lyric writer could not finish. Try again or add your own lyrics.",422);
       }
       const response=await call("music/plan",{model_id:model,prompt:singingDirection(languageProfile!)+"\nCreate original clean lyrics with explicit section headings. Keep sung phrasing clear, leave breath spaces, and follow the requested language or dialect exactly. "+songOpenings[openingMode].direction+" "+prompt,music_length_ms:duration*1000});
@@ -321,9 +323,9 @@ async function createMusic(request: Request) {
     if (suppliedLyrics.trim()) {
       draft.notes.lyrics = suppliedLyrics;
     } else if (!instrumental&&useFal&&await (async()=>{
-      // Cheap path: the same fal.ai account writes the words (~$0.001) before ACE-Step sings them.
+      // Studio Songwriter (Claude, a few cents) writes the words before ACE-Step sings them; the fal.ai writer is the backup.
       let written="";
-      try{written=await writeFalLyrics(falKey(),{description:prompt,singing:languageProfile?singingDirection(languageProfile):"",duration,opening:songOpenings[openingMode].direction,arrangement,voice,genres});}
+      try{written=(await writeStudioLyrics({description:prompt,singing:languageProfile?singingDirection(languageProfile):"",duration,opening:songOpenings[openingMode].direction,arrangement,voice,genres},{falKey:falKey()})).lyrics;}
       catch(error){falWriterProblem=error instanceof Error?error.message:"The lyric writer could not finish.";return false;}
       const teamWritten=labelPartSingers(written,singingTeam);if(teamWritten.length<=5000)written=teamWritten;
       const issue=writtenLyricsIssue(written,languageProfile);
@@ -394,6 +396,12 @@ async function createMusic(request: Request) {
         engineNotice=error instanceof Error?error.message:"ACE-Step cannot use these inputs. Using ElevenLabs.";
         if(!key)return problem(engineNotice+(studioFunded?" Your credits were returned.":" Connect ElevenLabs for this song."),400);
         useFal=false;
+      }
+      // Directions too long for ACE-Step: with ElevenLabs connected (owner, own key) nothing is dropped and ElevenLabs sings;
+      // with no other engine (members on Studio credits) the directions are fitted and the member is told.
+      if(falInput&&falFitNotes.get(falInput)){
+        if(key&&!studioFunded){engineNotice="These combined directions exceed ACE-Step's 512-character limit. Using ElevenLabs without dropping your directions.";useFal=false;falInput=undefined;}
+        else engineNotice=[engineNotice,falFitNotes.get(falInput)].filter(Boolean).join(" ");
       }
     }
     const outputIds=useFal&&falInput?.num_outputs===2?[draft.id,crypto.randomUUID()]:[draft.id];
