@@ -81,6 +81,17 @@ onlyBuiltDependencies:
   - msw
   - unrs-resolver
 
+# Newer pnpm (Replit publish uses 12.x) reads allowBuilds instead of the list
+# above and fails the install when a package's install script is undecided.
+# Same choices as before: these four run their scripts, the rest stay skipped.
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  msw: true
+  unrs-resolver: true
+  '@clerk/shared': false
+  workerd: false
+
 overrides:
   # Keep the stable Cloudflare runtime: its latest parent currently pulls a
   # beta Miniflare. Patch compatible networking/image dependencies instead.
