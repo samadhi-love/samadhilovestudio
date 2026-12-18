@@ -13,6 +13,9 @@ import { falQueueApp, falVisualEndpoint, falVisualFailure, falVisualOutput, falV
 import { CreditError, ensureCreditAccount, managedAvailable, reserveJob, settleJob } from "../../../credits/account-ledger";
 import { visualPrices, type Operation } from "../../../credits/data";
 import { mentionsChildren } from "../../../music-video-plan";
+import { checkPicture, pictureCheckMaxBytes, remakePrompt } from "../../../server/picture-check";
+import { songwriterKey } from "../../../server/songwriter";
+import { readSwitchboard } from "../../../server/engine-switchboard";
 
 export const dynamic = "force-dynamic";
 type StoredJob = VisualJob & { providerId?:string; reference?:string; references?:string[]; audio?:string; touchedAt?:number;
@@ -338,11 +341,13 @@ export const POST=recoverableRoute(postVisuals,"The visual request could not fin
  * starts each clip or singing shot once the picture it needs is ready, and keeps going after the page closes.
  * Every item still goes through handleVisual, so prices, consent, limits and "never charged twice" are the same. */
 type BatchItem={key:string;mode:VisualMode;prompt:string;reference?:string;references?:string[];audio?:string;after?:string;
-  faceConsent?:"me"|"permission";creditsAccepted?:number;jobId?:string;skipped?:boolean;error?:string};
+  faceConsent?:"me"|"permission";creditsAccepted?:number;jobId?:string;skipped?:boolean;error?:string;
+  /** Picture check before paid motion: kept as is, remade once (remadeFrom = the first picture), kept after a failed remake, or not checked. */
+  check?:"keep"|"remade"|"kept"|"unchecked";remadeFrom?:string;checkNote?:string};
 type Batch={id:string;song:string;source:string;format:string;status:"running"|"done"|"stopped";items:BatchItem[];startedAt:string;updatedAt:string;message:string};
 const batchKey=(owner:string,song:string)=>prefix(owner,song)+"visual-batch.json";
 const publicBatch=(b:Batch|null)=>b?{id:b.id,status:b.status,message:b.message,startedAt:b.startedAt,updatedAt:b.updatedAt,
-  items:b.items.map(i=>({key:i.key,mode:i.mode,jobId:i.jobId??null,skipped:!!i.skipped,error:i.error??null}))}:null;
+  items:b.items.map(i=>({key:i.key,mode:i.mode,jobId:i.jobId??null,skipped:!!i.skipped,error:i.error??null,...(i.check?{check:i.check}:{}),...(i.checkNote?{checkNote:i.checkNote}:{})}))}:null;
 async function readBatch(owner:string,song:string){
   const object=await env.BUCKET?.get(batchKey(owner,song));
   return object?{batch:JSON.parse(await object.text()) as Batch,etag:object.etag}:null;
@@ -407,9 +412,23 @@ async function stepBatch(access:Member,song:string){
     if(item.jobId||item.skipped||running>=3)continue;
     let reference=item.reference;
     if(item.after){
-      const dep=batch.items.find(x=>x.key===item.after),depJob=dep?.jobId?now.get(dep.jobId):undefined;
+      const dep=batch.items.find(x=>x.key===item.after);
+      let depJob=dep?.jobId?now.get(dep.jobId):undefined;
+      // A remake that failed falls back to the first picture, so the clip is still made.
+      if(dep?.remadeFrom&&depJob?.status==="failed"){const first=now.get(dep.remadeFrom);if(first?.status==="ready"&&first.asset){dep.jobId=dep.remadeFrom;dep.check="kept";depJob=first;}}
       if(dep?.skipped||depJob?.status==="failed"){item.skipped=true;item.error="Its picture could not be made.";continue;}
       if(depJob?.status!=="ready"||!depJob.asset)continue;
+      // Before paying for motion, Claude looks at the picture once; a clearly broken one is remade once first.
+      if(dep&&!dep.check){
+        const verdict=await pictureVerdict(access,song,dep.prompt,depJob.asset);
+        if(verdict?.verdict==="redo"){
+          dep.remadeFrom=dep.jobId;dep.jobId=undefined;dep.check="remade";dep.checkNote=verdict.problem;dep.prompt=remakePrompt(dep.prompt,verdict.fix);
+          etag=await writeBatch(access.id,batch,etag??undefined);
+          if(!etag)return batch;
+          continue;
+        }
+        dep.check=verdict?"keep":"unchecked";
+      }
       reference=depJob.asset;
     }
     item.jobId=crypto.randomUUID();
@@ -419,6 +438,8 @@ async function stepBatch(access:Member,song:string){
       reference:reference??"",...(item.references?{references:item.references}:{}),...(item.audio?{audio:item.audio}:{}),...(item.faceConsent?{faceConsent:item.faceConsent}:{}),
       ...(item.creditsAccepted!==undefined?{creditsAccepted:item.creditsAccepted}:{}),billingConsent:true,rightsConsent:true});
     if(!reply.ok){
+      // A remake that can't start (for example, not enough credits) keeps the first picture instead.
+      if(item.remadeFrom){await reply.body?.cancel();item.jobId=item.remadeFrom;item.check="kept";continue;}
       const message=String((await reply.json().catch(()=>({})) as {error?:string}).error??"This scene could not start.");
       item.skipped=true;item.error=message;
       if(reply.status===402){batch.status="stopped";batch.message="Out of credits. Your finished scenes are saved; add credits and press Start again to make the rest.";break;}
@@ -430,10 +451,30 @@ async function stepBatch(access:Member,song:string){
     jobs=(await listJobs(access.id,song)).jobs;
     const later=new Map(jobs.map(j=>[j.id,j]));
     const open=batch.items.some(i=>!i.skipped&&(!i.jobId||(()=>{const j=later.get(i.jobId!);return !j||visualActive(j)||j.status==="unknown"&&Date.now()-Date.parse(j.createdAt)<uncertainAfter;})()));
-    if(!open){batch.status="done";batch.message=batch.items.some(i=>i.skipped||i.jobId&&later.get(i.jobId)?.status==="failed")?"Finished, but some scenes could not be made. Try those again.":"Everything is made.";}
+    if(!open){
+      batch.status="done";batch.message=batch.items.some(i=>i.skipped||i.jobId&&later.get(i.jobId)?.status==="failed")?"Finished, but some scenes could not be made. Try those again.":"Everything is made.";
+      const checked=batch.items.filter(i=>i.check&&i.check!=="unchecked").length,remade=batch.items.filter(i=>i.check==="remade").length;
+      if(checked)batch.message+=` Claude checked ${checked} picture${checked===1?"":"s"} before their clips${remade?` and remade ${remade} that looked wrong`:""}.`;
+    }
   }
   await writeBatch(access.id,batch,etag??undefined);
   return batch;
+}
+/** Claude's look at one finished picture (see server/picture-check.ts). Null means "keep it": no key, too big, or no clear answer. */
+async function pictureVerdict(access:Member,song:string,prompt:string,asset:string){
+  if(env.STUDIO_PICTURE_CHECK==="off")return null;
+  const key=songwriterKey();
+  if(!key||!env.BUCKET)return null;
+  try{
+    const object=await env.BUCKET.get(prefix(access.id,song)+asset);
+    if(!object)return null;
+    const mime=object.httpMetadata?.contentType??"";
+    if(object.size>pictureCheckMaxBytes){await object.body?.cancel();return null;}
+    const bytes=new Uint8Array(await object.arrayBuffer());
+    let binary="";
+    for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return await checkPicture(key,(await readSwitchboard()).songwriterModel,{prompt,base64:btoa(binary),mime,size:bytes.length});
+  }catch{return null;}
 }
 const driving=new Set<string>();
 /** Keeps a batch moving in the background (every 10 seconds, up to an hour per run); opening the Studio resumes it. */

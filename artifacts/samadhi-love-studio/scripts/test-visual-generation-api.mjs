@@ -29,8 +29,15 @@ const image=new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1
 let providerPosts=0,providerStatus="pending",postFailure=0,networkFailure=false,downloadFailure=false,tier="pro",mime="image/png",output=image,downloadUrl="https://storage.googleapis.com/generations/provider-id?signature=private";
 const requests=[];let lastKey="";
 let falPosts=[],falStatus="IN_QUEUE",falPostFailure=0,falNetwork=false,falResultFailure=0;
+let claudeAnswers=[],claudeCalls=[];
 globalThis.fetch=async(input,options={})=>{
   const url=String(input);requests.push({url,...options});
+  if(url==="https://api.anthropic.com/v1/messages"){
+    claudeCalls.push({headers:new Headers(options.headers),body:JSON.parse(options.body)});
+    const answer=claudeAnswers.shift()??"keep";
+    if(answer==="down")return new Response("busy",{status:529});
+    return Response.json({content:[{type:"text",text:answer==="redo"?'{"verdict":"redo","problem":"Garbled letters on the wall","fix":"no text or letters anywhere"}':'{"verdict":"keep","problem":"","fix":""}'}]});
+  }
   if(url.startsWith("https://queue.fal.run/")){
     assert.equal(new Headers(options.headers).get("Authorization"),"Key fixture-fal-key","only the Studio's fal key is sent to fal");assert.equal(options.redirect,"manual");
     const path=new URL(url).pathname;
@@ -246,6 +253,39 @@ checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:sin
   r=await post({action:"batch-stop",song:"song"});checked((await r.json()).batch.status==="stopped","pause stops new items from starting");
   await new Promise(res=>setTimeout(res,60));checked(providerPosts===before+3,"after a pause nothing new is started");
   delete state.env.STUDIO_BATCH_PASS_MS;
+}
+
+// Picture check (Dec 2026): before a paid clip, Claude looks at its picture; a broken one is remade once, then the clip uses the new one.
+{
+  const waitFor=async(test,label)=>{for(let i=0;i<400;i++){if(await test())return true;await new Promise(r=>setTimeout(r,10));}throw new Error("Timed out: "+label);};
+  const library=async()=>(await (await route.GET(new Request("https://studio.test/api/studio/visual-generation?song=song"))).json());
+  const items=[{key:"picture:a",mode:"image",prompt:"Music video scene (k): A. A quiet road at dawn"},{key:"clip:a",mode:"animate",prompt:"Music video clip (k): A. Slow drift",after:"picture:a"}];
+  const run=async(answers,posts)=>{
+    reset();state.env.STUDIO_BATCH_PASS_MS="5";state.env.ANTHROPIC_API_KEY="fixture-claude-key";claudeAnswers=[...answers];claudeCalls=[];providerStatus="completed";
+    const r=await post({action:"batch",song:"song",source:"recording",format:"wide",items,billingConsent:true,rightsConsent:true});
+    assert.equal(r.status,200);
+    await waitFor(()=>providerPosts===posts,"the clip starts");
+    providerStatus="failed"; // the fixture's provider can't return a real video; the clip's result isn't what is tested here
+    await waitFor(async()=>(await library()).batch.status==="done","the checked batch finishes");
+    return library();
+  };
+  let lib=await run(["redo"],3);
+  const posts=requests.filter(x=>x.method==="POST"&&x.url.includes("/v1/flows/")).map(x=>JSON.parse(x.body));
+  checked(claudeCalls.length===1&&claudeCalls[0].headers.get("x-api-key")==="fixture-claude-key","Claude looks at the picture once, with the Studio's Claude key");
+  const sent=claudeCalls[0].body.messages[0].content;
+  checked(sent[0].type==="image"&&sent[0].source.data===Buffer.from(image).toString("base64")&&/A quiet road/.test(sent[1].text),"Claude sees the real picture and its scene description");
+  checked(posts.length===3&&/Avoid this problem: no text or letters/.test(JSON.stringify(posts[1]))&&JSON.stringify(posts[1]).includes("Music video scene (k): A."),"a broken picture is remade once with the fix, keeping its scene name");
+  checked(!!posts[2].start_frame,"the clip is made only after the remade picture is ready");
+  const pic=lib.batch.items.find(i=>i.key==="picture:a");
+  checked(pic.check==="remade"&&pic.checkNote==="Garbled letters on the wall"&&/remade 1/.test(lib.batch.message),"the member is told which picture was remade and why");
+  checked(!JSON.stringify(lib).includes("fixture-claude-key"),"the Claude key never reaches the page");
+  lib=await run(["keep"],2);
+  checked(providerPosts===2&&claudeCalls.length===1&&lib.batch.items[0].check==="keep"&&/checked 1 picture/.test(lib.batch.message),"a good picture is kept: no extra picture, the clip follows");
+  lib=await run(["down"],2);
+  checked(providerPosts===2&&lib.batch.items[0].check==="unchecked"&&lib.batch.status==="done","if Claude can't answer, the picture is kept and the video still gets made");
+  state.env.STUDIO_PICTURE_CHECK="off";lib=await run(["redo"],2);
+  checked(claudeCalls.length===0&&providerPosts===2,"the owner can turn the picture check off");
+  delete state.env.STUDIO_PICTURE_CHECK;delete state.env.ANTHROPIC_API_KEY;delete state.env.STUDIO_BATCH_PASS_MS;
 }
 
 console.log(`${checks} AI visual API checks passed. No live provider requests, user records or credits used.`);

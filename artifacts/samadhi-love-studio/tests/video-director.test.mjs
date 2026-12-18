@@ -8,6 +8,7 @@ const directory="generated-artifacts/tests/video-director";
 mkdirSync(directory,{recursive:true});
 await build({stdin:{contents:`
 export * from "./app/server/video-director";
+export {readPictureVerdict,remakePrompt,checkPicture,pictureCheckMaxBytes} from "./app/server/picture-check";
 export {musicScenePrompt,musicClipPrompt} from "./app/music-video-plan";
 export {isMusicVideoSettings,defaultMusicVideo} from "./app/lyric-pro-data";
 `,resolveDir:process.cwd(),loader:"ts"},bundle:true,platform:"node",format:"esm",packages:"external",outfile:`${directory}/api.mjs`});
@@ -61,4 +62,21 @@ test("saved video settings accept the cast and moves, within limits",()=>{
   assert.equal(api.isMusicVideoSettings({...ok,cast:"x".repeat(301)}),false);
   assert.equal(api.isMusicVideoSettings({...ok,sceneMotion:{Chorus:"m".repeat(161)}}),false);
   assert.equal(api.isMusicVideoSettings(api.defaultMusicVideo),true,"old saved settings still load");
+});
+
+test("picture check: lenient verdicts, clean fixes, and it never blocks a video", async()=>{
+  assert.deepEqual(api.readPictureVerdict('{"verdict":"keep"}'),{verdict:"keep",problem:"",fix:""});
+  assert.deepEqual(api.readPictureVerdict('Sure: {"verdict":"redo","problem":"Melted hands","fix":"natural relaxed hands"}'),{verdict:"redo",problem:"Melted hands",fix:"natural relaxed hands"});
+  assert.equal(api.readPictureVerdict('{"verdict":"redo","problem":"x","fix":""}').verdict,"keep","a redo without a usable fix keeps the picture");
+  assert.equal(api.readPictureVerdict("no json here"),null);
+  assert.equal(api.readPictureVerdict('{"verdict":"maybe"}'),null);
+  const long=api.remakePrompt("Music video scene (k): Chorus. "+"x".repeat(1600),"no text");
+  assert.ok(long.length<=1500&&long.startsWith("Music video scene (k): Chorus.")&&long.endsWith("Avoid this problem: no text"),"the scene name stays first and the fix fits");
+  let called=0;const fake=async()=>{called++;return Response.json({content:[{type:"text",text:'{"verdict":"keep"}'}]});};
+  assert.equal(await api.checkPicture("",  "claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/png",size:2},fake),null,"no key: no check");
+  assert.equal(await api.checkPicture("k","claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/png",size:api.pictureCheckMaxBytes+1},fake),null,"too big for Claude: kept without a check");
+  assert.equal(await api.checkPicture("k","claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/gif",size:2},fake),null);
+  assert.equal(called,0);
+  assert.equal((await api.checkPicture("k","claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/png",size:2},fake)).verdict,"keep");
+  assert.equal(await api.checkPicture("k","claude-sonnet-5-5",{prompt:"p",base64:"AA",mime:"image/png",size:2},async()=>{throw new Error("offline");}),null,"a network failure keeps the picture");
 });

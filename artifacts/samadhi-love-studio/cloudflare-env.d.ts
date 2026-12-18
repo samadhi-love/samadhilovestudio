@@ -22,6 +22,8 @@ declare namespace Cloudflare {
     STUDIO_MANAGED_CONCURRENCY_CAP?: string;
     STUDIO_MANAGED_VISUAL_CONCURRENCY_CAP?: string;
     STUDIO_BATCH_PASS_MS?: string;
+    /** "off" turns off Claude's picture check before paid clips (on by default when ANTHROPIC_API_KEY is set). */
+    STUDIO_PICTURE_CHECK?: string;
     /** Owner's order of services for music-video items, e.g. "image=fal,elevenlabs;sing=fal". */
     STUDIO_VISUAL_ROUTE?: string;
   }
