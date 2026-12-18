@@ -76,3 +76,37 @@ test("no Helper button when Helper isn't switched on", async () => {
   const { StudioHelper } = await import("../app/studio-helper");
   assert.equal(renderToStaticMarkup(React.createElement(StudioHelper, { workspace: "user_1", screen: "create", apply: () => {} })), "");
 });
+
+test("Talk to the Studio (18 Dec 2026): Create opens the Helper as a guided conversation with its own greeting", async () => {
+  const { talkGreeting, talkScreen, helperSystemPrompt } = await import("../app/helper/helper-core");
+  const prompt = helperSystemPrompt(talkScreen);
+  assert.match(prompt, /TALK TO THE STUDIO MODE/); assert.match(prompt, /ONE per message/); assert.match(prompt, /Leave lyrics EMPTY/);
+  assert.doesNotMatch(helperSystemPrompt("Create"), /TALK TO THE STUDIO MODE/, "normal Helper is unchanged");
+  const { JSDOM } = await import("jsdom");
+  const dom = new JSDOM('<div id="root"></div>', { url: "https://studio.test" });
+  const saved = { window: globalThis.window, document: globalThis.document, fetch: globalThis.fetch, act: (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT };
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true });
+  const sent: { screen?: string }[] = [];
+  globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+    if (init?.method === "POST") { sent.push(JSON.parse(String(init.body))); return Response.json({ reply: "Lovely. Who sings it?", remaining: 39 }); }
+    return Response.json({ available: true, remaining: 40, limit: 40 });
+  }) as typeof fetch;
+  const React = await import("react"); const { createRoot } = await import("react-dom/client"); const { act } = await import("react");
+  const { StudioHelper } = await import("../app/studio-helper");
+  const root = createRoot(document.getElementById("root")!);
+  try {
+    await act(async () => { root.render(React.createElement(StudioHelper, { workspace: "user_1", screen: "create", apply: () => {} })); });
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    let handled = false;
+    await act(async () => { handled = !dom.window.dispatchEvent(new dom.window.Event("studio:talk", { cancelable: true })); });
+    assert.ok(handled, "the Create button learns the chat is switched on");
+    assert.ok(document.querySelector('[data-testid="talk-hello"]'));
+    assert.ok(document.body.textContent!.includes(talkGreeting), "the greeting is shown word for word");
+    assert.match(document.body.textContent!, /Talk to the Studio/);
+    await act(async () => { document.querySelector<HTMLButtonElement>('[data-testid="talk-hello"] button')!.click(); await new Promise(r => setTimeout(r, 0)); });
+    assert.equal(sent[0].screen, talkScreen, "the conversation runs in Talk mode");
+  } finally {
+    await act(async () => root.unmount());
+    Object.assign(globalThis, { window: saved.window, document: saved.document, fetch: saved.fetch, IS_REACT_ACT_ENVIRONMENT: saved.act });
+  }
+});

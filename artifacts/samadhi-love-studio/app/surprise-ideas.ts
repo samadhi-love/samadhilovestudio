@@ -43,3 +43,15 @@ export function pickSurprise(current: string, kids = false, random: () => number
   const choices = list.filter(idea => idea !== current.trim());
   return choices[Math.floor(random() * choices.length) % choices.length] ?? list[0];
 }
+
+/** Lyric idea chips inside the Words box (18 Dec 2026): one tap writes a full song with the Studio Songwriter. */
+export const lyricIdeaChips: readonly { label: string; idea: string }[] = [
+  { label: "💛 Love song", idea: "A warm, soulful love song about finding home in someone, male and female duet" },
+  { label: "🎉 Party anthem", idea: "An energetic party anthem about dancing all night with friends" },
+  { label: "🌅 Hope", idea: "An uplifting song about rising again after hard times" },
+  { label: "🪘 Lebanese Dabke", idea: "A joyful Lebanese dabke for a village wedding, sung in Lebanese Arabic" },
+  { label: "🌙 Arabic–Turkish fusion", idea: "An Arabian and Turkish melodic house fusion song about two hearts meeting between east and west" },
+  { label: "🎤 Clean rap story", idea: "A clean hip-hop story about chasing a dream from the bottom to the stage, with a melodic R&B hook" },
+  { label: "🙏 Devotional dance", idea: "A joyful devotional dance song where every breath and movement becomes gratitude" },
+  { label: "🌊 Calm & healing", idea: "A gentle healing song about breathing, letting go and coming home to yourself" },
+];

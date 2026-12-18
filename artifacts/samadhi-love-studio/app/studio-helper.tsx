@@ -6,9 +6,11 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { HelperAction, HelperMessage, HelperReply } from "./helper/helper-core";
+import { talkGreeting, talkScreen } from "./helper/helper-core";
 
 type Status = { available: boolean; remaining: number; limit: number };
 const starters = ["Write me a happy love song", "Make a music video for my song", "How do I make a lyric video?"];
+const talkStarters = ["A love song for someone special", "A party anthem for TikTok", "A devotional dance song", "A Lebanese Dabke for a wedding"];
 
 export function StudioHelper({ workspace, screen, apply }: { workspace: string; screen: string; apply: (action: HelperAction) => void }) {
   const [status, setStatus] = useState<Status | null>(null);
@@ -18,6 +20,8 @@ export function StudioHelper({ workspace, screen, apply }: { workspace: string; 
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState("");
   const [lastAction, setLastAction] = useState<HelperAction | null>(null);
+  // "Talk to the Studio" on Create opens this same Helper as a guided creative conversation.
+  const [talk, setTalk] = useState(false);
   const list = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,6 +32,13 @@ export function StudioHelper({ workspace, screen, apply }: { workspace: string; 
   }, [workspace]);
   useEffect(() => { list.current?.scrollTo?.({ top: list.current.scrollHeight }); }, [messages, waiting]);
 
+  const available = !!status?.available;
+  useEffect(() => {
+    if (!available) return;
+    const onTalk = (event: Event) => { event.preventDefault(); setTalk(true); setOpen(true); };
+    window.addEventListener("studio:talk", onTalk);
+    return () => window.removeEventListener("studio:talk", onTalk);
+  }, [available]);
   if (!status?.available) return null;
 
   async function send(text: string) {
@@ -38,7 +49,7 @@ export function StudioHelper({ workspace, screen, apply }: { workspace: string; 
     try {
       const response = await fetch("/api/studio/helper", {
         method: "POST", headers: { "Content-Type": "application/json", "X-Studio-Workspace": workspace },
-        body: JSON.stringify({ messages: next.slice(-32), screen }),
+        body: JSON.stringify({ messages: next.slice(-32), screen: talk ? talkScreen : screen }),
       });
       const body = await response.json().catch(() => ({})) as Partial<HelperReply> & { error?: string };
       if (typeof body.remaining === "number") setStatus(s => s ? { ...s, remaining: body.remaining! } : s);
@@ -51,10 +62,14 @@ export function StudioHelper({ workspace, screen, apply }: { workspace: string; 
 
   return <div className="studio-helper" data-open={open}>
     {open && <section className="studio-helper-panel" role="dialog" aria-label="Helper" data-testid="panel-helper">
-      <header><strong>✨ Helper</strong><span className="muted">{status.remaining} of {status.limit} messages left today</span>
+      <header><strong>{talk ? "🎙 Talk to the Studio" : "✨ Helper"}</strong><span className="muted">{status.remaining} of {status.limit} messages left today</span>
         <button type="button" className="text-button" aria-label="Close Helper" data-testid="button-helper-close" onClick={() => setOpen(false)}>✕</button></header>
       <div className="studio-helper-messages" ref={list} aria-live="polite">
-        {!messages.length && <div className="studio-helper-hello">
+        {!messages.length && talk && <div className="studio-helper-hello" data-testid="talk-hello">
+          <p><strong>🎙 {talkGreeting}</strong></p>
+          <div className="studio-helper-starters">{talkStarters.map(s => <button key={s} type="button" onClick={() => void send(s)} disabled={waiting}>{s}</button>)}</div>
+        </div>}
+        {!messages.length && !talk && <div className="studio-helper-hello">
           <p>Hi! Tell me what you&apos;d like to make. I can write your song, fill in Create or Music Video for you, or show you how things work. I never spend your credits. You always press the button yourself.</p>
           <div className="studio-helper-starters">{starters.map(s => <button key={s} type="button" onClick={() => void send(s)} disabled={waiting}>{s}</button>)}</div>
         </div>}

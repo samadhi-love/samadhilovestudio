@@ -275,3 +275,10 @@
 @media (max-width: 520px) { .make-choice { grid-template-columns: minmax(0, 1fr); } }
 .my-videos-day { display: grid; gap: 10px; margin-top: 18px; }
 .my-videos-day-title { margin: 0; font-size: 1.05rem; }
+
+/* Create, 18 Dec 2026: lyric idea chips, the Songwriter's suggested sound, Talk to the Studio. */
+.nebula-forge .lyric-idea-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.nebula-forge .lyric-idea-chips .chip { font-size: .85rem; padding: 5px 12px; }
+.nebula-forge .suggested-sound { border: 1px solid rgba(212,175,255,.4); border-radius: 16px; padding: 10px 14px; background: rgba(212,175,255,.08); display: grid; gap: 6px; }
+.nebula-forge .suggested-sound p { margin: 0; font-size: .9rem; color: var(--cv-text); }
+.nebula-forge .jb-talk { font-size: .9rem; padding: 6px 14px; border: 1px solid rgba(127,233,255,.45); background: linear-gradient(135deg, rgba(127,233,255,.16), rgba(255,207,120,.12)); }

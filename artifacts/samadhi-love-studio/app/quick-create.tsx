@@ -59,7 +59,7 @@ import "./cosmic-views.css";
 import "./genre-toggles.css";
 import { StepGuide, SongCelebration, type GuideStep } from "./step-guide";
 import { FeelingChips, SongStream, feelingLine, songFeelings, type SongFeeling } from "./song-stream";
-import { pickSurprise } from "./surprise-ideas";
+import { pickSurprise, lyricIdeaChips } from "./surprise-ideas";
 import "./step-guide.css";
 
 
@@ -73,9 +73,11 @@ function isMelodyTake(take:unknown):take is MelodyReferenceTake{
 export function seedFromTemplate(t: Template, id: string): QuickSeed {
   return { id, custom: true, title: t.name, styles: t.tags, lyrics: t.notes.lyrics, vocal: t.notes.vocals, instruments: t.notes.instruments, idea: t.notes.prompt.split("\n\nOpening:")[0], notice: `Recipe "${t.name}" loaded. Review, then Create.` };
 }
-export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, engine,favoriteTake,proProduction, seed=null, recipes=[], editRecipe, promptHelpers, vocalHelpers,  connected, connectionError, connectionChecking=false, refreshConnection, saving, drafts, settings, guided, openDrafts, generateSong, saveSketch,working, makeVideo, publish, savedPrompts=[],savePrompt,favoritePrompt,autoSavePrompts=false,setAutoSavePrompts,saveMelodyReference,autoCover,openLogo,simpleExperience=false,recordVoice,uploadOwn,writeLyrics }: {
+export function QuickCreate({ talkToStudio, advanced=true, expand, kidsSing, singWithVoice, engine,favoriteTake,proProduction, seed=null, recipes=[], editRecipe, promptHelpers, vocalHelpers,  connected, connectionError, connectionChecking=false, refreshConnection, saving, drafts, settings, guided, openDrafts, generateSong, saveSketch,working, makeVideo, publish, savedPrompts=[],savePrompt,favoritePrompt,autoSavePrompts=false,setAutoSavePrompts,saveMelodyReference,autoCover,openLogo,simpleExperience=false,recordVoice,uploadOwn,writeLyrics }: {
   /** User-triggered lyric writing before Begin. Returns editable lyrics; never generates music. */
-  writeLyrics?:(input:Record<string,unknown>)=>Promise<string|undefined>;
+  writeLyrics?:(input:Record<string,unknown>)=>Promise<string|{lyrics:string;musicPrompt?:string;suggestedTitle?:string}|undefined>;
+  /** Opens the Studio's guided chat ("Talk to the Studio"); returns false when the chat is not switched on. */
+  talkToStudio?:()=>boolean;
   engine?:import("./music-engine-data").MusicEngineStatus;favoriteTake?:(id:string)=>Promise<void>;
   connected: boolean; saving: boolean; drafts: Song[]; settings: () => void; guided: () => void; openDrafts: () => void;
   connectionError?: string; connectionChecking?: boolean; refreshConnection?: () => void;
@@ -160,6 +162,9 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
   const [teamId, setTeamId] = useState("auto");
   // Just Begin (18 Dec 2026): one box and Begin up front; every other choice is kept, folded under "+ Add details".
   const [jbMore, setJbMore] = useState(false);
+  // Studio Songwriter (18 Dec 2026): the sound it suggests with the words, offered for the Styles box.
+  const [suggestedSound, setSuggestedSound] = useState("");
+  const [talkNote, setTalkNote] = useState("");
   const [pendingTake,setPendingTake]=useState<{blob:Blob;url:string;title:string;prompt:string;code:string;take:Instrumental;saveId:string}>();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
   useEffect(()=>()=>{if(pendingTake)URL.revokeObjectURL(pendingTake.url);},[pendingTake?.url]);
@@ -283,17 +288,21 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the new song (and its cover) is ready
   useEffect(()=>{if(!videoArmed.current||!result?.audioFormat||videoSent.current===result.id||saving||pending)return;if(autoCover&&!result.coverAsset&&coverSettled!==result.id)return;videoArmed.current=false;videoSent.current=result.id;setPromptNotice("Your song is ready. Opening its video…");void sendToVideo(result,videoPurpose);},[result?.id,result?.audioFormat,result?.coverAsset,coverSettled,saving,pending]);
   const busy = saving || pending || promptBusy || lyricBusy;
-  async function writeWordsForMe(){
+  async function writeWordsForMe(chipIdea?:string){
     if(!writeLyrics||lyricBusy)return;
-    if(!idea.trim()&&!genre.trim()){setLyricStatus("Add your vision first, so the words have something to say.");return;}
+    const vision=(chipIdea??idea).trim();
+    if(chipIdea&&!idea.trim())setIdea(chipIdea);
+    if(!vision&&!genre.trim()){setLyricStatus("Add your vision first, or tap an idea, so the words have something to say.");return;}
     if(lyrics.trim()&&!confirm("Replace your current lyrics with newly written words? Yours are not kept after replacing."))return;
     setLyricBusy(true);setLyricStatus("Writing your words…");
     try{
-      const language=resolveLanguage(languageChoice,useOwnLyrics?lyrics:"",idea).resolved;
-      const prompt=["Write original lyrics for this song.",idea.trim()&&`Vision: ${idea.trim()}`,feelingLine(feeling),engineGenre&&`Sound and mood: ${engineGenre}`,engineInstruments&&`Instruments: ${engineInstruments}`,vocalDirection&&`Vocal delivery: ${vocalDirection}`].filter(Boolean).join("\n");
+      const language=resolveLanguage(languageChoice,useOwnLyrics?lyrics:"",vision).resolved;
+      const prompt=["Write original lyrics for this song.",vision&&`Vision: ${vision}`,feelingLine(feeling),engineGenre&&`Sound and mood: ${engineGenre}`,engineInstruments&&`Instruments: ${engineInstruments}`,vocalDirection&&`Vocal delivery: ${vocalDirection}`].filter(Boolean).join("\n");
       if(prompt.length>1600)throw new Error("Shorten the vision or sound directions before writing lyrics.");
-      const written=await writeLyrics({prompt,genres:engineGenre,instruments:engineInstruments,voice:vocalDirection,title:songTitle.trim(),language,dialect:languageChoice.dialect,duration:timing.seconds,autoLength:autoLength&&!mapOn&&!adActive});
+      const answer=await writeLyrics({prompt,genres:engineGenre,instruments:engineInstruments,voice:vocalDirection,title:songTitle.trim(),language,dialect:languageChoice.dialect,duration:timing.seconds,autoLength:autoLength&&!mapOn&&!adActive});
+      const written=typeof answer==="string"?answer:answer?.lyrics;
       if(!written?.trim()){setLyricStatus("No words came back. Your writing is unchanged; try again.");return;}
+      if(typeof answer==="object"&&answer){setSuggestedSound(answer.musicPrompt?.trim().slice(0,600)??"");if(answer.suggestedTitle&&!songTitle.trim())setSongTitle(answer.suggestedTitle.slice(0,100));}
       if(written.length>5000)throw new Error("Those words are too long to load safely. Your previous writing is unchanged.");
       setLyrics(written);setOwnLyrics(true);setWordsByStudio(false);setCustomMode(true);if(choice==="instrumental")setChoice("vocals");setError("");
       setLyricStatus("Words written. Edit them freely; Begin sings them as they are.");
@@ -503,6 +512,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
           <label className="field qc-field jb-vision"><span className="jb-label">Your Vision <small>· describe your song in your own words</small></span>
             <textarea data-testid="input-song-description" rows={4} maxLength={1200} value={idea} placeholder={kidsCorner?"A happy song about brushing my teeth with my puppy":"A hopeful song about starting again"} onChange={e=>{setIdea(e.target.value.replace(/[\r\n]+/g," "));setError("");}} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();createForm.current?.requestSubmit();}}}/></label>
           <div className="jb-helpers">
+            {talkToStudio&&<button type="button" className="chip jb-talk" data-testid="button-talk-to-studio" disabled={busy} title="Tell the Studio your vision and it shapes the song with you" onClick={()=>setTalkNote(talkToStudio()?"":"Talk to the Studio isn't switched on yet. Describe your song in the box instead.")}>🎙 Talk to the Studio</button>}
             <button type="button" className="chip jb-surprise" data-testid="button-surprise-me" disabled={busy} title="Fill in a ready-to-make song idea" onClick={()=>{setIdea(pickSurprise(idea,kidsCorner));setError("");}}>🎲 Surprise me</button>
           {savePrompt&&<div className="prompt-quick-save">{naming==="vision"?<SaveNameBox suggested={suggestedName("vision")} busy={busy} save={name=>void savePromptNow("vision",name)} cancel={()=>setNaming(null)}/>:<button type="button" className="text-button" data-testid="button-save-vision" disabled={busy||!idea.trim()} onClick={()=>{setQuickSaved(null);setNaming("vision");}}>☆ Save this prompt</button>}{quickSaved?.what==="vision"&&<span className="muted" role="status">{quickSaved.text}</span>}</div>}
           </div>
@@ -510,6 +520,7 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
             <MusicLanguageControl compact value={languageChoice} change={next=>{setLanguageChoice(next);setError("");}} lyrics="" prompt={idea} disabled={busy}/>
             <label className="qc-check" data-testid="status-create-mode"><input type="checkbox" data-testid="checkbox-instrumental" checked={instrumental} onChange={e=>{setChoice(e.target.checked?"instrumental":"vocals");setError("");}}/> No Vocals</label>
           </div>
+          {talkNote&&<p className="muted" role="status" data-testid="text-talk-note">{talkNote}</p>}
           {hasExplicitWords(idea) && <CleanLyricsChecker lyrics={idea} change={value => { setIdea(value); setError(""); }} direction label="Clean song description"/>}
           {intentIssue&&<p className="muted" role="status" data-testid="text-understood-prompt">{intentIssue}</p>}
           {/* Everything optional lives here, folded, and nothing was removed. The folded line lists what is chosen. */}
@@ -540,12 +551,19 @@ export function QuickCreate({ advanced=true, expand, kidsSing, singWithVoice, en
           <MusicLanguageControl compact value={languageChoice} change={next=>{setLanguageChoice(next);setError("");}} lyrics={useOwnLyrics?lyrics:""} prompt={idea} disabled={busy}/>
           <details className="qc-fold" key={"lyrics"+panelKey} open={!openPanel||openPanel==="lyrics"||undefined} data-testid="fold-lyrics"><summary>✍️ Words</summary>
             <label className="field qc-field">Lyrics
-              <textarea ref={lyricInput} data-testid="input-lyrics" dir="auto" style={{unicodeBidi:"plaintext"}} rows={8} maxLength={5000} disabled={instrumental} value={lyrics} placeholder={instrumental?"No Vocals is on. Your lyrics are kept for later.":"Paste or write your lyrics. They are sung exactly as written."} onChange={e=>{setLyrics(e.target.value);setOwnLyrics(!!e.target.value.trim());setWordsByStudio(false);setError("");setLyricStatus("");}}/>
+              <textarea ref={lyricInput} data-testid="input-lyrics" dir="auto" style={{unicodeBidi:"plaintext"}} rows={8} maxLength={5000} disabled={instrumental} value={lyrics} placeholder={instrumental?"No Vocals is on. Your lyrics are kept for later.":"[Verse 1]\nWrite one line at a time, short enough to sing in one breath\n\n[Chorus]\nThe hook people sing back, repeated\n\nTag each part in brackets. Leave this empty and the Studio writes the words when you Begin, or tap an idea below."} onChange={e=>{setLyrics(e.target.value);setOwnLyrics(!!e.target.value.trim());setWordsByStudio(false);setError("");setLyricStatus("");}}/>
             </label>
             {savePrompt&&!instrumental&&<div className="prompt-quick-save">{naming==="lyrics"?<SaveNameBox suggested={suggestedName("lyrics")} busy={busy} save={name=>void savePromptNow("lyrics",name)} cancel={()=>setNaming(null)}/>:<button type="button" className="text-button" data-testid="button-save-lyrics" disabled={busy||!lyrics.trim()} onClick={()=>{setQuickSaved(null);setNaming("lyrics");}}>☆ Save these lyrics</button>}{quickSaved?.what==="lyrics"&&<span className="muted" role="status">{quickSaved.text}</span>}</div>}
             <div className="actions">{writeLyrics&&<button type="button" className="secondary small forge-gold-pill" data-testid="button-write-for-me" disabled={busy} onClick={()=>void writeWordsForMe()}><Sparkles size={15}/> {lyricBusy?"Writing…":"Write them for me"}</button>}
             <small className="muted" data-testid="text-words-source">{instrumental?"No Vocals: no lyrics are sent.":useOwnLyrics?"Your exact lyrics will be sung.":"Leave this empty and the words are written when you Begin."}</small></div>
+            {writeLyrics&&!instrumental&&<div className="lyric-idea-chips" role="group" aria-label="Write a song about" data-testid="lyric-idea-chips">
+              <span className="muted">Or let the Studio write:</span>
+              {lyricIdeaChips.map(chip=><button type="button" key={chip.label} className="chip" disabled={busy} data-testid={`button-lyric-idea-${chip.label.replace(/[^a-z]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()}`} onClick={()=>void writeWordsForMe(idea.trim()?`${idea.trim()} (${chip.idea})`:chip.idea)}>{chip.label}</button>)}
+            </div>}
             {lyricStatus&&<p role="status" data-testid="text-lyric-status">{lyricStatus}</p>}
+            {suggestedSound&&<div className="suggested-sound" data-testid="suggested-sound"><strong>🎛 Suggested sound</strong><p>{suggestedSound}</p>
+              <div className="actions"><button type="button" className="secondary small" data-testid="button-use-suggested-sound" disabled={busy} onClick={()=>{setAutoGenre(false);setGenreEdit(suggestedSound);setSuggestedSound("");setError("");}}>Use this sound</button>
+              <button type="button" className="text-button" onClick={()=>setSuggestedSound("")}>No thanks</button></div></div>}
             {useOwnLyrics && <LyricNotationPreview text={lyrics}/>}
             <label className="field qc-field">What it&apos;s about <span className="muted">· optional</span>
               <textarea data-testid="input-song-idea" rows={4} maxLength={1200} value={idea} placeholder="What the song is about, how it should feel" onChange={e=>{setIdea(e.target.value);setError("");}}/></label>

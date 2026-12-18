@@ -478,3 +478,32 @@ test("Just Begin (18 Dec): one box, Surprise me and Begin up front; every choice
   assert.equal(sent.length,1,"Begin creates the song");
  }finally{await h.close();}
 });
+
+test("Shape It (18 Dec): idea chips write a full song, the Songwriter's sound and title are offered, the Lyrics box teaches the tags",async()=>{
+ const h=await setup();const asked:any[]=[];
+ try{
+  await act(async()=>h.root.render(<QuickCreate {...base} engine={ace} generateSong={async()=>"s"} writeLyrics={async input=>{asked.push(input);return {lyrics:"[Verse 1]\nLight upon the sea\n\n[Chorus]\nCome back home to me",musicPrompt:"Lebanese dabke, tabl, mijwiz, festive male lead, group shouts",suggestedTitle:"Yalla Dabke"};}}/>));
+  await shapeIt(h);
+  assert.match(q<HTMLTextAreaElement>("input-lyrics")!.placeholder,/\[Verse 1\][\s\S]*\[Chorus\][\s\S]*Leave this empty/);
+  const chip=q<HTMLButtonElement>("button-lyric-idea-lebanese-dabke")!;assert.ok(chip,"idea chips sit inside Words");
+  await act(async()=>{chip.click();await new Promise(r=>setTimeout(r,0));});
+  assert.equal(asked.length,1);assert.match(asked[0].prompt,/Lebanese dabke for a village wedding/);
+  assert.match(q<HTMLTextAreaElement>("input-lyrics")!.value,/Light upon the sea/);
+  assert.equal(q<HTMLInputElement>("input-song-title")!.value,"Yalla Dabke","an empty title takes the Songwriter's title");
+  assert.match(q("suggested-sound")!.textContent!,/tabl, mijwiz/);
+  await act(async()=>q<HTMLButtonElement>("button-use-suggested-sound")!.click());
+  assert.equal(q("suggested-sound"),null);
+  assert.ok([...document.querySelectorAll("textarea,input")].some(e=>(e as HTMLInputElement).value.includes("tabl, mijwiz")),"the sound goes into Styles");
+ }finally{await h.close();}
+});
+
+test("Just Begin (18 Dec): Talk to the Studio opens the guided chat, or says plainly that it isn't on",async()=>{
+ const h=await setup();let calls=0;let on=false;
+ try{
+  await act(async()=>h.root.render(<QuickCreate {...base} engine={ace} generateSong={async()=>"s"} talkToStudio={()=>{calls++;return on;}}/>));
+  await act(async()=>q<HTMLButtonElement>("button-talk-to-studio")!.click());
+  assert.equal(calls,1);assert.match(q("text-talk-note")!.textContent!,/isn't switched on/);
+  on=true;await act(async()=>q<HTMLButtonElement>("button-talk-to-studio")!.click());
+  assert.equal(q("text-talk-note"),null,"opened: no note");
+ }finally{await h.close();}
+});
