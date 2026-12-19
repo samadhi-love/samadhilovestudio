@@ -159,3 +159,26 @@ html[data-design="pro"] .pro-recent-text small { color: var(--vp-muted); font-si
   html[data-design="pro"] .pro-action strong { font-size: 15.5px; } html[data-design="pro"] .pro-action small { font-size: 12.5px; }
   html[data-design="pro"] .pro-home { gap: 20px; } html[data-design="pro"] .pro-continue { width: 100%; justify-content: center; } }
 html:not([data-design="pro"]) .pro-home { padding: 20px; }
+
+/* ---------- Home, refined: tiles with presence, no paragraphs ---------- */
+html[data-design="pro"] .pro-home { gap: 36px; padding-top: 24px; }
+html[data-design="pro"] .pro-home-head { align-items: center; }
+html[data-design="pro"] .pro-home h1 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 500; letter-spacing: -.025em; }
+html[data-design="pro"] .pro-action { --tone: var(--vp-violet); position: relative; overflow: hidden; align-content: end; min-height: 168px; padding: 22px; gap: 14px;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 60%), var(--vp-panel); }
+html[data-design="pro"] .pro-action:hover { border-color: color-mix(in srgb, var(--tone) 60%, transparent); box-shadow: 0 12px 40px -18px color-mix(in srgb, var(--tone) 70%, transparent); }
+html[data-design="pro"] .pro-action strong { font-size: 18px; font-weight: 550; letter-spacing: -.01em; }
+html[data-design="pro"] .pro-action-icon { width: 48px; height: 48px; border-radius: 14px; margin: 0; color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); }
+html[data-design="pro"] .tone-write { --tone: #a78bfa; } html[data-design="pro"] .tone-music { --tone: #2dd4bf; }
+html[data-design="pro"] .tone-lyric-video { --tone: #f0abfc; } html[data-design="pro"] .tone-cinematic { --tone: #e8d3a1; }
+html[data-design="pro"] .tone-record { --tone: #fb7185; } html[data-design="pro"] .tone-ai { --tone: #7dd3fc; }
+html[data-design="pro"][data-pro-theme="light"] .tone-cinematic { --tone: #b08a3e; }
+html[data-design="pro"] .pro-home-recent h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--vp-muted); font-weight: 500; }
+html[data-design="pro"] .pro-home-recent li button { border-color: transparent; background: transparent; }
+html[data-design="pro"] .pro-home-recent li button:hover { background: var(--vp-panel); border-color: var(--vp-line); }
+@media (max-width: 600px) {
+  html[data-design="pro"] .pro-home-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html[data-design="pro"] .pro-action { display: grid; grid-template-columns: none; min-height: 118px; padding: 14px; gap: 10px; align-content: end; }
+  html[data-design="pro"] .pro-action-icon { grid-row: auto; width: 40px; height: 40px; }
+  html[data-design="pro"] .pro-action strong { font-size: 14.5px; line-height: 1.25; }
+}
