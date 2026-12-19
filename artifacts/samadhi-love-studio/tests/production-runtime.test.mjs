@@ -19,6 +19,8 @@ test("fal.ai key is found whatever the Secret name's capitalization",()=>{
   assert.equal(findFalKey({FAL_KEY:" a "}),"a");
   for(const name of ["Fal_key","fal_key","Fal_Key","FAL-KEY","fal-key"])assert.equal(findFalKey({[name]:"k"}),"k",name);
   assert.equal(findFalKey({FAL_KEY:"exact",Fal_key:"other"}),"exact");
+  assert.equal(findFalKey({Fal_key:"old-refused",Fal_Key:"current"}),"current","the current Fal_Key wins over a leftover Fal_key");
+  assert.equal(findFalKey({Fal_key:"old",Fal_Key:"  "}),"old","an empty Fal_Key does not hide a working one");
   assert.equal(findFalKey({FALCON_KEY:"no",fal_keys:"no"}),undefined);assert.equal(findFalKey({Fal_key:"  "}),undefined);
   assert.equal(falKeyName({Fal_key:"k"}),"Fal_key");
   assert.deepEqual(studioWorkerSecrets("serve",{}, {STUDIO_OWNER_EMAIL:"o@x.test",Fal_key:"k"}).required.includes("Fal_key"),true);

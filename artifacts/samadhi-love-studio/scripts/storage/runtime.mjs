@@ -9,9 +9,12 @@ import { TransformStream } from "node:stream/web";
 // Storage setup is independent of hosting. In particular, an unpublished app
 // has no production origin yet; diagnostics/migrations must not invent one.
 /** Accept the fal.ai key however its Secret name was capitalized (FAL_KEY, Fal_key, fal-key…). */
+// 18 Dec 2026: the live site held an old, refused key "Fal_key" beside the owner's current "Fal_Key"
+// (linked from the main Secrets), and whichever came first was used, so fal refused everything (401).
+// Exact names win in this order; any other spelling is only a last resort.
 export function falKeyName(source = process.env) {
-  if (source.FAL_KEY !== undefined) return "FAL_KEY";
-  return Object.keys(source).find(name => /^fal[_-]?key$/i.test(name.trim()));
+  for (const name of ["FAL_KEY", "Fal_Key"]) if (source[name]?.trim()) return name;
+  return Object.keys(source).find(name => /^fal[_-]?key$/i.test(name.trim()) && source[name]?.trim());
 }
 export function findFalKey(source = process.env) {
   const name = falKeyName(source);
