@@ -4,7 +4,7 @@ import { privateHeaders } from "../store";
 import { readBoundedText, recoverableRoute } from "../request-errors";
 import { hasExplicitWords, cleanWordsMessage } from "../../../clean-content";
 import { helperDailyLimit, usageKey } from "../../../helper/helper-core";
-import { directorMaxIdea, directorModel, directorSystemPrompt, directorTool, planFromTool, type DirectorReply } from "../../../helper/director-core";
+import { directorMaxIdea, directorModel, directorSystemPrompt, directorTool, firstPlan, type DirectorReply } from "../../../helper/director-core";
 
 /**
  * Creative Director (Dec 19 2026): one idea → a plan for the song and its video.
@@ -40,7 +40,7 @@ export const POST = recoverableRoute(async (request: Request) => {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
-      model: directorModel, max_tokens: 2000, system: directorSystemPrompt(),
+      model: directorModel, max_tokens: 2500, system: directorSystemPrompt(),
       // Newer Claude models reject a forced tool_choice ("tool"/"any") with a 400 — found live on 19 Dec 2026. The prompt requires the tool instead.
       tools: [directorTool], tool_choice: { type: "auto" },
       messages: [{ role: "user", content: `My idea: ${idea}` }],
@@ -52,8 +52,7 @@ export const POST = recoverableRoute(async (request: Request) => {
     return reply({ error: "The Creative Director couldn't plan just now. Try again in a moment.", remaining }, 502);
   }
   const data = await response.json().catch(() => null) as { content?: { type: string; name?: string; input?: unknown }[] } | null;
-  const block = data?.content?.find(b => b.type === "tool_use");
-  const plan = block ? planFromTool(block.name, block.input) : undefined;
+  const plan = firstPlan(data?.content);
   if (!plan) {
     console.error(JSON.stringify({ level: "warn", event: "director.unusable-plan" }));
     return reply({ error: "The plan came back incomplete. Try again, or add a little more detail to your idea.", remaining }, 502);

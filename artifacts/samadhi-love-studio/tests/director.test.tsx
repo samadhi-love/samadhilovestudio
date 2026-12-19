@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import React, { act } from "react";
 import { JSDOM } from "jsdom";
-import { planFromTool, directorTool, directorSystemPrompt, directorModel, directorNextKey } from "../app/helper/director-core";
+import { planFromTool, firstPlan, directorTool, directorSystemPrompt, directorModel, directorNextKey } from "../app/helper/director-core";
 import { realisticLooks } from "../app/music-video-plan";
 import { POST } from "../app/api/studio/director/route";
 import { __stub } from "director-stubs";
 import { ProDirector } from "../app/pro-director";
 
 const look = realisticLooks[0].id;
-const good = { summary: "A warm ballad for your daughter, with a golden-hour video.", song: { title: "Little Light", idea: "A father's lullaby to his daughter, soft piano growing into strings.", genres: ["cinematic ballad", "pop", "acoustic", "extra"], vocal: "warm male voice", lyrics: "[Chorus] should be dropped" }, video: { way: "scene", look, cast: "", story: "A father and daughter walk through a field at golden hour." } };
+const nested = { summary: "A warm ballad for your daughter, with a golden-hour video.", song: { title: "Little Light", idea: "A father's lullaby to his daughter, soft piano growing into strings.", genres: ["cinematic ballad", "pop", "acoustic", "extra"], vocal: "warm male voice", lyrics: "[Chorus] should be dropped" }, video: { way: "scene", look, cast: "", story: "A father and daughter walk through a field at golden hour." } };
+// The flat form Claude is asked for (live fix, 19 Dec 2026).
+const good = { summary: nested.summary, title: "Little Light", idea: nested.song.idea, genres: nested.song.genres, vocal: "warm male voice", lyrics: "[Chorus] should be dropped",
+  video_way: "scene", video_look: look, video_cast: "", video_story: nested.video.story };
 
 test("a plan is checked: real scenes only, sizes trimmed, lyrics left to the Songwriter", () => {
   const plan = planFromTool("plan_project", good)!;
@@ -18,13 +21,29 @@ test("a plan is checked: real scenes only, sizes trimmed, lyrics left to the Son
   assert.equal(plan.song.title, "Little Light");
   assert.deepEqual(plan.song.genres, ["cinematic ballad", "pop", "acoustic"]);
   assert.equal(plan.song.lyrics, undefined, "the Songwriter writes the words when Begin is pressed");
-  assert.deepEqual(plan.video, { kind: "music-video", choice: { way: "scene", look, cast: "", story: good.video.story } });
-  const made = planFromTool("plan_project", { ...good, video: { way: "hack", look: "made-up-place", cast: "A famous singer", story: "x" } })!;
+  assert.deepEqual(plan.video, { kind: "music-video", choice: { way: "scene", look, cast: "", story: good.video_story } });
+  const made = planFromTool("plan_project", { ...good, video_way: "hack", video_look: "made-up-place", video_cast: "A famous singer", video_story: "x" })!;
   assert.deepEqual(made.video.choice, { way: "ai", look: "", cast: "", story: "x" });
   assert.equal(planFromTool("press_make", good), undefined, "only the plan tool counts");
-  assert.equal(planFromTool("plan_project", { ...good, song: { ...good.song, title: "" } }), undefined, "a plan needs a title");
-  assert.equal(planFromTool("plan_project", { ...good, video: { way: "ai", story: "" } }), undefined, "a plan needs a story for the video");
+  assert.equal(planFromTool("plan_project", { ...good, title: "" }), undefined, "a plan needs a title");
+  assert.equal(planFromTool("plan_project", { ...good, video_way: "ai", video_story: "" }), undefined, "a plan needs a story for the video");
   assert.equal(planFromTool("plan_project", { ...good, summary: "" })!.summary, 'Here\'s the plan for "Little Light".');
+});
+
+test("the real garbled answer from the live test is refused; a placeholder second call is skipped", () => {
+  // Exactly what Claude Sonnet 5.5 returned live with the nested form: song fields mashed into one string, video missing.
+  const live = { summary: "A tender Arabic pop song from a father to his daughter.", song: '\n<parameter name="title">Nourik Ana', idea: "Sung in Arabic (gentle Levantine dialect)...", genres: ["Arabic pop", "acoustic pop ballad"], vocal: "warm male lead", instrumental: false };
+  assert.equal(planFromTool("plan_project", live), undefined, "no video story → not a plan");
+  assert.equal(planFromTool("plan_project", { ...good, title: '\n<parameter name="title">x' }), undefined, "garbled text never reaches a member");
+  const placeholder = { summary: "Placeholder", title: "x", idea: "x", genres: [], vocal: "x" };
+  assert.equal(firstPlan([{ type: "tool_use", name: "plan_project", input: live }, { type: "tool_use", name: "plan_project", input: placeholder }]), undefined);
+  assert.equal(firstPlan([{ type: "text" }, { type: "tool_use", name: "plan_project", input: good }, { type: "tool_use", name: "plan_project", input: placeholder }])?.song.title, "Little Light");
+  assert.equal(planFromTool("plan_project", nested)?.song.title, "Little Light", "the older nested form still reads");
+  assert.equal(planFromTool("plan_project", { ...nested, song: JSON.stringify(nested.song), video: JSON.stringify(nested.video) })?.video.choice.look, look, "nested parts sent as JSON text still read");
+});
+
+test("the plan form is flat (no nested objects) — Sonnet 5.5 garbles nested tool input", () => {
+  for (const [key, schema] of Object.entries(directorTool.input_schema.properties)) assert.notEqual((schema as { type: string }).type, "object", key);
 });
 
 test("the Director's instructions keep the Studio's rules", () => {
@@ -36,7 +55,8 @@ test("the Director's instructions keep the Studio's rules", () => {
   assert.match(prompt, /Do not call the Studio spiritual/);
   for (const l of realisticLooks) assert.ok(prompt.includes(l.id));
   assert.equal(directorModel, "claude-sonnet-5-5");
-  assert.deepEqual(directorTool.input_schema.required, ["summary", "song", "video"]);
+  assert.deepEqual(directorTool.input_schema.required, ["summary", "title", "idea", "genres", "vocal", "video_way", "video_story"]);
+  for (const field of ["video_way", "video_look", "video_cast", "video_story"]) assert.match(prompt, new RegExp(field));
 });
 
 const call = (body: unknown, headers: Record<string, string> = {}) => POST(new Request("https://studio.test/api/studio/director", {
