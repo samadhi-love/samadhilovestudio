@@ -32,8 +32,10 @@ import "./singer-library.css";
 import "./cosmic-theme.css";
 import "./install-app.css";
 import "./living-colors.css";
+import "./versual-pro.css";
 import { LivingColors } from "./living-colors-client";
 import { earlyLookScript } from "./living-colors";
+import { earlyProScript } from "./versual-pro";
 
 export const metadata: Metadata = {
   title: brand.name,
@@ -47,5 +49,5 @@ export const viewport: Viewport = { themeColor: "#1b1533" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const serverHostname=authRequestHostname(await headers(),serverStorage.STUDIO_PUBLIC_ORIGIN);
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: earlyLookScript }}/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/><link rel="stylesheet" precedence="studio-fonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Orbitron:wght@500&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"/></head><body><StudioAuthProvider serverHostname={serverHostname}><StudioErrorBoundary>{children}</StudioErrorBoundary><CosmicChannel/><LivingColors/><ExclusivePlayback/><OfflineNotice/></StudioAuthProvider></body></html>;
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: earlyLookScript }}/><script dangerouslySetInnerHTML={{ __html: earlyProScript }}/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin=""/><link rel="stylesheet" precedence="studio-fonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Orbitron:wght@500&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"/></head><body><StudioAuthProvider serverHostname={serverHostname}><StudioErrorBoundary>{children}</StudioErrorBoundary><CosmicChannel/><LivingColors/><ExclusivePlayback/><OfflineNotice/></StudioAuthProvider></body></html>;
 }

@@ -67,7 +67,7 @@ test("Create shows the three exact welcome lines once in Simple and Advanced vie
   }
   const studio=await source("studio.tsx");
   assert.equal((studio.match(/<StudioWelcome\b/g)??[]).length,1);
-  assert.match(studio,/<StudioWelcome view=\{view\} visible=\{loaded && !song && !pane && !modal\}/);
+  assert.match(studio,/<StudioWelcome view=\{view\} visible=\{loaded && !song && !pane && !modal && view !== "home"\}/);
   assert.doesNotMatch(studio,/<DivineSpark\b/);
 });
 test("other Studio screens and obscured Create states never mount the old welcome",()=>{
@@ -118,21 +118,20 @@ async function mounted(element,fn){
   finally{await act(async()=>app.unmount());dom.window.close();for(const [key,descriptor]of descriptors)descriptor?Object.defineProperty(globalThis,key,descriptor):delete globalThis[key];}
 }
 
-test("all ten screens retain their real IDs and a calm six-entry navigation (Music Video is its own option, Dec 14 2026)",async()=>{
+test("every screen keeps its real ID and the eight-entry redesign navigation (Home, Create, Lyrics, Music, Video, Record, Library, Explore — Dec 2026)",async()=>{
   const css=await source("cosmic-theme.css");
   for(const screen of ui.screens){
-    assert.ok(css.includes(`data-cosmic-screen=${screen}`),screen);
+    if(screen!=="home")assert.ok(css.includes(`data-cosmic-screen=${screen}`),screen);
     const doc=domOf(ui.StudioNavigation,{...navProps,activeView:ui.screenHome[screen],activeScreen:screen,beginner:false}).window.document;
-    assert.equal(doc.querySelectorAll(".studio-mobile-dock button").length,6);
-    for(const id of ["create","songs","lyric-video","music-video","record","explore"])assert.ok(doc.querySelector(`[data-testid="nav-${id}"]`));
-    assert.match(doc.querySelector('[data-testid="nav-songs"]').textContent,/Songs/);
-    assert.match(doc.querySelector('[data-testid="nav-lyric-video"]').textContent,/LyriVid/);
-    assert.equal(doc.querySelectorAll(".simple-main-navigation button").length,6,"never more than six primary items");
-    assert.match(doc.querySelector('[data-testid="nav-music-video"]').textContent,/Music Video/);
-    for(const hidden of ["world-sounds","mix-edit","promote"])assert.equal(doc.querySelector(`[data-testid="nav-${hidden}"]`),null,hidden);
+    assert.equal(doc.querySelectorAll(".studio-mobile-dock button").length,5);
+    for(const id of ["home","create","lyrics","music","video","record","library","explore"])assert.ok(doc.querySelector(`[data-testid="nav-${id}"]`),id);
+    assert.match(doc.querySelector('[data-testid="nav-library"]').textContent,/Library/);
+    assert.match(doc.querySelector('[data-testid="nav-video"]').textContent,/Video/);
+    assert.equal(doc.querySelectorAll(".simple-main-navigation button").length,8,"eight primary items");
+    for(const hidden of ["world-sounds","mix-edit","promote","songs","lyric-video","music-video"])assert.equal(doc.querySelector(`[data-testid="nav-${hidden}"]`),null,hidden);
     assert.ok(doc.querySelector('[data-testid="toggle-account"]'),"settings, plan, guide live in one Account group");
     if(screen==="plan-credits"){assert.ok(doc.querySelector('[data-testid="nav-settings"]'));assert.ok(doc.querySelector('[data-testid="nav-plan-credits"]'));}
-    const parent={"world-sounds":"create","mix-edit":"songs",promote:"songs"}[screen]??(screen==="plan-credits"?null:screen);
+    const parent={"world-sounds":"create","mix-edit":"library",promote:"library","lyric-video":"video","music-video":"video",songs:"library"}[screen]??(screen==="plan-credits"?null:screen);
     if(parent)assert.equal(doc.querySelector(`[data-testid="nav-${parent}"]`).getAttribute("aria-current"),"page",`${screen} highlights ${parent}`);
   }
   for(const screen of ["settings","guide","plan-credits"])assert.ok(css.includes(`data-cosmic-screen=${screen}`));
@@ -155,7 +154,7 @@ test("navigation respects reduced-motion preferences when moving between screens
   const opened=[],scrolls=[];
   await mounted(el(ui.StudioNavigation,{...navProps,openScreen:id=>{opened.push(id);return true;}}),async doc=>{
     window.scrollTo=options=>scrolls.push(options);
-    await act(async()=>doc.querySelector('[data-testid="nav-songs"]').click());
+    await act(async()=>doc.querySelector('[data-testid="nav-library"]').click());
     assert.deepEqual(opened,["songs"]);
     assert.deepEqual(scrolls,[{top:0,behavior:"auto"}]);
   });

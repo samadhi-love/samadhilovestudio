@@ -81,6 +81,7 @@ import type { HelperAction } from "./helper/helper-core";
 import type { MusicVideoStartChoice } from "./music-video-choices";
 import { emptyDiscovery, type CreateSeed } from "./music-workspace-data";
 
+import { ProHome } from "./pro-home";
 import { StudioNavigation, ScreenContextHelp, ScreenSections, ContextBack, workspaceNavigation, type WorkspaceView as View } from "./studio-navigation";
 import { HologramScope, HologramVideoDescription, HologramOriginalsLine, HologramStartSongNote } from "./hologram-slogan";
 import { resolveLocation, screenHome, screenOf, studioUrl, type Screen } from "./studio-routes";
@@ -139,7 +140,10 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
   const [beginner,setBeginner]=useState(true);
   useEffect(()=>{if(workspaceId){try{setBeginner(localStorage.getItem(`samadhi:pro-tools:${workspaceId}`)!=="on");}catch{}}},[workspaceId]);
   function changeBeginner(value:boolean){setBeginner(value);try{if(workspaceId)localStorage.setItem(`samadhi:pro-tools:${workspaceId}`,value?"off":"on");}catch{}}
-  const [view, setView] = useState<View>("overview");
+  const [view, setView] = useState<View>("home");
+  // Redesign (Dec 2026): Lyrics and Music in the menu open Create in that mode.
+  const [createIntent, setCreateIntent] = useState<"create" | "lyrics" | "music">("create");
+  useEffect(() => { if (view !== "overview") setCreateIntent("create"); }, [view]);
   const [pane,setPane]=useState<"plan-credits"|null>(null);
   const [exploreTab,setExploreTab]=useState<ExploreTab>("radio"),[planTab,setPlanTab]=useState<PlanTab>("membership");
   const fromHistory=useRef(false);
@@ -574,6 +578,13 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
     if(navigate("music-video"))setMusicStartSeed({id:uid(),choice:action.choice});
   }
   function sendToCreate(seed:CreateSeed){if(navigate("overview"))setQuickSeed({...quickFromCreate(seed),id:uid()});}
+  function openIntent(intent: "create" | "lyrics" | "music") {
+    if (!navigate("overview")) return;
+    setCreateIntent(intent);
+    if (intent === "lyrics") setQuickSeed({ id: uid(), custom: true, panel: "lyrics" });
+    else if (intent === "music") setQuickSeed({ id: uid(), custom: false });
+    window.scrollTo?.(0, 0);
+  }
   function openScreen(screen:Screen){
     if(screen==="plan-credits"){if(!canNavigate(null))return;setPane("plan-credits");setSelected("");try{window.history.pushState(null,"",`${window.location.pathname}?studio=plan-credits&section=${planTab}`);}catch{}window.scrollTo(0,0);return true;}
     if(screenOf(view)===screen&&!pane&&!selected)return true;
@@ -730,7 +741,7 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
     <div className="cosmic-shell-sky" aria-hidden="true"><i/><i/><i/></div>
     <aside className="sidebar">
       <button className="brand cosmic-brand" onClick={() => navigate("overview")}><img src="/favicon.svg" alt=""/><span><strong>VERSUAL STUDIO</strong><small>{brand.subline}</small></span></button>
-       <StudioNavigation activeView={song ? "songs" : view} activeScreen={pane??(song?"songs":screenOf(view))} openScreen={openScreen} activeUtility={modal === "connections" ? "settings" : modal === "help"||modal==="tour" ? "guide" : undefined}
+       <StudioNavigation openIntent={openIntent} activeIntent={createIntent} activeView={song ? "songs" : view} activeScreen={pane??(song?"songs":screenOf(view))} openScreen={openScreen} activeUtility={modal === "connections" ? "settings" : modal === "help"||modal==="tour" ? "guide" : undefined}
         beginner={beginner} changeBeginner={changeBeginner} owner={!creatorName} navigate={navigate} visit={leaveStudio} settings={connectionSettings} guide={() => setModal("help")}/>
       <div className="sidebar-bottom"><p className="studio-motto">From the silence<br/>comes the light.</p><div className="private"><div className="avatar">S</div><div><strong>{creatorName ?? "Samadhi"}</strong><small>{creatorName ? "Private creator workspace" : "Owner workspace"}</small></div><LockKeyhole size={13}/></div><a className="owner-signout" href={signOut} target="_top">Sign out</a></div>
     </aside>
@@ -746,7 +757,16 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
         {loaded&&<PanelErrorBoundary panel="studio"><JobStatus completed={refreshCompletedJobs}/></PanelErrorBoundary>}
         {loaded&&workspaceId&&<PanelErrorBoundary panel="helper"><StudioHelper workspace={workspaceId} screen={song?"Songs":pane??screenOf(view)} apply={applyHelper}/></PanelErrorBoundary>}
         {loaded && !song && pane==="plan-credits" && <PanelErrorBoundary panel="plan-credits"><PlanCreditsScreen tab={planTab} setTab={t=>{setPlanTab(t);try{window.history.replaceState(null,"",`${window.location.pathname}?studio=plan-credits&section=${t}`);}catch{}}} owner={!creatorName} signOut={signOut}/></PanelErrorBoundary>}
-        <StudioWelcome view={view} visible={loaded && !song && !pane && !modal}/>
+        <StudioWelcome view={view} visible={loaded && !song && !pane && !modal && view !== "home"}/>
+        {loaded && view === "home" && !song && !pane && <PanelErrorBoundary panel="home"><ProHome songs={cleanLibrary} name={creatorName ? undefined : "Samadhi"} openSong={id => { if (navigate("songs")) openSong(id); }}
+          act={action => {
+            if (action === "write") openIntent("lyrics");
+            else if (action === "music") openIntent("music");
+            else if (action === "lyric-video") navigate("lyric-video");
+            else if (action === "cinematic") navigate("music-video");
+            else if (action === "record") navigate("recording");
+            else if (window.dispatchEvent(new Event("studio:talk", { cancelable: true }))) openIntent("music"); // no Helper: the quick song box
+          }}/></PanelErrorBoundary>}
         {error && !modal && (view !== "create" || !!song) && <div className="notice" role="alert">{error}{!loaded && <button onClick={load}>Retry</button>}</div>}
         {loaded && <PanelErrorBoundary panel="explore" visible={view==="radio"&&!song&&!pane}>
           {view === "radio" && !song && !pane && <ExploreScreen simple={beginner} tab={exploreTab} setTab={t=>{setExploreTab(t);try{window.history.replaceState(null,"",`${window.location.pathname}?studio=explore${t==="radio"?"":"&section="+t}`);}catch{}}} signOut={signOut} owner={!creatorName}/>}

@@ -202,6 +202,7 @@ export function QuickCreate({ talkToStudio, advanced=true, expand, kidsSing, sin
     const content=!!(next.idea||next.lyrics||next.styles?.length||next.vocal||next.instruments||next.ad);
     if(content&&(idea.trim()||lyrics.trim())&&!confirm("Replace your current unsaved description and lyrics with this selection?"))return;
     if(next.custom||next.lyrics||next.vocal||next.ad||next.panel&&next.panel!=="recipes")setCustomMode(true);
+    else if(next.custom===false)setCustomMode(false); // menu "Music": the quick one-box way
     if(next.idea!==undefined)setIdea(next.idea.slice(0,1200));
     if(isLanguageChoice(next.languageChoice))setLanguageChoice(next.languageChoice);
     if(next.lyrics!==undefined){const words=performanceWeight(next.lyrics)>0;setLyrics(words?next.lyrics.slice(0,5000):"");setOwnLyrics(words);if(!words&&next.lyrics.trim())setCodeEdit(next.lyrics.slice(0,2000));}

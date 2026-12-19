@@ -5,6 +5,7 @@ import { act } from "react";
 import { JSDOM } from "jsdom";
 import { ScreenContextHelp, StudioNavigation, ScreenSections, WorkspaceModeSwitch } from "../app/studio-navigation";
 import { StudioQuickTour } from "../app/studio-tour";
+import { ProHome } from "../app/pro-home";
 import { QuickCreate } from "../app/quick-create";
 import { RadioSourceSwitch, RecordSwitch, SongSteps } from "../app/studio-screens";
 import { VibeLookPicker, featuredVibes, activeVibe } from "../app/vibe-look-picker";
@@ -57,14 +58,14 @@ async function setup() {
   const { createRoot } = await import("react-dom/client");
   return { dom, root: createRoot(document.getElementById("root")!) };
 }
-test("navigation always shows six screens (Music Video added Dec 14 2026); Account holds Settings, Plan & Credits and Guide; advanced options never add menu items", async () => {
+test("navigation always shows the eight redesign screens (Home, Create, Lyrics, Music, Video, Record, Library, Explore — Dec 2026); Account holds Settings, Plan & Credits and Guide; advanced options never add menu items", async () => {
   const h = await setup(); const opened: string[] = [];
   const props = { activeView: "overview" as const, owner: false, navigate: () => true, openScreen: (s: string) => { opened.push(s); return true; }, settings: () => {}, guide: () => {} };
   for (const beginner of [true, false]) {
     await act(async () => h.root.render(<StudioNavigation {...props} beginner={beginner} changeBeginner={() => {}}/>));
-    for (const id of ["create", "songs", "lyric-video", "music-video", "record", "explore"]) assert(document.querySelector(`[data-testid="nav-${id}"]`), id);
-    for (const id of ["world-sounds", "mix-edit", "promote"]) assert.equal(document.querySelector(`[data-testid="nav-${id}"]`), null, id);
-    assert.equal(document.querySelectorAll(".simple-main-navigation button").length, 6);
+    for (const id of ["home", "create", "lyrics", "music", "video", "record", "library", "explore"]) assert(document.querySelector(`[data-testid="nav-${id}"]`), id);
+    for (const id of ["world-sounds", "mix-edit", "promote", "songs", "lyric-video", "music-video"]) assert.equal(document.querySelector(`[data-testid="nav-${id}"]`), null, id);
+    assert.equal(document.querySelectorAll(".simple-main-navigation button").length, 8);
   }
   assert.equal(document.querySelector('[data-testid="nav-plan-credits"]'), null, "account group starts closed");
   await act(async () => (document.querySelector('[data-testid="toggle-account"]') as HTMLElement).click());
@@ -208,4 +209,25 @@ test("Explore Radio offers one source at a time and /radio maps to the community
   await act(async () => void (m.div.querySelector('[data-testid="radio-source-personal"]') as HTMLButtonElement).click());
   await act(async () => void (m.div.querySelector('[data-testid="radio-source-community"]') as HTMLButtonElement).click());
   assert.deepEqual(picked, ["community"]); m.unmount();
+});
+
+test("Home (redesign): six real actions, recent projects, Continue Editing opens the newest song", async () => {
+  const h = await setup(); const acted: string[] = []; const opened: string[] = [];
+  const old = { ...freshSong("a", "Older song", 0), updatedAt: "2026-12-01T00:00:00Z" };
+  const fresh = { ...freshSong("b", "Newest song", 1), updatedAt: "2026-12-18T00:00:00Z" };
+  const gone = { ...freshSong("c", "Deleted song", 2), updatedAt: "2026-12-19T00:00:00Z", deletedAt: "2026-12-19T00:00:00Z" };
+  await act(async () => h.root.render(<ProHome songs={[old, fresh, gone]} act={a => acted.push(a)} openSong={id => opened.push(id)}/>));
+  const ids = ["write", "music", "lyric-video", "cinematic", "record", "ai"];
+  for (const id of ids) await act(async () => (document.querySelector(`[data-testid="home-${id}"]`) as HTMLElement).click());
+  assert.deepEqual(acted, ids, "every action button does something real");
+  assert.match(document.querySelector('[data-testid="button-continue-editing"]')!.textContent!, /Newest song/);
+  await act(async () => (document.querySelector('[data-testid="button-continue-editing"]') as HTMLElement).click());
+  assert.deepEqual(opened, ["b"]);
+  assert.equal(document.querySelector('[data-testid="home-recent-c"]'), null, "deleted songs stay out");
+  assert.equal(document.querySelectorAll('[data-testid^="home-recent-"]').length, 2);
+  assert.equal(/credit|\$/i.test(document.body.textContent!), false, "Home charges nothing");
+  await act(async () => h.root.render(<ProHome songs={[]} act={() => {}} openSong={() => {}}/>));
+  assert.equal(document.querySelector('[data-testid="button-continue-editing"]'), null);
+  assert.match(document.body.textContent!, /will appear here/);
+  await act(async () => h.root.unmount());
 });

@@ -9,7 +9,7 @@
  * Lyric-video caption and template styles are skipped: what you preview must match the export.
  */
 
-const SKIP_FILES = /(lyric-caption-templates|radio-scenes|background-chooser)\.css$/;
+const SKIP_FILES = /(lyric-caption-templates|radio-scenes|background-chooser|versual-pro)\.css$/;
 const SKIP_SELECTORS = /(caption|template|lvp-stage|lvp-preview|lyric-preview|video-preview|cap-|swatch|palette-chip|mvs-new|helper)/i;
 const COLOR = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b|rgba?\(\s*[\d.]+%?\s*[, ]\s*[\d.]+%?\s*[, ]\s*[\d.]+%?(?:\s*[,/]\s*[\d.]+%?)?\s*\)/gi;
 
