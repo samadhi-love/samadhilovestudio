@@ -1,0 +1,178 @@
+[
+ {
+  "test": 4,
+  "title": "Arabian–Turkish fusion",
+  "engine": "minimax",
+  "blind": "C",
+  "file": "audio/song4-C.mp3",
+  "waitSeconds": 133,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 2,
+  "title": "Soulful R&B duet (male + female)",
+  "engine": "minimax",
+  "blind": "A",
+  "file": "audio/song2-A.mp3",
+  "waitSeconds": 138,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 3,
+  "title": "Lebanese Dabke (Lebanese Arabic vocals)",
+  "engine": "minimax",
+  "blind": "B",
+  "file": "audio/song3-B.mp3",
+  "waitSeconds": 143,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 1,
+  "title": "Melodic Euro House",
+  "engine": "minimax",
+  "blind": "C",
+  "file": "audio/song1-C.mp3",
+  "waitSeconds": 148,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 1,
+  "title": "Melodic Euro House",
+  "engine": "ace",
+  "blind": "B",
+  "file": "audio/song1-B.mp3",
+  "waitSeconds": 189,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 3,
+  "title": "Lebanese Dabke (Lebanese Arabic vocals)",
+  "engine": "ace",
+  "blind": "A",
+  "file": "audio/song3-A.mp3",
+  "waitSeconds": 216,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 5,
+  "title": "Healing / meditative",
+  "engine": "ace",
+  "blind": "C",
+  "file": "audio/song5-C.mp3",
+  "waitSeconds": 236,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 7,
+  "title": "Cinematic orchestral (instrumental)",
+  "engine": "ace",
+  "blind": "B",
+  "file": "audio/song7-B.mp3",
+  "waitSeconds": 241,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 4,
+  "title": "Arabian–Turkish fusion",
+  "engine": "ace",
+  "blind": "B",
+  "file": "audio/song4-B.mp3",
+  "waitSeconds": 246,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 6,
+  "title": "Clean hip-hop / R&B fusion",
+  "engine": "ace",
+  "blind": "A",
+  "file": "audio/song6-A.mp3",
+  "waitSeconds": 246,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 8,
+  "title": "Multilingual international",
+  "engine": "ace",
+  "blind": "C",
+  "file": "audio/song8-C.mp3",
+  "waitSeconds": 246,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 2,
+  "title": "Soulful R&B duet (male + female)",
+  "engine": "ace",
+  "blind": "C",
+  "file": "audio/song2-C.mp3",
+  "waitSeconds": 246,
+  "model": "fal-ai/ace-step-1.5",
+  "estCostUsd": 0.072,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 6,
+  "title": "Clean hip-hop / R&B fusion",
+  "engine": "minimax",
+  "blind": "B",
+  "file": "audio/song6-B.mp3",
+  "waitSeconds": 262,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 8,
+  "title": "Multilingual international",
+  "engine": "minimax",
+  "blind": "A",
+  "file": "audio/song8-A.mp3",
+  "waitSeconds": 262,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 5,
+  "title": "Healing / meditative",
+  "engine": "minimax",
+  "blind": "A",
+  "file": "audio/song5-A.mp3",
+  "waitSeconds": 295,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ },
+ {
+  "test": 7,
+  "title": "Cinematic orchestral (instrumental)",
+  "engine": "minimax",
+  "blind": "C",
+  "file": "audio/song7-C.mp3",
+  "waitSeconds": 383,
+  "model": "fal-ai/minimax-music/v2.6",
+  "estCostUsd": 0.15,
+  "measureError": "TypeError: Cannot read properties of null (reading 'toString')"
+ }
+]
