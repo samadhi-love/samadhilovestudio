@@ -29,10 +29,14 @@ test("Video screen shows the maker first, once, with nothing charged on open",as
  try{
   await act(async()=>root.render(<LyricVideoPro musicVideo songs={[song]} initialSongId={song.id} saving={false} save={async()=>true} elevenLabs={provider} connectionSettings={()=>{}} upload={()=>{}} generate={async()=>undefined} importFile={async()=>undefined} persisted={()=>{}} persistBusy={()=>{}} dirty={()=>{}}/>));
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,600));});
-  assert.equal(document.querySelector('[data-testid="heading-video"]')?.textContent,"Video");
+  assert.equal(document.querySelector('[data-testid="heading-video"]')?.textContent,"Music Video");
   assert.equal(document.querySelectorAll("#music-video-panel").length,1,"the maker appears exactly once");
   const controls=document.querySelector(".lvp-controls")!;
-  assert.equal(controls.firstElementChild?.id,"music-video-panel","the maker is the first thing in the steps column");
+  assert.equal(controls.children[0]?.getAttribute("aria-label"),"Screen size","the screen size (YouTube, Phone, Square) comes first");
+  assert.equal(controls.children[1]?.id,"music-video-panel","then the maker");
+  assert.equal(document.querySelectorAll('[data-testid="qv-purpose"]').length,1,"the size picker shows once, not again further down");
+  for(const id of ["youtube","shorts","phone","square"])assert.ok(document.querySelector(`[data-testid="qv-purpose-${id}"]`),id);
+  assert.match(controls.children[0]!.textContent!,/Made for/);
   assert.equal(document.querySelector('[data-testid="button-open-music-video"]'),null,"no extra 'Make a music video' button on the Video screen");
   const more=document.querySelector<HTMLDetailsElement>('[data-testid="details-fine-tune"]')!;
   assert.match(more.querySelector("summary")!.textContent!,/More tools/);

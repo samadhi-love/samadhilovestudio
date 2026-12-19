@@ -1,6 +1,6 @@
 "use client";
 import { isInstrumental } from "./creation-guide";
-import { QuickVideoPanel, applyBackgroundKey, backgroundKeySelected, type CaptionState } from "./quick-video-panel";
+import { QuickVideoPanel, VideoPurposePicker, applyBackgroundKey, backgroundKeySelected, type CaptionState } from "./quick-video-panel";
 import {cosmicScrollBehavior} from "./cosmic-motion";
 import {brand} from "./brand";
 import {PanelErrorBoundary} from "./panel-error-boundary";
@@ -257,6 +257,7 @@ function LyricVideoProContent(props: Props) {
     requestAnimationFrame(() => document.getElementById("lvp-finetune")?.scrollIntoView({ block: "start", behavior: cosmicScrollBehavior() }));
   }
   /** Opens the music video maker (it lives in Fine-tune → Look) and brings it into view. */
+  const [purposeChosen, setPurposeChosen] = useState<VideoPurposeId | null>(null);
   function openMusicVideo() {
     if (!props.musicVideo) { setStep(3); setFineTune(true); }
     const show = (tries: number) => { const el = document.getElementById("music-video-panel"); if (el) el.scrollIntoView({ block: "start", behavior: cosmicScrollBehavior() }); else if (tries) requestAnimationFrame(() => show(tries - 1)); };
@@ -1892,7 +1893,7 @@ function LyricVideoProContent(props: Props) {
           <span className="lvp-eyebrow">
             <Sparkles size={16} /> {brand.name} · VISUAL PRODUCTION
           </span>
-          {props.musicVideo ? <h1 data-testid="heading-video">Video</h1> : <><h1>
+          {props.musicVideo ? <h1 data-testid="heading-video">Music Video</h1> : <><h1>
             Make your <em>video</em>
           </h1>
           <p className="hologram-guide">Pick a vibe. Your lyrics light up in time with your voice.</p></>}
@@ -2502,13 +2503,14 @@ function LyricVideoProContent(props: Props) {
                       </div>
                     </aside>
                     <main className="lvp-controls">
+                      {props.musicVideo && <section className="qv-panel qv-panel-top" aria-label="Screen size"><VideoPurposePicker project={project} busy={busy} edit={edit} choosePlatform={setPlatform} step="Made for · screen size" chosen={purposeChosen} setChosen={setPurposeChosen}/></section>}
                       {props.musicVideo && <MusicVideoPanel key={"mv-"+p.sourceSongId+"-"+p.sourceAudioId} project={project} title={song?.name??""} audioUrl={soundtrackUrl} change={edit} disabled={busy}/>}
                       {props.musicVideo && <h3 className="lvp-finish-heading" data-testid="heading-finish-video">5 · Finish &amp; download</h3>}
                       <QuickVideoPanel song={song} project={project} time={time} busy={busy} edit={edit} make={() => void exportVideo()} makeAll={() => void exportVideo(true)} progress={progress}
                         captionState={captionState} blocked={exportChecks.filter(check => check.level === "block").map(check => ({ text: check.text, step: check.step }))}
                         latest={outputs.at(-1)} results={outputs.slice(-lastRun)} addWords={() => { openFineTune(1); setLyricsEditorOpen(true); }} fixWords={() => openCaptionEditor(Math.max(0, project.cues.findLastIndex(c => c.time <= time)))}
                         openFineTune={openFineTune}
-                        choosePlatform={setPlatform}
+                        choosePlatform={setPlatform} purposeOnTop={props.musicVideo} purposeChosen={purposeChosen} setPurposeChosen={setPurposeChosen}
                         shareFor={result => {
                           const output = outputs.find(item => item.url === result.url);
                           if (!output) return null;

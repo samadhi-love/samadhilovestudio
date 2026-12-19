@@ -41,7 +41,8 @@ export const POST = recoverableRoute(async (request: Request) => {
     headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
       model: directorModel, max_tokens: 2000, system: directorSystemPrompt(),
-      tools: [directorTool], tool_choice: { type: "tool", name: directorTool.name },
+      // Newer Claude models reject a forced tool_choice ("tool"/"any") with a 400 — found live on 19 Dec 2026. The prompt requires the tool instead.
+      tools: [directorTool], tool_choice: { type: "auto" },
       messages: [{ role: "user", content: `My idea: ${idea}` }],
     }),
     signal: AbortSignal.timeout(60000),

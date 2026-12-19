@@ -79,26 +79,20 @@ export function QuickVideoPanel(props: {
   shareFor?: (result: { url: string; extension: string; format: VideoFormat }) => React.ReactNode;
   /** Point the upload button at the site the video is for. */
   choosePlatform?: (platform: (typeof videoPurposes)[number]["platform"]) => void;
+  /** Video screen: the picker already sits at the top of the page, so it is not shown here again. */
+  purposeOnTop?: boolean;
+  /** Shared with a picker shown elsewhere on the page. */
+  purposeChosen?: VideoPurposeId | null; setPurposeChosen?: (id: VideoPurposeId) => void;
 }) {
   const { project, busy } = props;
+  const [ownChosen, setOwnChosen] = useState<VideoPurposeId | null>(null);
+  const chosen = props.purposeChosen !== undefined ? props.purposeChosen : ownChosen;
+  const setChosen = props.setPurposeChosen ?? setOwnChosen;
+  const purposeInfo = videoPurposes.find(p => p.id === shownPurpose(project, chosen))!;
   // Your own photo or video is on: no gallery box shows as picked.
   const customBackground = !!props.own?.active || !!project.pro?.background;
   const isSelected = (key: BackgroundKey) => !customBackground && backgroundKeySelected(project, key);
   const pick = (key: BackgroundKey) => props.edit(applyBackgroundKey(project, key, props.time));
-  // Remember the card tapped: for a song of a minute or less, Shorts and
-  // Phone make the same video, and the tapped card should stay lit.
-  const [chosen, setChosen] = useState<VideoPurposeId | null>(null);
-  const derived = purposeOf(project);
-  const purpose = chosen && (chosen === derived || (chosen === "shorts" && derived === "phone" && (project.pro?.duration ?? 0) <= 61)) ? chosen : derived;
-  const purposeInfo = videoPurposes.find(p => p.id === purpose)!;
-  const choosePurpose = (id: VideoPurposeId) => {
-    const picked = videoPurposes.find(p => p.id === id)!;
-    try {
-      props.edit(applyVideoPurpose(project, picked, picked.seconds > 0 ? suggestedHookStart(project) : 0));
-      setChosen(id);
-      props.choosePlatform?.(picked.platform);
-    } catch { /* The recording's length is still loading; the cards stay as they are. */ }
-  };
   const words = {
     timing: { text: "Timing the words to the voice…", action: null },
     none: { text: "No words yet", action: { label: "Add words", run: props.addWords } },
@@ -108,17 +102,7 @@ export function QuickVideoPanel(props: {
   }[props.captionState];
   return (
     <section className="qv-panel" aria-label="Make your video in three taps" data-testid="quick-video-panel">
-      <div className="qv-step qv-purpose" id="qv-purpose" data-testid="qv-purpose">
-        <span className="qv-kicker">1 · What is it for?</span>
-        <div className="qv-purposes" role="radiogroup" aria-label="What is the video for?">
-          {videoPurposes.map(p => (
-            <button type="button" role="radio" key={p.id} aria-checked={p.id === purpose} className={p.id === purpose ? "active" : ""}
-              disabled={busy || !project.pro?.duration} onClick={() => choosePurpose(p.id)} data-testid={`qv-purpose-${p.id}`}>
-              <span className="qv-purpose-icon" aria-hidden="true">{p.icon}</span>
-              <strong>{p.name}</strong><small>{p.shape}</small>
-            </button>))}
-        </div>
-      </div>
+      {!props.purposeOnTop && <VideoPurposePicker project={project} busy={busy} edit={props.edit} choosePlatform={props.choosePlatform} step="1 · What is it for?" chosen={chosen} setChosen={setChosen}/>}
 
       <div className="qv-step" data-testid="qv-song">
         <span className="qv-kicker">2 · Song</span>
@@ -180,4 +164,45 @@ export function QuickVideoPanel(props: {
       </div>
     </section>
   );
+}
+
+/** "What is it for?" — YouTube 16:9, Shorts, Phone 9:16, Square. Sets the video's shape (and length) before anything is made. */
+export function VideoPurposePicker(props: { project: LyricProject; busy: boolean; edit: (next: LyricProject) => void; step: string;
+  choosePlatform?: (platform: (typeof videoPurposes)[number]["platform"]) => void;
+  chosen?: VideoPurposeId | null; setChosen?: (id: VideoPurposeId) => void; }) {
+  const { project, busy, step } = props;
+  // Remember the card tapped: for a song of a minute or less, Shorts and
+  // Phone make the same video, and the tapped card should stay lit.
+  const [ownChosen, setOwnChosen] = useState<VideoPurposeId | null>(null);
+  const chosen = props.chosen !== undefined ? props.chosen : ownChosen;
+  const setChosen = props.setChosen ?? setOwnChosen;
+  const derived = purposeOf(project);
+  const purpose = shownPurpose(project, chosen);
+  const choosePurpose = (id: VideoPurposeId) => {
+    const picked = videoPurposes.find(p => p.id === id)!;
+    try {
+      props.edit(applyVideoPurpose(project, picked, picked.seconds > 0 ? suggestedHookStart(project) : 0));
+      setChosen(id);
+      props.choosePlatform?.(picked.platform);
+    } catch { /* The recording's length is still loading; the cards stay as they are. */ }
+  };
+  return (
+      <div className="qv-step qv-purpose" id="qv-purpose" data-testid="qv-purpose">
+        <span className="qv-kicker">{step}</span>
+        <div className="qv-purposes" role="radiogroup" aria-label="What is the video for?">
+          {videoPurposes.map(p => (
+            <button type="button" role="radio" key={p.id} aria-checked={p.id === purpose} className={p.id === purpose ? "active" : ""}
+              disabled={busy || !project.pro?.duration} onClick={() => choosePurpose(p.id)} data-testid={`qv-purpose-${p.id}`}>
+              <span className="qv-purpose-icon" aria-hidden="true">{p.icon}</span>
+              <strong>{p.name}</strong><small>{p.shape}</small>
+            </button>))}
+        </div>
+      </div>
+  );
+}
+
+/** The card that shows as picked: for a song of a minute or less, Shorts and Phone make the same video, so the tapped card stays lit. */
+function shownPurpose(project: LyricProject, chosen: VideoPurposeId | null): VideoPurposeId {
+  const derived = purposeOf(project);
+  return chosen && (chosen === derived || (chosen === "shorts" && derived === "phone" && (project.pro?.duration ?? 0) <= 61)) ? chosen : derived;
 }

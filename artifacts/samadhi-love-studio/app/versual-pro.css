@@ -209,7 +209,10 @@ html[data-design="pro"] .lyric-video-pro::before, html[data-design="pro"] .lyric
     linear-gradient(120deg, color-mix(in srgb, var(--vp-violet, #8b7cf6) 70%, transparent), color-mix(in srgb, var(--vp-teal, #2dd4bf) 55%, transparent), color-mix(in srgb, var(--vp-gold, #e8d3a1) 55%, transparent)) border-box;
   border-color: transparent; box-shadow: 0 18px 60px -30px color-mix(in srgb, var(--vp-violet, #8b7cf6) 80%, transparent); }
 .pro-director-spark { flex: none; color: var(--vp-gold, #e8d3a1); }
-html[data-design] .pro-director .pro-director-box textarea[data-testid="input-director-idea"], html[data-design] .pro-director .pro-director-box textarea[data-testid="input-director-idea"]:focus-visible { flex: 1; min-width: 0; resize: none; border: 0 !important; outline: none; background: transparent !important; box-shadow: none !important; outline: none !important;
+/* Outranks the cosmic theme's text-box rule (.shell[data-cosmic-screen] :is(main) :is(input…, textarea), specificity 0,6,1). */
+html[data-design] .pro-director .pro-director-box textarea[data-testid="input-director-idea"],
+.shell[data-cosmic-screen] .pro-director.pro-director .pro-director-box.pro-director-box textarea[data-testid="input-director-idea"],
+.shell[data-cosmic-screen] .pro-director.pro-director .pro-director-box.pro-director-box textarea[data-testid="input-director-idea"]:focus-visible { flex: 1; min-width: 0; resize: none; border: 0 !important; outline: none; background: transparent !important; box-shadow: none !important; outline: none !important;
   color: var(--vp-ink, #eef1ff); font-size: 17px; line-height: 1.45; padding: 10px 0; font-family: inherit; }
 .pro-director-box:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-teal, #2dd4bf) 55%, transparent), 0 18px 60px -30px color-mix(in srgb, var(--vp-violet, #8b7cf6) 80%, transparent); }
 .pro-director-box textarea::placeholder { color: var(--vp-muted, #9aa3c7); }
@@ -238,3 +241,35 @@ html[data-design] .pro-director .pro-director-box textarea[data-testid="input-di
   .pro-director-box button.primary { width: 100%; justify-content: center; }
   .pro-director-parts { grid-template-columns: 1fr; }
 }
+
+/* ---------- Samadhi, 19 Dec 2026: the original purple & gold side menu, and a beautiful page background ----------
+   Side menu: the first design — purple silk with gold. Its own colours are set here, so every theme keeps it.
+   Page background (Cosmic look): the gold eclipse over Earth, softened, behind everything. Working boxes stay solid. */
+html[data-design="pro"] .sidebar, html[data-design="pro"] .shell[data-cosmic-screen] .sidebar {
+  --vp-ink: #fbf3df; --vp-soft: #e9dcff; --vp-muted: #cdb9f2; --vp-line: rgba(232, 200, 130, .30); --vp-line2: rgba(232, 200, 130, .5);
+  --vp-panel: rgba(30, 12, 64, .55); --vp-panel2: rgba(232, 200, 130, .12);
+  background: linear-gradient(90deg, rgba(24, 10, 58, .55), rgba(30, 14, 66, .30)), url("/studio-scenes/sidebar-silk.png") center center / cover no-repeat, #2a1458 !important;
+  border-right: 1px solid rgba(232, 200, 130, .45) !important; color: var(--vp-ink);
+}
+html[data-design="pro"] .sidebar .brand strong, html[data-design="pro"] .sidebar .cosmic-brand strong { color: #f3dfb0 !important; }
+html[data-design="pro"] .sidebar .brand small, html[data-design="pro"] .sidebar .cosmic-brand small { color: #d9c6ff !important; }
+html[data-design="pro"] .sidebar nav a, html[data-design="pro"] .sidebar nav button { color: #eee4ff !important; }
+html[data-design="pro"] .sidebar nav a:hover, html[data-design="pro"] .sidebar nav button:hover { background: rgba(232, 200, 130, .14) !important; color: #fff7e2 !important; }
+html[data-design="pro"] .sidebar nav [aria-current="page"], html[data-design="pro"] .sidebar nav .active,
+html[data-design="pro"] .shell[data-cosmic-screen] .sidebar .studio-nav-entry.nav-active {
+  background: linear-gradient(100deg, #f3dfb0, #d9b26a) !important; color: #2a1250 !important; font-weight: 650 !important;
+  box-shadow: 0 6px 22px -10px rgba(232, 200, 130, .9) !important;
+}
+html[data-design="pro"] .sidebar nav [aria-current="page"] svg, html[data-design="pro"] .sidebar .nav-active svg { color: #2a1250 !important; }
+html[data-design="pro"] .sidebar .vp-theme-pick { background: rgba(20, 8, 46, .55); }
+html[data-design="pro"] .sidebar .vp-theme-pick button[aria-checked="true"] { background: linear-gradient(100deg, #f3dfb0, #d9b26a); color: #2a1250; }
+
+/* Page background outside the boxes (Cosmic look). A fixed layer, so it stays put while pages scroll (iPhone-safe). */
+html[data-design="pro"][data-pro-theme="cosmic"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 16, 36, .78) 0%, rgba(10, 16, 36, .62) 55%, rgba(10, 16, 36, .50) 100%),
+    url("/studio-scenes/eclipse.webp") center bottom / cover no-repeat, #0a1024;
+}
+html[data-design="pro"][data-pro-theme="cosmic"] body { background: #0a1024 !important; }
+html[data-design="pro"][data-pro-theme="cosmic"] .topbar { background: rgba(10, 16, 36, .55) !important; }
+html[data-design="pro"][data-pro-theme="cosmic"] .lyric-video-pro { background: transparent !important; }

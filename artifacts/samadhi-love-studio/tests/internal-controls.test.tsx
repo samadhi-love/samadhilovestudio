@@ -50,9 +50,9 @@ test("an unexpected tool render error shows recovery instructions instead of a b
 });
 
 
-test("navigation has the eight redesign destinations (Dec 2026); former Pro screens and LyriVid open from inside their parent",()=>{
- assert.deepEqual(primaryScreens.map(item=>item.label),["Home","Create","Lyrics","Music","Video","Record","Library","Explore"]);
- assert.deepEqual(Object.fromEntries(Object.entries(contextParent).map(([k,v])=>[k,v!.parent])),{"world-sounds":"create","mix-edit":"songs",promote:"songs","lyric-video":"music-video"});
+test("navigation has the nine redesign destinations, with Lyric Video and Music Video in the side menu (19 Dec 2026); former Pro screens open from inside their parent",()=>{
+ assert.deepEqual(primaryScreens.map(item=>item.label),["Home","Create","Lyrics","Music","Lyric Video","Music Video","Record","Library","Explore"]);
+ assert.deepEqual(Object.fromEntries(Object.entries(contextParent).map(([k,v])=>[k,v!.parent])),{"world-sounds":"create","mix-edit":"songs",promote:"songs",});
  assert.equal(screens.length,11);
  for(const screen of screens){
    if(screen!=="plan-credits")assert.equal(screenOf(screenHome[screen]),screen);
@@ -63,14 +63,14 @@ test("beginner navigation opens mobile menu, routes to a workspace, and restores
  const {createRoot}=await import("react-dom/client"),root=createRoot(document.getElementById("root")!);let target="";
   function Screen(){const [simple,setSimple]=useState(true);return <><WorkspaceModeSwitch beginner={simple} change={setSimple}/><StudioNavigation activeView="vocal-studio" owner={false} beginner={simple} changeBeginner={setSimple} navigate={v=>{target=v;return true;}} settings={()=>{}} guide={()=>{}}/></>;}
  dom.window.scrollTo=()=>{};
- try{await act(async()=>root.render(<Screen/>));assert.equal(document.querySelectorAll('.simple-main-navigation button').length,8);assert.equal(document.querySelectorAll('.studio-nav-group').length,1);assert.equal(document.querySelector('.simple-main-navigation .nav-active')!.textContent,"Record");
+ try{await act(async()=>root.render(<Screen/>));assert.equal(document.querySelectorAll('.simple-main-navigation button').length,9);assert.equal(document.querySelectorAll('.studio-nav-group').length,1);assert.equal(document.querySelector('.simple-main-navigation .nav-active')!.textContent,"Record");
  const click=async(el:Element)=>act(async()=>{(el as HTMLButtonElement).click();});
  await click(document.querySelector('.studio-menu-toggle')!);assert.equal(document.querySelector('.studio-menu-toggle')!.getAttribute('aria-expanded'),'true');
  await click([...document.querySelectorAll('.simple-main-navigation button')].find(b=>b.textContent==='Create')!);assert.equal(target,'overview');assert.equal(document.querySelector('.studio-menu-toggle')!.getAttribute('aria-expanded'),'false');
- await click(document.querySelector('[role="switch"]')!);assert.equal(document.querySelector('[role="switch"]')!.getAttribute('aria-checked'),'true');assert.equal(document.querySelectorAll('.creator-secondary-nav button').length,0);assert.equal(document.querySelectorAll('.simple-main-navigation button').length,8);
+ await click(document.querySelector('[role="switch"]')!);assert.equal(document.querySelector('[role="switch"]')!.getAttribute('aria-checked'),'true');assert.equal(document.querySelectorAll('.creator-secondary-nav button').length,0);assert.equal(document.querySelectorAll('.simple-main-navigation button').length,9);
  await click(document.querySelector('[data-testid="toggle-account"]')!);
  assert(!document.querySelector('a[href="/admin"]'));assert(!document.querySelector('a[href="/community/moderation"]'));
- await click(document.querySelector('[role="switch"]')!);assert.equal(document.querySelectorAll('.simple-main-navigation button').length,8);assert(!document.querySelector('.creator-secondary-nav'));
+ await click(document.querySelector('[role="switch"]')!);assert.equal(document.querySelectorAll('.simple-main-navigation button').length,9);assert(!document.querySelector('.creator-secondary-nav'));
  await act(async()=>root.render(<ScreenSections activeView="multitrack" beginner={false} navigate={v=>{target=v;return true;}}/>));await click([...document.querySelectorAll('button')].find(b=>/Compare mixes/.test(b.textContent??""))!);assert.equal(target,'compare');
  }finally{await act(async()=>root.unmount());dom.window.close();}
 });

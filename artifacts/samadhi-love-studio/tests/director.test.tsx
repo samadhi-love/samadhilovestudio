@@ -30,6 +30,7 @@ test("a plan is checked: real scenes only, sizes trimmed, lyrics left to the Son
 test("the Director's instructions keep the Studio's rules", () => {
   const prompt = directorSystemPrompt();
   assert.match(prompt, /Do not ask questions/);
+  assert.match(prompt, /ALWAYS answer by calling plan_project/);
   assert.match(prompt, /Never a real singer/);
   assert.match(prompt, /Do not write lyrics/);
   assert.match(prompt, /Do not call the Studio spiritual/);
@@ -53,7 +54,8 @@ test("the route: signed-in, same-origin, one provider call, counted, no temperat
   assert.equal(__stub.sent.length, 1);
   assert.equal(__stub.sent[0].model, "claude-sonnet-5-5");
   assert.equal("temperature" in __stub.sent[0], false, "newer Claude models reject temperature");
-  assert.deepEqual(__stub.sent[0].tool_choice, { type: "tool", name: "plan_project" });
+  assert.deepEqual(__stub.sent[0].tool_choice, { type: "auto" }, "Sonnet 5.5 rejects a forced tool_choice (live 400, 19 Dec 2026)");
+  assert.deepEqual(__stub.sent[0].tools.map((t: { name: string }) => t.name), ["plan_project"]);
   assert.match(__stub.sent[0].messages[0].content, /lullaby for my daughter/);
   assert.equal(__stub.count(), 1, "one Helper message used");
 });
@@ -77,6 +79,9 @@ test("a failed or incomplete answer is reported once, never retried", async () =
   __stub.provider = async () => { calls++; return Response.json({ content: [{ type: "tool_use", name: "plan_project", input: { summary: "x" } }] }); };
   const bad = await call({ idea: "a party song" });
   assert.equal(bad.status, 502); assert.match((await bad.json() as any).error, /incomplete/); assert.equal(calls, 2);
+  __stub.provider = async () => { calls++; return Response.json({ content: [{ type: "text", text: "Sure! Here's my idea..." }] }); };
+  const chatty = await call({ idea: "a party song" });
+  assert.equal(chatty.status, 502); assert.match((await chatty.json() as any).error, /incomplete/); assert.equal(calls, 3);
 });
 
 function dom() {

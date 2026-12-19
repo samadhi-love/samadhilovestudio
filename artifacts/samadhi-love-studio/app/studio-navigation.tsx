@@ -17,7 +17,7 @@ const sectionLabels: Record<SectionView, string> = {
   recording: "Record · Voice", podcast: "Record · Podcast", "vocal-studio": "Record · Vocal Studio Pro", "my-voices": "Record · My Voices", "echo-voices": "Record · Echo & Voices", camera: "Record · Camera",
   multitrack: "Songs · Mix & edit", compare: "Songs · Mix & edit · Compare",
   songs: "Songs", workflow: "Songs · Song steps", releases: "Songs · Release checklist", distribution: "Songs · Export & release tools",
-  promote: "Songs · Logo & ad", radio: "Explore", "lyric-video": "LyriVid", "music-video": "Music Video",
+  promote: "Songs · Logo & ad", radio: "Explore", "lyric-video": "Lyric Video", "music-video": "Music Video",
 };
 const screenGuidance: Record<Screen, { label: string; tip: string }> = {
   home: { label: "Home", tip: "Start here: pick what you want to make, or continue your latest project." },
@@ -30,7 +30,7 @@ const screenGuidance: Record<Screen, { label: string; tip: string }> = {
   explore: { label: "Explore", tip: "Listen, discover and visit Party Mix. Community sharing and the Listening Room keep their existing access rules." },
   "plan-credits": { label: "Plan & Credits", tip: "Review membership and usage. Viewing plans does not start billing." },
   "music-video": { label: "Music Video", tip: "Choose how to make it: from your lyrics, your own description, a scene and characters, or your own people. Pick a song, see the cost, then make it." },
-  "lyric-video": { label: "LyriVid", tip: "Choose a look for a local preview. Check caption wording and timing before export; a visual preview does not verify singing alignment." },
+  "lyric-video": { label: "Lyric Video", tip: "Choose a look for a local preview. Check caption wording and timing before export; a visual preview does not verify singing alignment." },
 };
 
 /** One persistent workspace-level mode control, available from every screen. */
@@ -65,7 +65,7 @@ const FilmGlyph = svg(<><rect x="3" y="5" width="18" height="14" rx="2.5"/><path
 const RecordGlyph = svg(<><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></>);
 const ExploreGlyph = svg(<><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)"/><circle cx="20" cy="7" r=".9" fill="currentColor"/></>);
 
-/** Eight primary destinations (redesign, Dec 2026). Lyrics and Music open Create in the right mode; Video is the one video studio. */
+/** Nine primary destinations (redesign, Dec 2026). Lyrics and Music open Create in the right mode; Lyric Video and Music Video each have their own place in the side menu (Samadhi, 19 Dec 2026). */
 export type PrimaryEntry = { id: string; screen: Screen; label: string; icon: NavIcon; intent?: "lyrics" | "music" };
 const HomeGlyph = svg(<><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v8.5h11V10"/><path d="M10 18.5v-4.5h4v4.5"/></>);
 const LyricsGlyph = svg(<><path d="M5 6h14M5 10.5h10M5 15h7"/><path d="m15.5 18.5 4-4 1.5 1.5-4 4H15.5z"/></>);
@@ -75,18 +75,17 @@ export const primaryScreens: PrimaryEntry[] = [
   { id: "create", screen: "create", label: "Create", icon: CreateGlyph },
   { id: "lyrics", screen: "create", label: "Lyrics", icon: LyricsGlyph, intent: "lyrics" },
   { id: "music", screen: "create", label: "Music", icon: MusicGlyph, intent: "music" },
-  { id: "video", screen: "music-video", label: "Video", icon: FilmGlyph },
+  { id: "lyric-video", screen: "lyric-video", label: "Lyric Video", icon: VideoGlyph },
+  { id: "music-video", screen: "music-video", label: "Music Video", icon: FilmGlyph },
   { id: "record", screen: "record", label: "Record", icon: RecordGlyph },
   { id: "library", screen: "songs", label: "Library", icon: SongsGlyph },
   { id: "explore", screen: "explore", label: "Explore", icon: ExploreGlyph },
 ];
-void VideoGlyph;
 /** Context screens: reached from inside their parent, and highlight the parent in the menu. */
 export const contextParent: Partial<Record<Screen, { parent: Screen; label: string }>> = {
   "world-sounds": { parent: "create", label: "Create" },
   "mix-edit": { parent: "songs", label: "Library" },
   promote: { parent: "songs", label: "Library" },
-  "lyric-video": { parent: "music-video", label: "Video" },
 };
 /** Back link shown at the top of a context screen. */
 export function ContextBack({ screen, open }: { screen: Screen; open: (screen: Screen) => void }) {
@@ -148,7 +147,7 @@ export function StudioNavigation({ activeView, activeScreen, activeUtility, owne
       </div>
     </nav>
     <nav className="studio-mobile-dock" aria-label="Mobile quick actions">
-      {primaryScreens.filter(item => ["home", "create", "video", "library", "record"].includes(item.id)).map(item => <button key={item.id} type="button" data-testid={`dock-${item.id}`} data-cosmic-dock={item.screen} aria-current={isOn(item) ? "page" : undefined} onClick={() => open(item)}><item.icon size={20}/><span>{item.label}</span></button>)}
+      {primaryScreens.filter(item => ["home", "create", "lyric-video", "music-video", "library"].includes(item.id)).map(item => <button key={item.id} type="button" data-testid={`dock-${item.id}`} data-cosmic-dock={item.screen} aria-current={isOn(item) ? "page" : undefined} onClick={() => open(item)}><item.icon size={20}/><span>{item.label}</span></button>)}
     </nav>
   </div>;
 }
