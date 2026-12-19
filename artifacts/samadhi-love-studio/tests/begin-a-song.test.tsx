@@ -25,6 +25,12 @@ test("Just Begin exposes only Your Vision (with Save this prompt), language, No 
   assert.deepEqual(controls,["input-song-description","Singing language","checkbox-instrumental"]);
   assert.match(panel.textContent!,/No Vocals/);
   assert.equal(q("button-create-song")!.textContent!.trim(),"Begin");
+  assert.ok(q<HTMLButtonElement>("button-create-song")!.disabled,"Begin waits for a vision");
+  assert.match(q("text-begin-hint")!.textContent!,/Describe your song first/);
+  await h.input(q<HTMLTextAreaElement>("input-song-description")!,"A warm song about home");
+  assert.ok(!q<HTMLButtonElement>("button-create-song")!.disabled,"Begin lights up once there is a vision");
+  assert.equal(q("text-begin-hint"),null);
+  await h.input(q<HTMLTextAreaElement>("input-song-description")!,"");
   assert.equal(q<HTMLTextAreaElement>("input-song-description")!.rows,4,"vision shows several lines, not one hidden line");
   assert.ok(q<HTMLButtonElement>("button-save-vision")!.disabled,"nothing to save yet");
   for(const hidden of ["input-lyrics","saved-prompt-library","select-recipe","checkbox-make-two-versions","text-create-summary","text-version-cost","section-advanced-options","button-help-describe","input-negative-style"])assert.equal(q(hidden),null,hidden);
@@ -112,6 +118,8 @@ test("More shows only engine-supported controls; Leave Out and Spark map to nega
    await h.input(q<HTMLTextAreaElement>("input-song-idea")!,"A calm song, in English");
    await h.input(q<HTMLInputElement>("input-negative-style")!,"autotune");
    if(spark)await h.input(q<HTMLInputElement>("input-spark")!,"1.6");
+   assert.match(q("text-more-summary")!.textContent!,/Leaving out: autotune/,"the closed More fold says what is set inside it");
+   if(spark)assert.match(q("text-more-summary")!.textContent!,/Spark 1\.6/);
    await h.submit();
    assert.equal(sent[0].negativeStyle,"autotune");
    if(spark)assert.equal(sent[0].spark,1.6);else assert.equal("spark" in sent[0],false);
@@ -505,5 +513,21 @@ test("Just Begin (18 Dec): Talk to the Studio opens the guided chat, or says pla
   assert.equal(calls,1);assert.match(q("text-talk-note")!.textContent!,/isn't switched on/);
   on=true;await act(async()=>q<HTMLButtonElement>("button-talk-to-studio")!.click());
   assert.equal(q("text-talk-note"),null,"opened: no note");
+ }finally{await h.close();}
+});
+
+test("Save to project: Shape It can add the new song as another version of a saved song (nothing replaced)",async()=>{
+ const h=await setup();
+ try{
+  const sent:Parameters<React.ComponentProps<typeof QuickCreate>["generateSong"]>[0][]=[];
+  const songs=[{...freshSong("home","Home Again",0),audioFormat:"mp3" as const,audioId:"a1"},{...freshSong("draft","No audio yet",1)}];
+  await act(async()=>h.root.render(<QuickCreate {...base} drafts={songs} engine={ace} generateSong={async i=>{sent.push(i);return "s";}}/>));
+  await shapeIt(h);
+  const picker=document.querySelector("[data-testid=\"select-save-to-project\"]") as unknown as HTMLSelectElement;
+  assert.deepEqual([...picker.options].map(o=>o.textContent),["A new song","Another version of “Home Again”"],"only finished songs can hold versions");
+  await h.input(q<HTMLTextAreaElement>("input-song-idea")!,"A calm song, in English");
+  await h.select(picker,"home");
+  await h.submit();
+  assert.equal(sent[0].projectId,"home");
  }finally{await h.close();}
 });

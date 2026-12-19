@@ -287,6 +287,20 @@ checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:sin
   checked(providerPosts===2&&lib.batch.items[0].check==="unchecked"&&lib.batch.status==="done","if Claude can't answer, the picture is kept and the video still gets made");
   state.env.STUDIO_PICTURE_CHECK="off";lib=await run(["redo"],2);
   checked(claudeCalls.length===0&&providerPosts===2,"the owner can turn the picture check off");
+  // A picture made earlier (outside this batch) is checked too; a broken one holds its clip instead of being remade (no unapproved charge).
+  const earlier=async answer=>{
+    reset();delete state.env.STUDIO_PICTURE_CHECK;state.env.STUDIO_BATCH_PASS_MS="5";state.env.ANTHROPIC_API_KEY="fixture-claude-key";claudeAnswers=[answer];claudeCalls=[];providerStatus="completed";
+    const pic=create(id(),{prompt:"Music video scene (k): A. A quiet road at dawn"});await result(pic);await refresh(pic.id);
+    const before=providerPosts;
+    const r=await post({action:"batch",song:"song",source:"recording",format:"wide",items:[{key:"clip:a",mode:"animate",prompt:"Music video clip (k): A. Slow drift",reference:pic.id}],billingConsent:true,rightsConsent:true});
+    assert.equal(r.status,200);
+    await waitFor(async()=>{const b=(await library()).batch;return b.status==="done"||b.items[0].jobId;},"the earlier-picture batch moves");
+    return {lib:await library(),posts:providerPosts-before};
+  };
+  let e=await earlier("redo");
+  checked(e.posts===0&&e.lib.batch.items[0].skipped&&/Claude checked this picture/.test(e.lib.batch.items[0].error)&&/A quiet road/.test(claudeCalls[0].body.messages[0].content[1].text),"an earlier broken picture holds its clip (nothing charged) and is judged by its own description");
+  e=await earlier("keep");providerStatus="failed";await waitFor(async()=>(await library()).batch.status==="done","the kept clip finishes");
+  checked(e.posts===1&&e.lib.batch.items[0].check==="keep","an earlier good picture goes straight to its clip");
   delete state.env.STUDIO_PICTURE_CHECK;delete state.env.ANTHROPIC_API_KEY;delete state.env.STUDIO_BATCH_PASS_MS;
 }
 

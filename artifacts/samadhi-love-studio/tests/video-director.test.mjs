@@ -21,6 +21,7 @@ const reply=obj=>new Response(JSON.stringify({content:[{type:"text",text:"Here i
 test("the Director is asked for one shot per part, one cast, camera moves, in the song's order",()=>{
   assert.match(api.directorSystem,/One shot per song part/);assert.match(api.directorSystem,/CAST: describe the main people ONCE/);
   assert.match(api.directorSystem,/Adults only/);assert.match(api.directorSystem,/No text, words or logos/);
+  assert.match(api.directorSystem,/never say what someone is not wearing, and never name a religion/,"plain, respectful cast descriptions (test video said hijab-free)");
   const message=api.directorMessage(input);
   assert.match(message,/1\. Verse: "Every journey starts within"/);assert.match(message,/3\. Bridge: \(instrumental\)/);
   assert.match(message,/Lebanese village festival/);assert.match(message,/invent an original cast/);

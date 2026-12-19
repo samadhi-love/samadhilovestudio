@@ -140,6 +140,8 @@ export function QuickCreate({ talkToStudio, advanced=true, expand, kidsSing, sin
   const [songMap,setSongMap]=useState<SongMap>(defaultSongMap),[mapEnabled,setMapEnabled]=useState(false);
   const [adMode,setAdMode]=useState(false),[adBrief,setAdBrief]=useState<MusicalAd>(emptyMusicalAd);
   const [customMode,setCustomMode]=useState(false);
+  // Phase 6: Save to project. Empty means a new song; otherwise the new song is added as another version of that song (nothing is replaced).
+  const [projectPick,setProjectPick]=useState("");
   const [songTitle,setSongTitle]=useState(""),[voiceEdit,setVoiceEdit]=useState<string|null>(null),[promptNotice,setPromptNotice]=useState(""),[promptBusy,setPromptBusy]=useState(false);
   const [vocalOptions,setVocalOptions]=useState<CreatorVocalOptions>(defaultCreatorVocals);
   const [ownLyrics,setOwnLyrics]=useState(false),[lyrics,setLyrics]=useState("");
@@ -411,6 +413,10 @@ export function QuickCreate({ talkToStudio, advanced=true, expand, kidsSing, sin
   const promptLibraryItems=savedPrompts.filter(t=>(!favoritePromptsOnly||t.favorite)&&
     (!promptSearch.trim()||[t.name,t.description,...t.tags,...Object.values(t.notes)].some(text=>text.toLowerCase().includes(promptSearch.trim().toLowerCase()))));
 
+  // Phase 6 (18 Dec 2026): Begin lights up only when there is enough to start, and says what is missing beside it.
+  const beginHint = busy ? "" : mode.blocked ? (instrumental ? "Connect your music account to make instrumentals." : "Connect your music account to make songs.")
+    : simple && !idea.trim() ? "Describe your song first, or tap 🎲 Surprise me."
+    : customMode && !idea.trim() && !useOwnLyrics && !genre.trim() ? "Add lyrics, a sound or a short description first." : "";
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -448,7 +454,7 @@ export function QuickCreate({ talkToStudio, advanced=true, expand, kidsSing, sin
         const blob = await renderInstrumental(take);
         const prepared={blob,url:URL.createObjectURL(blob),title,prompt,code:code||blueprint.code,take,saveId:crypto.randomUUID()};setPendingTake(prepared);await savePending(prepared);
       } else {
-        const input={title,prompt,languagePrompt:idea,autoLength:autoLength&&!adActive&&!mapOn,arrangement:code,duration,openingMode:customMode?openingMode:"auto" as SongOpening,lyrics:sung,voice:vocalDirection,instruments:engineInstruments,genres:engineGenre,...(customMode&&caps.negativeStyle&&negativeStyle.trim()?{negativeStyle:negativeStyle.trim().slice(0,500)}:{}),...(customMode&&caps.spark&&spark!==null?{spark}:{}),autoTitle:!(customMode&&songTitle.trim()),instrumental,...languageChoice,...(adActive?{musicalAd:adBrief}:{}),...(seed?.projectId?{projectId:seed.projectId}:{})};
+        const input={title,prompt,languagePrompt:idea,autoLength:autoLength&&!adActive&&!mapOn,arrangement:code,duration,openingMode:customMode?openingMode:"auto" as SongOpening,lyrics:sung,voice:vocalDirection,instruments:engineInstruments,genres:engineGenre,...(customMode&&caps.negativeStyle&&negativeStyle.trim()?{negativeStyle:negativeStyle.trim().slice(0,500)}:{}),...(customMode&&caps.spark&&spark!==null?{spark}:{}),autoTitle:!(customMode&&songTitle.trim()),instrumental,...languageChoice,...(adActive?{musicalAd:adBrief}:{}),...(customMode&&projectPick&&drafts.some(d=>d.id===projectPick&&!d.deletedAt)?{projectId:projectPick}:seed?.projectId?{projectId:seed.projectId}:{})};
         videoArmed.current=autoVideo&&!!makeVideo;
         const answer=await generateSong({...input,...(falActive?{versions:1 as const}:{})});
         const made=typeof answer==="string"?answer:answer?.songId;
@@ -579,9 +585,14 @@ export function QuickCreate({ talkToStudio, advanced=true, expand, kidsSing, sin
           </details>
           <div className="qc-fold shape-name"><label className="field qc-field">Name <span className="muted">· optional</span>
             <input data-testid="input-song-title" maxLength={100} value={songTitle} onChange={e=>setSongTitle(e.target.value)} placeholder="Leave blank and it is named from the lyrics"/></label>
+            {drafts.some(d=>!d.deletedAt&&d.audioId)&&<label className="field qc-field">Save to project <span className="muted">· optional</span>
+              <select data-testid="select-save-to-project" value={projectPick} onChange={e=>setProjectPick(e.target.value)}>
+                <option value="">A new song</option>
+                {drafts.filter(d=>!d.deletedAt&&d.audioId&&!d.projectId).slice(0,50).map(d=><option key={d.id} value={d.id}>Another version of “{d.name.slice(0,60)}”</option>)}
+              </select></label>}
             {lyrics.trim()&&<div className="actions"><span className="muted">Ideas:</span>{titlesFromLyrics(lyrics).map(title=><button type="button" className="chip" data-testid={`button-title-idea-${title}`} key={title} onClick={()=>setSongTitle(title)}>{title}</button>)}</div>}
           </div>
-          <details className="qc-fold" data-testid="fold-more"><summary>More</summary>
+          <details className="qc-fold" data-testid="fold-more"><summary>More options <small className="muted" data-testid="text-more-summary">{[adActive?"":autoLength&&!mapOn?"Length: Auto":"Length: "+formatTrackTime(timing.seconds),caps.spark&&spark!==null?"Spark "+spark.toFixed(1):"",caps.negativeStyle&&negativeStyle.trim()?"Leaving out: "+(negativeStyle.trim().length>28?negativeStyle.trim().slice(0,28)+"…":negativeStyle.trim()):""].filter(Boolean).join(" · ")}</small></summary>
             {caps.negativeStyle&&<label className="field">Leave Out <span className="muted">· optional</span>
               <input data-testid="input-negative-style" maxLength={500} value={negativeStyle} placeholder="heavy autotune, distorted guitars" onChange={e=>setNegativeStyle(e.target.value)}/></label>}
             {caps.spark&&<div className="field shape-spark"><label htmlFor="qc-spark">Spark</label>
@@ -719,8 +730,9 @@ export function QuickCreate({ talkToStudio, advanced=true, expand, kidsSing, sin
           {autoVideo&&<p className="muted qc-video-plan-note">When the song is ready, the video page opens in this shape. Pick its background and lyric style there.</p>}
         </div>}
         <div className="actions quick-submit">
-          <button type="submit" className="primary qc-create" data-testid="button-create-song" disabled={busy}><Music2 size={17}/>
+          <button type="submit" className="primary qc-create" data-testid="button-create-song" disabled={busy||!!beginHint} aria-describedby={beginHint?"qc-begin-hint":undefined}><Music2 size={17}/>
             {pending ? localSketch?"Rendering your sketch…":"Beginning…" : autoVideo&&makeVideo&&!localSketch?"Begin song + video":"Begin"}</button>
+          {beginHint&&<span className="muted" id="qc-begin-hint" role="status" data-testid="text-begin-hint">{beginHint}</span>}
           {customMode&&<span className="muted" data-testid="text-create-summary">Length: {autoLength&&!adActive&&!mapOn?"Auto":formatTrackTime(timing.seconds)}{!localSketch&&(falActive?" · Uses the studio music engine":" · Uses your ElevenLabs credits")}</span>}
         </div>
         </div>

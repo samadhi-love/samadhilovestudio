@@ -1,7 +1,7 @@
 import { clearButRichVocals, polishChunks, qualityTags } from "../../../music-quality";
 import { rateLimited } from "../../../server/rate-limit";
 import { familySafe } from "../../../family-voices";
-import { productionPolish } from "../../../production-polish";
+import { polishFor } from "../../../production-polish";
 import { describeInstruments } from "../../../instrument-sounds";
 import {isMusicalAd} from "../../../musical-ad";
 import { defaultLanguageChoice, resolveLanguage, singingDirection, languageStyles, generatedScriptIssue, musicDialects,type LanguageProfile } from "../../../music-language";
@@ -303,7 +303,7 @@ async function createMusic(request: Request) {
     draft.notes.instruments=instruments;
     if(genres)draft.tags=genreTags(genres);
     // The singer comes first: the engine keeps at most 20 style hints, and the voice must never be the one cut off.
-    const direction = [voice && "Vocal direction: " + voice, languageProfile && singingDirection(languageProfile), prompt, instruments&&"Featured instruments: "+describeInstruments(instruments), "Production: "+productionPolish+".", songOpenings[openingMode].direction, captionReady && clearButRichVocals, "Clean, uplifting original lyrics. Avoid profanity, vulgar or sexually explicit language, graphic violence, hate, and degrading expressions."].filter(Boolean).join("\n");
+    const direction = [voice && "Vocal direction: " + voice, languageProfile && singingDirection(languageProfile), prompt, instruments&&"Featured instruments: "+describeInstruments(instruments), "Production: "+polishFor([prompt,genres,instruments].join(" "))+".", songOpenings[openingMode].direction, captionReady && clearButRichVocals, "Clean, uplifting original lyrics. Avoid profanity, vulgar or sexually explicit language, graphic violence, hate, and degrading expressions."].filter(Boolean).join("\n");
     const durationMs = duration * 1000;
 
     const bpm = /\b\d{2,3}\s*BPM\b/i.exec(prompt)?.[0] ?? "";

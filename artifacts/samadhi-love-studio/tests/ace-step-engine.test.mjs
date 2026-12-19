@@ -165,6 +165,15 @@ test("Write them for me uses the fal writer with ACE-Step and keeps the ElevenLa
   f=fixture({env:{}});response=await api.create(request({action:"lyric-plan",prompt:"A gospel song of gratitude",duration:120}));
   assert.equal(response.status,200);assert.equal(f.state.eleven[0].path,"music/plan");assert.equal(f.state.fal.length,0);
 });
+test("calm, meditative and orchestral songs are never asked for punchy drums (benchmark finding, 18 Dec)",()=>{
+  const base={lyrics:"[Verse]\nBreathe in slowly",voice:"soft female",genres:"",instruments:"",arrangement:"",duration:120,language:"en",instrumental:false,versions:1};
+  const calm=api.falSongInput({...base,prompt:"Gentle healing meditative music, singing bowls, 60 BPM"});
+  assert.doesNotMatch(calm.prompt,/punchy/);assert.match(calm.prompt,/gentle balanced arrangement/);
+  const orchestral=api.falSongInput({...base,instrumental:true,prompt:"Cinematic orchestral instrumental, full symphony"});
+  assert.doesNotMatch(orchestral.prompt,/punchy/);
+  const club=api.falSongInput({...base,prompt:"Melodic Euro house, 124 BPM, club mix"});
+  assert.match(club.prompt,/punchy well-grooved drums/);
+});
 test("writer prompt scales sections with length and strips assistant chatter",()=>{
   assert.match(api.falLyricRequest({description:"x",singing:"",duration:40}).system_prompt,/one verse and one chorus/);
   assert.match(api.falLyricRequest({description:"x",singing:"",duration:300}).system_prompt,/final chorus/);

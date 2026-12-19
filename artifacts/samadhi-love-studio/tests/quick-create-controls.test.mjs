@@ -12,7 +12,8 @@ test("creation playback and downloads use the song identity and audio version se
 test("missing provider connection explains the next step without sending generation", () => {
   const validation = source.slice(source.indexOf("async function create("), source.indexOf('setError(""); setPending(true)'));
   assert.match(validation, /if \(mode\.blocked\).*setError\(.*connected music account.*return;/);
-  assert.match(source, /type="submit".*disabled=\{busy\}/);
+  assert.match(source, /type="submit".*disabled=\{busy\|\|!!beginHint\}/,"Begin waits until there is enough to start");
+  assert.match(source, /mode\.blocked \? \(instrumental \? "Connect your music account/,"and says beside it what is missing (connection first)");
   assert.match(validation, /Describe your song first/);
 });
 

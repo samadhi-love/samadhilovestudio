@@ -1,4 +1,4 @@
-import { productionPolish } from "./production-polish";
+import { productionPolish, gentlePolish } from "./production-polish";
 
 /**
  * Sound-quality direction for every vocal or instrumental song plan.
@@ -60,7 +60,7 @@ export function sectionRole(text: string | undefined): Role | null {
 /** Pieces of the long production sentences, already covered by the short quality tags. */
 const pieces = (text: string) => text.split(/[,;\n]/).map(part => part.trim().toLowerCase()).filter(Boolean);
 // Drums and hook pieces stay (the quality tags do not say them); the general "polished mix / full arrangement" pieces go.
-const covered = new Set([...pieces("Production: " + productionPolish + "."), ...pieces(productionPolish) ].filter(piece => !/drums|hook/.test(piece)));
+const covered = new Set([...pieces("Production: " + productionPolish + "."), ...pieces(productionPolish), ...pieces("Production: " + gentlePolish + "."), ...pieces(gentlePolish)].filter(piece => !/drums|hook|melody|dynamics/.test(piece)));
 
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && !!item.trim()) : [];

@@ -433,6 +433,18 @@ async function stepBatch(access:Member,song:string){
         dep.check=verdict?"keep":"unchecked";
       }
       reference=depJob.asset;
+    } else if(item.mode==="animate"&&reference&&!item.check){
+      // A picture made earlier (not in this batch) is also checked before paying for its motion. It is never remade
+      // here, because that would be a new charge the member did not approve: the clip waits and the member decides.
+      const verdict=await pictureVerdict(access,song,jobs.find(j=>j.asset===reference&&j.mode==="image")?.prompt??item.prompt,reference,true);
+      if(verdict?.verdict==="redo"){
+        item.check="kept";item.checkNote=verdict.problem;item.skipped=true;
+        item.error=`Claude checked this picture before paying for motion: ${verdict.problem} Redo the picture, then make this clip.`;
+        etag=await writeBatch(access.id,batch,etag??undefined);
+        if(!etag)return batch;
+        continue;
+      }
+      item.check=verdict?"keep":"unchecked";
     }
     item.jobId=crypto.randomUUID();
     etag=await writeBatch(access.id,batch,etag??undefined);
@@ -464,13 +476,15 @@ async function stepBatch(access:Member,song:string){
   return batch;
 }
 /** Claude's look at one finished picture (see server/picture-check.ts). Null means "keep it": no key, too big, or no clear answer. */
-async function pictureVerdict(access:Member,song:string,prompt:string,asset:string){
+async function pictureVerdict(access:Member,song:string,prompt:string,asset:string,generatedOnly=false){
   if(env.STUDIO_PICTURE_CHECK==="off")return null;
   const key=songwriterKey();
   if(!key||!env.BUCKET)return null;
   try{
     const object=await env.BUCKET.get(prefix(access.id,song)+asset);
     if(!object)return null;
+    // Members' own uploaded photos are theirs to judge; only pictures the Studio made are checked here.
+    if(generatedOnly&&!object.customMetadata?.generation){await object.body?.cancel();return null;}
     const mime=object.httpMetadata?.contentType??"";
     if(object.size>pictureCheckMaxBytes){await object.body?.cancel();return null;}
     const bytes=new Uint8Array(await object.arrayBuffer());

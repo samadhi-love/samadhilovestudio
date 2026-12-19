@@ -1,6 +1,6 @@
 import {falRequest,falMediaRequest} from "./ai-provider";
 import {describeInstruments} from "../instrument-sounds";
-import {productionPolish} from "../production-polish";
+import {polishFor} from "../production-polish";
 export const falMusicModel="fal-ai/ace-step-1.5";
 const path="/"+falMusicModel;
 export class FalRejected extends Error { constructor(public status:number){super("fal.ai rejected this request before accepting a generation.");} }
@@ -36,7 +36,7 @@ export function falSongInput(input:{prompt:string;lyrics:string;voice:string;gen
     /\bafrobeats?\b/i.test(style)?"Afrobeats vocal rhythm and melodic phrasing":"Genre-matched vocal phrasing";
   const directions=(instruments:string)=>[...new Set([input.instrumental?"Instrumental":delivery,input.dialect&&`Singing dialect: ${input.dialect}`,input.voice,input.genres,instruments,input.prompt,...cues,input.arrangement].filter(Boolean))].join("; ");
   // Tell the engine what each picked instrument sounds like and ask for a polished production, as far as 512 characters allow.
-  const polished=(text:string)=>`${text}; ${productionPolish}`;
+  const polished=(text:string)=>`${text}; ${polishFor([style,input.arrangement].join(" "))}`;
   const described=directions(describeInstruments(input.instruments)),plain=directions(input.instruments);
   const found=[polished(described),described,polished(plain),plain].find(p=>p.length<=512);
   // 18 Dec 2026: long, detailed prompts are fitted instead of refused (members have no other engine on Studio credits).

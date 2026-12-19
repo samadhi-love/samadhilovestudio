@@ -837,6 +837,13 @@ function LyricVideoProContent(props: Props) {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-runs only when the listed values change; reads that render's current values on purpose
   }, [song?.id, p?.duration, busy]);
+  // When words are wanted later on the Music Video screen (lyrics turned on, or a lyric video chosen), time them once then.
+  const wordsAskedFor=props.musicVideo&&!!p?.musicVideo&&(p.musicVideo.kind!=="music"||p.musicVideo.lyrics);
+  useEffect(()=>{
+    if(!wordsAskedFor||!song||autoAfterRecovery.current!==song.id||controller.current||current.current?.cues.length)return;
+    autoAfterRecovery.current="";void generateCaptions();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the member asks for words on screen
+  },[wordsAskedFor,song?.id]);
   const handledAutoCaption = useRef("");
   useEffect(()=>{
     setCaptionRecovery(null);
@@ -846,7 +853,10 @@ function LyricVideoProContent(props: Props) {
     let active=true;
     const opened=current.current;
     if(!opened?.pro)return;
-    const autoSync=()=>{if(active&&autoAfterRecovery.current===song.id&&!controller.current&&current.current===opened&&!opened.cues.length){autoAfterRecovery.current="";void generateCaptions();}};
+    // 18 Dec 2026 (test finding): on the Music Video screen, a music video with the lyrics turned off needs no word timing,
+    // so it is not started by itself there (it may use provider credits). Lyric videos, and music videos showing lyrics, still time automatically.
+    const wantsWords=()=>{const mv=current.current?.pro?.musicVideo;return !props.musicVideo||!!mv&&(mv.kind!=="music"||mv.lyrics);};
+    const autoSync=()=>{if(active&&autoAfterRecovery.current===song.id&&!controller.current&&current.current===opened&&!opened.cues.length&&wantsWords()){autoAfterRecovery.current="";void generateCaptions();}};
     void fetch(`/api/studio/lyric-sync/recovery?song=${encodeURIComponent(song.id)}&audio=${encodeURIComponent(p.sourceAudioId)}`,{cache:"no-store"}).then(async recoveryResponse=>{
       if(recoveryResponse.ok){
         const saved=await recoveryResponse.json() as {recovery?:CaptionRecovery};
