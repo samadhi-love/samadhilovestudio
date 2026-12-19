@@ -10,7 +10,7 @@ function time(seconds: number) {
   return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
 }
 
-export function AudioPlayer({ src, label, onPosition }: { src: string; label: string; onPosition?: (seconds: number) => void }) {
+export function AudioPlayer({ src, label, onPosition, autoStart = false }: { src: string; label: string; onPosition?: (seconds: number) => void; autoStart?: boolean }) {
   const player = useRef<HTMLAudioElement>(null);
   const attempt = useRef(0);
   const [failed, setFailed] = useState(false);
@@ -32,6 +32,16 @@ export function AudioPlayer({ src, label, onPosition }: { src: string; label: st
     setPosition(0); setDuration(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- counter ref is bumped on purpose so late results from this run are ignored
     return () => { attempt.current++; if (audio && !audio.paused) audio.pause(); };
+  }, [src]);
+  // 18 Dec 2026: the ▶ on a song row used to open the player only, so members pressed it and heard nothing.
+  // Opened that way, it starts playing at once. If the browser refuses (some phones), the Play button simply stays.
+  useEffect(() => {
+    const audio = player.current;
+    if (!autoStart || !audio) return;
+    const current = ++attempt.current;
+    setStarting(true);
+    audio.play().catch(() => { if (current === attempt.current) setPlaying(false); }).finally(() => { if (current === attempt.current) setStarting(false); });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the player first opens for this song
   }, [src]);
   function pause() {
     attempt.current++;

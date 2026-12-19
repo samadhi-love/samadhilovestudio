@@ -343,8 +343,10 @@ test("Shape It sits side by side: words, sound, voice and finish on the left; yo
   assert.ok(main.querySelector('[data-testid="input-lyrics"]'),"lyrics stay on the left");
   const recent=side.querySelectorAll('[data-testid^="button-recent-song-"]');
   assert.equal(recent.length,6,"all six songs show (the stream shows up to eight, newest first)");
+  let plays=0;(window as unknown as {HTMLMediaElement:{prototype:{play:()=>Promise<void>}}}).HTMLMediaElement.prototype.play=()=>{plays++;return Promise.resolve();};
   await act(async()=>(recent[0] as HTMLButtonElement).click());
   assert.ok(side.querySelector('[data-testid="side-recent-songs"] audio, [data-testid="side-recent-songs"] [aria-label^="Listen to"]'),"tapping a song shows a player");
+  assert.equal(plays,1,"and one tap plays it (18 Dec: it used to need a second press)");
   await act(async()=>side.querySelector<HTMLButtonElement>('[data-testid="button-recent-video-r1"]')!.click());
   await act(async()=>side.querySelector<HTMLButtonElement>('[data-testid="button-all-songs"]')!.click());
   assert.deepEqual(videos,["r1"]);assert.deepEqual(opened,["all"]);

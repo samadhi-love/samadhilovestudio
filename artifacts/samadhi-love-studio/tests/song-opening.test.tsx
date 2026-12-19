@@ -58,3 +58,25 @@ test("playback reports starting and buffering, retries failure and resets for an
     await act(async () => resolvePlay());
   } finally { await act(async () => root.unmount()); dom.window.close(); }
 });
+
+test("pressing ▶ on a song row plays at once; a browser refusal just leaves the Play button (no error)", async () => {
+  const dom = new JSDOM('<div id="root"></div>', { url: "https://studio.test" });
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
+  const { createRoot } = await import("react-dom/client");
+  const root = createRoot(document.getElementById("root")!);
+  let plays = 0, refuse = false;
+  dom.window.HTMLMediaElement.prototype.play = function () { plays++; return refuse ? Promise.reject(new dom.window.DOMException("blocked", "NotAllowedError")) : Promise.resolve(); };
+  dom.window.HTMLMediaElement.prototype.pause = function () {};
+  dom.window.HTMLMediaElement.prototype.load = function () {};
+  try {
+    await act(async () => root.render(<AudioPlayer autoStart src="/song.mp3" label="Song"/>));
+    assert.equal(plays, 1, "one press on the row starts the song");
+    refuse = true;
+    await act(async () => root.render(<AudioPlayer autoStart src="/other.mp3" label="Other"/>));
+    assert.equal(plays, 2);
+    assert.equal(document.querySelector('[role="alert"]'), null, "a refused auto-start is not shown as an error");
+    assert.ok([...document.querySelectorAll("button")].some(b => b.textContent?.trim() === "Play"), "the Play button is there to press");
+    await act(async () => root.render(<AudioPlayer src="/third.mp3" label="Third"/>));
+    assert.equal(plays, 2, "players opened other ways don't start by themselves");
+  } finally { await act(async () => root.unmount()); dom.window.close(); }
+});

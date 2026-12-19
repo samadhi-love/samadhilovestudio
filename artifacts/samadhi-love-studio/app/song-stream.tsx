@@ -79,7 +79,7 @@ export function SongStream({ songs, pending, pendingTitle, open, makeVideo }: {
           data-testid={`button-recent-video-${song.id}`} onClick={() => void makeVideo(song)}><Film size={16}/></button>}
       </li>;
     })}</ul>
-    {current && <AudioPlayer key={current.id} src={songAudioUrl(current.id, current.audioId)} label={`Listen to ${current.name}`}/>}
+    {current && <AudioPlayer key={current.id} autoStart src={songAudioUrl(current.id, current.audioId)} label={`Listen to ${current.name}`}/>}
     <button type="button" className="text-button" data-testid="button-all-songs" onClick={open}>All your songs →</button>
   </section>;
 }
