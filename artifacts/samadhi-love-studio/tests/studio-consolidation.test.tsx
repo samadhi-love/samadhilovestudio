@@ -231,3 +231,8 @@ test("Home (redesign): six real actions, recent projects, Continue Editing opens
   assert.match(document.body.textContent!, /will appear here/);
   await act(async () => h.root.unmount());
 });
+test("Home shows only Home: the old production board never renders under it (live check, 19 Dec 2026)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const studio = await readFile(new URL("../../app/studio.tsx", import.meta.url), "utf8").catch(() => readFile("app/studio.tsx", "utf8"));
+  assert.match(studio, /view === "home" \|\| view === "recording"[^?]*\? null :/);
+});

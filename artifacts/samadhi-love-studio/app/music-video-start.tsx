@@ -29,14 +29,23 @@ export function MusicVideoStart({ choice, change, disabled }: { choice: MusicVid
     {showScenes && <>
       <h2 className="mvs-step">{choice.way === "scene" ? "2 · Choose your scene" : "Scenes you can use"}</h2>
       <p className="muted">{looks.length} realistic backgrounds. {choice.way === "ai" ? "Optional: pick one, or let the lyrics decide." : "Pick one."} Nothing is made or charged until you approve the cost.</p>
-      <div className="mvs-grid" role="list">
-        {looks.map(look => <button key={look.id} type="button" role="listitem" className={choice.look === look.id ? "mvs-look selected" : "mvs-look"}
+      {(() => {
+        const tile = (look: (typeof looks)[number]) => <button key={look.id} type="button" role="listitem" className={choice.look === look.id ? "mvs-look selected" : "mvs-look"}
           aria-pressed={choice.look === look.id} disabled={disabled} data-testid={`button-mv-look-${look.id}`} onClick={() => set({ look: choice.look === look.id ? "" : look.id })}>
           {newLookIds.has(look.id) && <span className="mvs-new">New</span>}
           <strong>{look.name}</strong>
           <small>{look.vibe}</small>
-        </button>)}
-      </div>
+        </button>;
+        // Redesign (Dec 2026): the newest scenes show first; the rest wait one tap away, so the page stays short.
+        const first = looks.slice(0, 10), rest = looks.slice(10);
+        return <>
+          <div className="mvs-grid" role="list">{first.map(tile)}</div>
+          {!!rest.length && <details className="mvs-more-scenes" data-testid="details-more-scenes" open={rest.some(l => l.id === choice.look) || undefined}>
+            <summary>Show all {looks.length} scenes</summary>
+            <div className="mvs-grid" role="list">{rest.map(tile)}</div>
+          </details>}
+        </>;
+      })()}
     </>}
     {choice.way === "scene" && <>
       <h2 className="mvs-step">3 · Who is in it?</h2>
