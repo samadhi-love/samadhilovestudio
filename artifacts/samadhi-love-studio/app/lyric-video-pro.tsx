@@ -258,7 +258,7 @@ function LyricVideoProContent(props: Props) {
   }
   /** Opens the music video maker (it lives in Fine-tune → Look) and brings it into view. */
   function openMusicVideo() {
-    setStep(3); setFineTune(true);
+    if (!props.musicVideo) { setStep(3); setFineTune(true); }
     const show = (tries: number) => { const el = document.getElementById("music-video-panel"); if (el) el.scrollIntoView({ block: "start", behavior: cosmicScrollBehavior() }); else if (tries) requestAnimationFrame(() => show(tries - 1)); };
     requestAnimationFrame(() => show(30));
   }
@@ -1892,14 +1892,12 @@ function LyricVideoProContent(props: Props) {
           <span className="lvp-eyebrow">
             <Sparkles size={16} /> {brand.name} · VISUAL PRODUCTION
           </span>
-          {props.musicVideo ? <><h1>
-            Make a <em>music video</em>
-          </h1>
-          <p className="hologram-guide">Real scenes that tell your song&apos;s story · your own photos · singing shots · lyrics on or off.</p></> : <><h1>
+          {props.musicVideo ? <h1 data-testid="heading-video">Video</h1> : <><h1>
             Make your <em>video</em>
           </h1>
           <p className="hologram-guide">Pick a vibe. Your lyrics light up in time with your voice.</p></>}
-          {props.musicVideo ? <details className="lvp-quick-guide"><summary>How to make a music video</summary><ol><li>Choose how to make it: from your lyrics, your own description, a scene and characters, or your own people.</li><li>Pick a scene if you like, then choose your song.</li><li>The music video maker opens with your choices. Check the cost, then make it.</li></ol></details> : <>
+          {props.musicVideo ? <p className="lvp-video-steps" data-testid="text-video-steps">Pick a song · choose the look and story · see the cost · Make</p> : null}
+          {props.musicVideo ? null : <>
           <details className="lvp-quick-guide"><summary>How to make a lyric video</summary><ol><li>Choose a Studio song, create one, or upload your authorized recording.</li><li>Choose Auto lyric video. Saved lyrics guide synchronization; uploads can use supplied lyrics or transcription.</li><li>Open Caption editor to correct words and timing.</li><li>Choose a background and lyric style, then YouTube widescreen or upright Shorts / Reels.</li><li>Export the video file, play it, then download or share it for upload.</li></ol><p>Automatic alignment and transcription use the connected provider and applicable credits. Review sung words, dialects and pauses before exporting.</p></details></>}
           {!props.musicVideo && <span className="lvp-feature-badge">
             Sacred backgrounds · Cosmic scenes · Animated lyric styles
@@ -2504,6 +2502,8 @@ function LyricVideoProContent(props: Props) {
                       </div>
                     </aside>
                     <main className="lvp-controls">
+                      {props.musicVideo && <MusicVideoPanel key={"mv-"+p.sourceSongId+"-"+p.sourceAudioId} project={project} title={song?.name??""} audioUrl={soundtrackUrl} change={edit} disabled={busy}/>}
+                      {props.musicVideo && <h3 className="lvp-finish-heading" data-testid="heading-finish-video">5 · Finish &amp; download</h3>}
                       <QuickVideoPanel song={song} project={project} time={time} busy={busy} edit={edit} make={() => void exportVideo()} makeAll={() => void exportVideo(true)} progress={progress}
                         captionState={captionState} blocked={exportChecks.filter(check => check.level === "block").map(check => ({ text: check.text, step: check.step }))}
                         latest={outputs.at(-1)} results={outputs.slice(-lastRun)} addWords={() => { openFineTune(1); setLyricsEditorOpen(true); }} fixWords={() => openCaptionEditor(Math.max(0, project.cues.findLastIndex(c => c.time <= time)))}
@@ -2520,12 +2520,12 @@ function LyricVideoProContent(props: Props) {
                           video: file => uploadProductVideo(file, "cover"),
                           clear: () => edit(applyLyricBackground(project, project.theme, "all", time)),
                         }}/>
-                      <button type="button" className="lvp-music-video-cta" data-testid="button-open-music-video" disabled={busy} onClick={openMusicVideo}>
+                      {!props.musicVideo && <button type="button" className="lvp-music-video-cta" data-testid="button-open-music-video" disabled={busy} onClick={openMusicVideo}>
                         <span aria-hidden="true">🎬</span>
                         <span><strong>Make a music video</strong><small>Real scenes that tell your song&apos;s story · your own photos · singing shots · lyrics on or off</small></span>
-                      </button>
+                      </button>}
                       <details className="lvp-finetune" id="lvp-finetune" open={fineTune} onToggle={e => setFineTune((e.currentTarget as HTMLDetailsElement).open)} data-testid="details-fine-tune">
-                      <summary>Fine-tune · fix words, timing, fonts, animation, AI visuals, ads, versions</summary>
+                      <summary>{props.musicVideo ? "More tools · words, timing, fonts, lyric styles, versions" : "Fine-tune · fix words, timing, fonts, animation, AI visuals, ads, versions"}</summary>
                       <nav className="lvp-stepper" aria-label="Fine-tune sections">
                         {steps.map((item, i) => (
                           <button type="button" key={item.label} disabled={busy || (item.go === 4 && !project.cues.length)}
@@ -3044,7 +3044,7 @@ function LyricVideoProContent(props: Props) {
                               exportTemplate={() => void exportOwnTemplate()}
                             />
                           </details>
-                          <MusicVideoPanel key={"mv-"+p.sourceSongId+"-"+p.sourceAudioId} project={project} title={song?.name??""} audioUrl={soundtrackUrl} change={edit} disabled={busy}/>
+                          {!props.musicVideo && <MusicVideoPanel key={"mv-"+p.sourceSongId+"-"+p.sourceAudioId} project={project} title={song?.name??""} audioUrl={soundtrackUrl} change={edit} disabled={busy}/>}
                           <details className="lvp-more-looks" data-testid="details-more-looks"><summary>More visual tools · AI visuals, ads, beat motion, social clips, typography</summary>
                           <VisualGenerationControls key={p.sourceSongId+"-"+p.sourceAudioId} project={project} apply={applyGeneratedVisual} applyParts={applyGeneratedParts} disabled={busy}/>
                           <AdvertisingVideoControls project={project} change={edit} uploadPhotos={files=>void uploadAdPhotos(files)} upload={file=>void uploadProductVideo(file)} disabled={busy}/>

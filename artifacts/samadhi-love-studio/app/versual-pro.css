@@ -182,3 +182,16 @@ html[data-design="pro"] .pro-home-recent li button:hover { background: var(--vp-
   html[data-design="pro"] .pro-action-icon { grid-row: auto; width: 40px; height: 40px; }
   html[data-design="pro"] .pro-action strong { font-size: 14.5px; line-height: 1.25; }
 }
+
+/* ---------- Video screen (redesign): player beside the steps, no empty box, no inner scrolling ---------- */
+html[data-design="pro"] .lyric-video-pro .lvp-hero { padding: 6px 0 4px; border: 0; background: none; box-shadow: none; }
+html[data-design="pro"] .lyric-video-pro .lvp-eyebrow { display: none; }
+html[data-design="pro"] .lyric-video-pro .lvp-hero h1 { margin: 0; font-size: clamp(26px, 3vw, 36px); font-weight: 500; letter-spacing: -.02em; }
+html[data-design="pro"] .lyric-video-pro .lvp-video-steps { margin: 6px 0 0; color: var(--vp-muted); font-size: 14px; }
+html[data-design="pro"] .lyric-video-pro .lvp-preview-panel { align-self: start; position: sticky; top: 16px; background: var(--vp-panel); border-color: var(--vp-line); }
+html[data-design="pro"] .lyric-video-pro .music-video-panel { margin-top: 0; border-color: var(--vp-line); background: var(--vp-panel); }
+html[data-design="pro"] .lyric-video-pro .music-video-panel .mv-step { border-top-color: var(--vp-line); }
+html[data-design="pro"] .lyric-video-pro .music-video-panel .mv-cost { background: color-mix(in srgb, var(--vp-gold) 12%, transparent); }
+html[data-design="pro"] .lyric-video-pro .lvp-finish-heading { margin: 22px 0 10px; font-size: 15px; font-weight: 600; color: var(--vp-ink); }
+html[data-design="pro"] .lyric-video-pro .lvp-finetune > summary { padding: 12px 14px; border: 1px solid var(--vp-line); border-radius: 12px; background: var(--vp-panel); cursor: pointer; color: var(--vp-muted); }
+@media (max-width: 760px) { html[data-design="pro"] .lyric-video-pro .lvp-preview-panel { position: static; } }

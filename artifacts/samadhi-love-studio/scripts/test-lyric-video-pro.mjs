@@ -9,7 +9,7 @@ mkdirSync(scratch, { recursive: true });
 await build({
   stdin: {
     contents:
-      'import "./tests/lyric-signature-controls.test.tsx"; import "./tests/lyric-signature.test.ts"; import "./tests/lyric-video-pro.test.ts"; import "./tests/lyric-video-landing.test.tsx"; import "./tests/lyric-visual-template.test.ts"; import "./tests/pasted-lyrics-controls.test.tsx";',
+      'import "./tests/lyric-signature-controls.test.tsx"; import "./tests/lyric-signature.test.ts"; import "./tests/lyric-video-pro.test.ts"; import "./tests/lyric-video-landing.test.tsx"; import "./tests/lyric-visual-template.test.ts"; import "./tests/pasted-lyrics-controls.test.tsx"; import "./tests/video-screen-simple.test.tsx";',
     resolveDir: root,
     loader: "tsx",
   },

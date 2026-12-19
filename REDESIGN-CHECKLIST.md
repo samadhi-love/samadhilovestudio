@@ -18,13 +18,17 @@ Status key: ✅ done and tested · 🟡 started · ⬜ not started
 - ✅ Menu: Home, Create, Lyrics, Music, Video, Record, Library, Explore
 - ✅ Settings, Plan & Credits, Guide stay apart under Account; Admin stays owner-only
 - ✅ Phone dock: Home, Create, Video, Library, Record
+- ✅ Home refined: no paragraphs, each tile its own colour, fits one phone screen
 - ✅ Home: 6 actions (Write a Song, Generate Music, Make a Lyric Video, Create a Cinematic Video, Record My Voice, Create with AI), all wired to real screens
 - ✅ Recent projects + Continue Editing (opens the newest song)
 - ✅ Tests updated and a new Home test added
 
 ## P3 — Pro lyrics editor ⬜
 ## P4 — Music modes ⬜  (Lyrics / Music menu entries already open Create in the matching mode)
-## P5 — Unified video studio ⬜  (next: one simple Video entry — pick song → look/story → see cost → Make; tools under "More")
+## P5 — Unified video studio 🟡
+- ✅ Video screen simplified: short header, the maker (what you're making → look → scenes → cost → Make) comes first and once, then Finish & download; all other tools folded under "More tools"
+- ✅ Player stays beside the steps (no long empty box); no duplicate maker; nothing charged on open (tested)
+- ⬜ One studio for lyric video + music video (still two menu doors: Video, and LyriVid from inside it)
 ## P6 — AI cinematic director storyboard ⬜  (Video Director already exists on the server; needs a visual storyboard)
 ## P7 — Premium lyric engine ⬜
 ## P8 — One AI creative director ⬜
