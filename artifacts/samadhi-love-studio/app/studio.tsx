@@ -82,6 +82,7 @@ import type { MusicVideoStartChoice } from "./music-video-choices";
 import { emptyDiscovery, type CreateSeed } from "./music-workspace-data";
 
 import { ProHome } from "./pro-home";
+import { ProDirector } from "./pro-director";
 import { StudioNavigation, ScreenContextHelp, ScreenSections, ContextBack, workspaceNavigation, type WorkspaceView as View } from "./studio-navigation";
 import { HologramScope, HologramVideoDescription, HologramOriginalsLine, HologramStartSongNote } from "./hologram-slogan";
 import { resolveLocation, screenHome, screenOf, studioUrl, type Screen } from "./studio-routes";
@@ -758,14 +759,18 @@ export default function Studio({ signOut, creatorName }: { signOut: string; crea
         {loaded&&workspaceId&&<PanelErrorBoundary panel="helper"><StudioHelper workspace={workspaceId} screen={song?"Songs":pane??screenOf(view)} apply={applyHelper}/></PanelErrorBoundary>}
         {loaded && !song && pane==="plan-credits" && <PanelErrorBoundary panel="plan-credits"><PlanCreditsScreen tab={planTab} setTab={t=>{setPlanTab(t);try{window.history.replaceState(null,"",`${window.location.pathname}?studio=plan-credits&section=${t}`);}catch{}}} owner={!creatorName} signOut={signOut}/></PanelErrorBoundary>}
         <StudioWelcome view={view} visible={loaded && !song && !pane && !modal && view !== "home"}/>
-        {loaded && view === "home" && !song && !pane && <PanelErrorBoundary panel="home"><ProHome songs={cleanLibrary} name={creatorName ? undefined : "Samadhi"} openSong={id => { if (navigate("songs")) openSong(id); }}
+        {loaded && view === "home" && !song && !pane && <PanelErrorBoundary panel="home"><ProHome songs={cleanLibrary} name={creatorName ? undefined : "Samadhi"} director={workspaceId ? <ProDirector workspace={workspaceId} apply={applyHelper}/> : undefined} openSong={id => { if (navigate("songs")) openSong(id); }}
           act={action => {
             if (action === "write") openIntent("lyrics");
             else if (action === "music") openIntent("music");
             else if (action === "lyric-video") navigate("lyric-video");
             else if (action === "cinematic") navigate("music-video");
             else if (action === "record") navigate("recording");
-            else if (window.dispatchEvent(new Event("studio:talk", { cancelable: true }))) openIntent("music"); // no Helper: the quick song box
+            else {
+              const box = document.querySelector<HTMLTextAreaElement>('[data-testid="input-director-idea"]');
+              if (box) { box.scrollIntoView?.({ block: "center", behavior: "smooth" }); box.focus(); }
+              else if (window.dispatchEvent(new Event("studio:talk", { cancelable: true }))) openIntent("music"); // no Director: Helper, else the quick song box
+            }
           }}/></PanelErrorBoundary>}
         {error && !modal && (view !== "create" || !!song) && <div className="notice" role="alert">{error}{!loaded && <button onClick={load}>Retry</button>}</div>}
         {loaded && <PanelErrorBoundary panel="explore" visible={view==="radio"&&!song&&!pane}>

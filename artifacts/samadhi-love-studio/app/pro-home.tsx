@@ -23,8 +23,8 @@ const when = (iso?: string) => {
   return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? `${days} days ago` : new Date(iso).toLocaleDateString();
 };
 
-export function ProHome({ songs, name, act, openSong }: {
-  songs: Song[]; name?: string; act: (action: HomeAction) => void; openSong: (id: string) => void;
+export function ProHome({ songs, name, act, openSong, director }: {
+  songs: Song[]; name?: string; act: (action: HomeAction) => void; openSong: (id: string) => void; director?: ReactNode;
 }) {
   const recent = songs.filter(s => !s.deletedAt).slice().sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "")).slice(0, 6);
   const latest = recent[0];
@@ -35,6 +35,7 @@ export function ProHome({ songs, name, act, openSong }: {
         <Play size={16}/> Continue editing <span>{latest.name || "your latest song"}</span>
       </button>}
     </header>
+    {director}
     <div className="pro-home-actions">
       {actions.map(a => <button key={a.id} type="button" className={`pro-action tone-${a.id}`} data-testid={`home-${a.id}`} title={a.line} aria-description={a.line} onClick={() => act(a.id)}>
         <span className="pro-action-icon" aria-hidden="true">{a.icon}</span>

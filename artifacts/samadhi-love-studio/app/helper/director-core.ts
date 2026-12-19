@@ -1,0 +1,83 @@
+/**
+ * Creative Director (redesign P8, Dec 19 2026): one idea in, one complete plan out — the song and its video.
+ * Built on Helper's safe path: it only fills things in. It never presses Begin or Make and never spends
+ * credits; each plan counts as one of the member's daily Helper messages. One request per press, never retried
+ * automatically.
+ */
+import { realisticLooks } from "../music-video-plan";
+import { castChoices, musicVideoWays } from "../music-video-choices";
+import { actionFromTool, type HelperCreateFill, type HelperVideoFill } from "./helper-core";
+
+export const directorModel = "claude-sonnet-5-5";
+export const directorMaxIdea = 1200;
+export type DirectorPlan = { summary: string; song: HelperCreateFill; video: HelperVideoFill };
+export type DirectorReply = { plan: DirectorPlan; remaining: number };
+
+const lookIds = realisticLooks.map(l => l.id);
+const wayIds = musicVideoWays.map(w => w.id);
+
+export function directorSystemPrompt() {
+  return `You are the Creative Director inside Versual Studio, where everyday creators (about 14 to 40, many beginners) go from an idea to a finished song and a video.
+The member gives you one idea. In ONE answer you plan the whole piece with the plan_project tool. Do not ask questions: make confident, specific choices a top producer and music-video director would make, and stay faithful to every detail the member gave (names, language, who it is for, mood, style, voice).
+
+Song:
+- title: short, memorable, original.
+- idea: 2 to 4 vivid sentences for the songwriter and the music engine: what it is about, who it is for, the feeling, the arc from verse to chorus, the sound (tempo feel, key instruments, production).
+- genres: up to 3 real styles that fit (e.g. "Arabic pop", "cinematic ballad", "afrobeats").
+- vocal: who sings and how (e.g. "warm female lead, close and intimate"). Never a real singer's or a real person's voice.
+- instrumental: true only if the member asked for no singing.
+- language: if the member wrote in or asked for a language or dialect, say it in the idea.
+- Do not write lyrics: the Studio Songwriter writes them when the member presses Begin.
+
+Video:
+- way: "ai" (scenes follow the lyrics), "describe" (a story you write), "scene" (one scene plus who is in it), or "cast" (only if the member wants their own photos or people).
+- look: the single best scene id from the list, or "" if none fits.
+- cast: who appears, only from the list, or "".
+- story: 2 to 3 cinematic sentences: setting, light, the main character's journey, how the chorus opens up.
+
+summary: one warm sentence to the member describing the plan.
+Keep everything original, kind and family-friendly. Do not call the Studio spiritual. Never copy or imitate a real song or artist.
+Scene ids: ${lookIds.join(", ")}.
+People choices: ${castChoices.join(", ")}.`;
+}
+
+export const directorTool = {
+  name: "plan_project",
+  description: "Plan the member's song and its video from one idea. The member reviews the plan and presses Begin and Make themselves.",
+  input_schema: {
+    type: "object",
+    properties: {
+      summary: { type: "string", description: "One warm sentence to the member about the plan. Up to 240 characters." },
+      song: {
+        type: "object",
+        properties: {
+          title: { type: "string" }, idea: { type: "string" }, genres: { type: "array", items: { type: "string" } },
+          vocal: { type: "string" }, instrumental: { type: "boolean" }, seconds: { type: "number" },
+        },
+        required: ["title", "idea", "genres", "vocal"],
+      },
+      video: {
+        type: "object",
+        properties: { way: { type: "string", enum: wayIds }, look: { type: "string", enum: ["", ...lookIds] }, cast: { type: "string", enum: ["", ...castChoices] }, story: { type: "string" } },
+        required: ["way", "story"],
+      },
+    },
+    required: ["summary", "song", "video"],
+  },
+} as const;
+
+/** Turn the AI's answer into a safe plan, or nothing when a required part is missing. */
+export function planFromTool(name: unknown, input: unknown): DirectorPlan | undefined {
+  if (name !== directorTool.name || !input || typeof input !== "object") return undefined;
+  const v = input as { summary?: unknown; song?: Record<string, unknown>; video?: Record<string, unknown> };
+  const { lyrics: _lyrics, ...songInput } = (v.song && typeof v.song === "object" ? v.song : {}) as Record<string, unknown>;
+  const song = actionFromTool("fill_create", songInput);
+  const video = actionFromTool("fill_music_video", v.video ?? {});
+  if (song?.kind !== "create" || video?.kind !== "music-video" || !song.title) return undefined;
+  if (!video.choice.story && video.choice.way !== "cast") return undefined;
+  const summary = typeof v.summary === "string" ? v.summary.replace(/\u0000/g, "").trim().slice(0, 240) : "";
+  return { summary: summary || `Here's the plan for "${song.title}".`, song, video };
+}
+
+/** Where a started plan waits for its video step on this device. */
+export const directorNextKey = (workspace: string) => `versual-director-next:${workspace}`;

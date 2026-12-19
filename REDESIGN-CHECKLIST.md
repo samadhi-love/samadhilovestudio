@@ -31,7 +31,12 @@ Status key: ✅ done and tested · 🟡 started · ⬜ not started
 - ⬜ One studio for lyric video + music video (still two menu doors: Video, and LyriVid from inside it)
 ## P6 — AI cinematic director storyboard ⬜  (Video Director already exists on the server; needs a visual storyboard)
 ## P7 — Premium lyric engine ⬜
-## P8 — One AI creative director ⬜
+## P8 — One AI creative director 🟡
+- ✅ Home idea box "Tell me your idea…" → Creative Director (Claude Sonnet) plans the song (title, idea, styles, voice) and its video (way, real scene, cast, story) in one answer
+- ✅ Start the song fills Create (member presses Begin); Plan the video fills the Video page; "Next: the video for <title>" waits on Home after the song is started
+- ✅ Safe path: signed in, same-origin, counts as 1 of 40 daily Helper messages, one AI call per press, never retried, no credits, real scene ids only, clean-words check
+- ✅ "Create with AI" tile goes to the idea box
+- ⬜ Carry the plan through automatically once the song finishes (needs the song's id hand-off from Create)
 ## P9 — Technical repairs 🟡
 - ✅ One-press playback (commit 25d69c7, on this branch, not live yet)
 - ✅ Earlier live fixes: Claude writers, fal key, picture checks, beat-timed cuts
@@ -39,7 +44,7 @@ Status key: ✅ done and tested · 🟡 started · ⬜ not started
 ## P11 — "From Thought to Cinema" pipeline ⬜
 
 ## Needs money or new services (not done without approval)
-- None so far. P5–P8 reuse services already connected (Claude, fal.ai). Each test run of a video costs fal credits; the price will be shown before any paid test.
+- None so far. P5–P8 reuse services already connected (Claude, fal.ai). Creative Director: about 1–2 cents of Claude per plan, paid by the Studio, within the Helper daily limit. Each test run of a video costs fal credits; the price will be shown before any paid test.
 - ElevenLabs: stays off for members until the licence is confirmed in writing.
 
 ## How to preview (no effect on the live site)

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 test("server-side Helper code never imports from a client file", () => {
-  for (const file of ["../app/helper/helper-core.ts", "../app/api/studio/helper/route.ts", "../app/music-video-choices.ts"]) {
+  for (const file of ["../app/helper/helper-core.ts", "../app/api/studio/helper/route.ts", "../app/music-video-choices.ts", "../app/helper/director-core.ts", "../app/api/studio/director/route.ts"]) {
     const src = readFileSync(new URL(file, import.meta.url), "utf8");
     assert.doesNotMatch(src, /^"use client"/m, file);
     for (const [, from] of src.matchAll(/from\s+"([^"]+)"/g)) {
