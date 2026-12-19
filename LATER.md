@@ -65,6 +65,24 @@ Stage 1 (record → MP4 → Save to Photos) built 15 Dec 2026. Still to do:
 - [ ] **Lawyer look at Terms/Privacy** before real money (drafts are plain-language, not legal advice).
 - [ ] **Self-serve "Delete my account"** button; today deletion is by emailing support (Privacy promises 30 days).
 
+## From the paid test (18 Dec 2026)
+
+- [ ] **Song loudness** (owner decision): test songs came out loud (about -11 to -13 LUFS) with peaks a little over 0 dB.
+  Streaming services turn loud songs down, and video exports already control peaks, so nothing was changed in members'
+  original files. Decide whether downloads should get an automatic loudness/peak setting.
+- [ ] **ElevenLabs benchmark takes**: the 8 ElevenLabs test songs were lost when the Replit machine restarted
+  (they were in a temporary folder). Remake them next month when the Starter minutes renew; results now live in
+  ~/workspace/.benchmark (permanent, not part of the app).
+- [ ] **Server render for weak phones** and **wake-up signals so music-video batches never pause** (Autoscale can sleep;
+  batches resume when the Studio is opened). Both need hosting changes; plan them with the move-off-Replit question.
+- [ ] **"Try the failed ones again"** started only 3 of 4 failed pictures (three at a time); the 4th needed a second press.
+  Make it queue all of them as one batch.
+- [ ] **Daily test song** (canary): a retired model (Gemini 2.5 Flash) and an old fal key broke song writing and
+  pictures without anyone noticing. A small daily test would catch this the same day.
+- [ ] **Old fal key**: the live site's own secrets still hold an old `Fal_key` (small k). The Studio now ignores it
+  (it uses `Fal_Key`), but it can be deleted in Publishing -> Adjust settings -> Production app secrets.
+- [ ] GitHub branches `benchmark-tools` and `benchmark-results` are test files only, never merged into the app.
+
 ## Housekeeping
 
 - [ ] Delete the old, unused Replit copy **"samadhilovestudio"** (its last publish failed on 24 Nov; nothing live uses it).
