@@ -217,6 +217,8 @@ async function handleVisual(access:Member,input:Record<string,unknown>):Promise<
     if(!claim){if(held)await settleVisual(access.id,{...job,status:"failed"});return problem("This generation was already submitted. Refresh its status.",409);}
     // Each service is tried once. A clear "no" before acceptance moves on to the backup; anything unclear stops,
     // so a paid request is never sent twice. Credits were held once above and settle once below.
+    // Each refusal is kept, so a failure shows every service's reason (not only the backup's).
+    const refusals:string[]=[];
     for(const [index,service] of services.entries()){
       job.provider=service;
       const last=index===services.length-1;
@@ -226,7 +228,7 @@ async function handleVisual(access:Member,input:Record<string,unknown>):Promise<
           const response=await falRequest(falKey(),"/"+endpoint,{method:"POST",body:JSON.stringify(falVisualPayload(mode,job.prompt,job.format,frame,referenceImages,sung)),signal:AbortSignal.timeout(45_000)});
           if(!response.ok){
             const status=response.status;await response.body?.cancel();
-            if([400,401,402,403,404,422,429].includes(status)){job.status="failed";job.error=falVisualFailure(status);if(last)break;continue;}
+            if([400,401,402,403,404,422,429].includes(status)){job.status="failed";job.error=falVisualFailure(status);refusals.push(`fal.ai (${status}): ${job.error}`);if(last)break;continue;}
             job.status="unknown";job.error=falVisualFailure(status);break;
           }
           const body=await visualJson(response);
@@ -236,7 +238,7 @@ async function handleVisual(access:Member,input:Record<string,unknown>):Promise<
         const response=await visualProvider(key!,mode==="image"?"image":"video",undefined,visualPayload(mode,job.prompt,job.format,frame,referenceImages,sung));
         if(!response.ok) {
           const status=response.status;await response.body?.cancel();
-          if([400,401,402,403,404,422,429].includes(status)){job.status="failed";job.error=visualFailure(status);if(last)break;continue;}
+          if([400,401,402,403,404,422,429].includes(status)){job.status="failed";job.error=visualFailure(status);refusals.push(`ElevenLabs (${status}): ${job.error}`);if(last)break;continue;}
           job.status="unknown";job.error=visualFailure(status);break;
         }
         const body=await visualJson(response);
@@ -248,6 +250,7 @@ async function handleVisual(access:Member,input:Record<string,unknown>):Promise<
         break;
       }
     }
+    if(job.status==="failed"&&refusals.length>1)job.error=refusals.join(" · ").slice(0,600);
     await bucket.put(recordKey,JSON.stringify(job),{onlyIf:{etagMatches:claim.etag},httpMetadata:{contentType:"application/json"}});
     await settleVisual(access.id,job);
     return json({job:publicJob(job)});

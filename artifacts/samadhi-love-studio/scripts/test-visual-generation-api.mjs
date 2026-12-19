@@ -215,6 +215,8 @@ checked((await post(create(id(),{mode:"sing",faceConsent:"permission",prompt:sin
 
   clearJobs();state.role="creator";const before=falPosts.length;await result(create());
   checked(falPosts.length===before&&providerPosts===3,"members on their own key are never billed to the Studio's fal account");
+  clearJobs();state.role="owner";falPostFailure=422;postFailure=403;tier="pro";const both=create();r=await result(both);
+  checked(r.job.status==="failed"&&/fal\.ai \(422\)/.test(r.job.error)&&/ElevenLabs \(403\)/.test(r.job.error),"when both services refuse, the member sees each reason (fal first), not only the backup's");falPostFailure=0;postFailure=0;
   delete state.env.FAL_KEY;state.role=undefined;
 }
 
