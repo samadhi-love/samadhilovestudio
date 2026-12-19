@@ -539,7 +539,8 @@ function LyricVideoProContent(props: Props) {
           ? 2
           : 1,
     );
-    setFineTune(false);
+    // On the Music Video screen the maker must stay open: this loader used to close it after the auto-open ran (18 Dec test).
+    if (props.musicVideo) { musicVideoOpenedFor.current = ""; } else setFineTune(false);
     // Words start on their own for songs with vocals (after saved-caption recovery is checked).
     autoAfterRecovery.current = !prior?.cues.length && song.creationKind !== "instrumental" && !isInstrumental(song.instrumental) && props.autoCaptionRequest?.songId !== song.id ? song.id : "";
     setSavedState(

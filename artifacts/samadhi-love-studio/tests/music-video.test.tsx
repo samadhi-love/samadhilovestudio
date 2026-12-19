@@ -103,12 +103,30 @@ test("the active scene's clip is chosen with the same timing as the pictures", a
   const project = makeProject();
   project.pro!.adPhotoStory = { photos: [{ asset: "pic-verse", name: "Verse", clip: { asset: "clip-verse", duration: 4 } }, { asset: "pic-chorus", name: "Chorus" }], motion: "still", fit: "cover", transition: "cut", prompt: "", followSections: true };
   assert.deepEqual(sceneClipAssets(project), ["clip-verse"]);
-  const verse = activeSceneClip(project, 20);
-  assert.equal(verse?.asset, "clip-verse");
+  const verse = activeSceneClip(project, 2);
+  assert.equal(verse?.asset, "clip-verse");assert.equal(verse?.time, 2);
+  assert.equal(activeSceneClip(project, 5), null, "after the clip, the verse cuts to its picture (no backwards playback)");
+  const again = activeSceneClip(project, 9);
+  assert.equal(again?.asset, "clip-verse", "then cuts back to the clip");assert.ok(again!.time < 4 && again!.time >= 0, "playing forward from its start");
   assert.equal(activeSceneClip(project, 35), null, "the chorus has no clip, so its picture shows");
-  assert.equal(activeSceneClip(project, 50)?.asset, "clip-verse", "verse 2 returns to the verse clip");
+  assert.equal(activeSceneClip(project, 46)?.time, 1, "verse 2 starts the clip from the beginning");
   project.pro!.backgroundVideo = { asset: "footage", duration: 10, trimStart: 0, trimEnd: 10, loop: true, fit: "cover" };
   assert.equal(activeSceneClip(project, 20), null, "a background video takes over");
+});
+
+test("shots on the beat: clips only play forward, pictures fill between, every cut lands on a beat", async () => {
+  const { sceneShots } = await import("../app/scene-clips");
+  const beats = Array.from({ length: 80 }, (_, i) => i * 60 / 96);
+  const shots = sceneShots(31, 5, beats);
+  assert.ok(shots.length >= 4, "a long part becomes several shots");
+  assert.equal(shots[0].kind, "clip");assert.equal(shots.at(-1)!.end, 31);
+  for (const [i, s] of shots.entries()) {
+    if (i) assert.equal(s.start, shots[i - 1].end, "no gaps");
+    if (s.kind === "clip") assert.ok(s.end - s.start <= 4.95 + 1e-9, "a clip shot never outlasts the clip");
+    if (s.end < 31) assert.ok(beats.some(b => Math.abs(b - s.end) < 1e-9), "cuts land on beats");
+    assert.notEqual(s.kind, shots[i + 1]?.kind, "clip and picture alternate");
+  }
+  assert.deepEqual(sceneShots(4, 5), [{ start: 0, end: 4, kind: "clip" }], "a short part is one clip shot");
 });
 
 test("the plan makes each part's picture, then its clip once the picture is ready", async () => {

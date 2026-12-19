@@ -8,6 +8,7 @@ const checks = [
   ["Studio Songwriter: Claude writes, Studio checks, one rewrite, fal backup; long prompts fitted", ["--test", "tests/songwriter.test.mjs"]],
   ["Learning loop: song shapes only, kept-song scoreboard, suggestions, trial share, model versions", ["--test", "tests/learning-loop.test.mjs"]],
   ["Video Director: one shot per part, one cast in every scene, camera moves, editable before paying", ["--test", "tests/video-director.test.mjs"]],
+  ["Music video: looks, plan, picture-then-clip, singing shots, shots on the beat (forward only)", ["scripts/test-music-video.mjs"]],
   ["Song lifecycle, private duplication, voice references and region edits", ["--test", "tests/song-lifecycle.test.mjs"]],
   ["Encrypted pending provider keys, safe check logs and owner-only reachability", ["--test", "tests/elevenlabs-connection-reliability.test.mjs"]],
   ["Offline song, lyrics, caption, private video save/reopen and download journey", ["--test", "tests/core-creation-path.test.mjs"]],
