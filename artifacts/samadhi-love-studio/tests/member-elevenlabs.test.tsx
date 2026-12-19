@@ -62,7 +62,8 @@ function memberHarness(opts: { primary?: "elevenlabs" | "ace-step"; eleven?: Ele
       },
       downloadFalAudio: async () => ({ audio: new Uint8Array([73, 68, 51]).buffer, format: "mp3" }),
     },
-    "../../../server/songwriter": { songwriterKey: () => "claude-fixture", writeStudioLyrics: async () => ({ lyrics: written, writer: "claude" }) },
+    "../../../server/songwriter": { songwriterKey: () => "claude-fixture", writeStudioLyrics: async () => ({ lyrics: written, writer: "claude",
+      musicPrompt: "Arabic pop acoustic ballad, 76 BPM, warm male lead, nylon-string guitar, oud, warm strings, light darbuka, spacious stereo. No aggressive synths, avoid heavy EDM drums." }) },
     "../../../server/minimax-music": { minimaxSongInput: (input: any) => ({ ...input, minimax: true }), minimaxMusicModel: "fal-ai/minimax-music/v2.6", minimaxQueue: "/fal-ai/minimax-music" },
     "../../../server/engine-switchboard": {
       readSwitchboard: async () => ({ aceStep: true, minimax: true, elevenlabs: opts.primary !== "ace-step", primary: opts.primary ?? "elevenlabs", trialShare: 0, minimaxModel: "fal-ai/minimax-music/v2.6", songwriterModel: "claude-sonnet-5-5" }),
@@ -146,4 +147,18 @@ test("member song: ElevenLabs is not used unless the switchboard puts it first, 
   assert.equal((await first.post()).status, 200); assert.equal(first.eleven.length, 0); assert.equal(first.fal.length, 1);
   const nokey = memberHarness({ studioKey: "" });
   assert.equal((await nokey.post()).status, 200); assert.equal(nokey.eleven.length, 0); assert.equal(nokey.fal.length, 1);
+});
+
+test("member song: Claude's sound reaches ElevenLabs after the member's own words; 'no …' phrases never become requests", async () => {
+  const h = memberHarness();
+  const r = await h.post(); const body = await r.json() as any;
+  assert.equal(r.status, 200, JSON.stringify(body));
+  const styles: string[] = music(h)[0].payload.composition_plan.chunks[0].positive_styles;
+  const at = (text: string) => styles.findIndex(style => style.includes(text));
+  for (const hint of ["oud", "76 BPM", "nylon-string guitar"]) assert.ok(at(hint) >= 0, `Claude's sound "${hint}" reaches ElevenLabs`);
+  assert.ok(at("A warm pop song from a father to his daughter") >= 0, "the member's idea is there");
+  assert.ok(at("A warm pop song from a father to his daughter") < at("oud"), "the member's own words come before the Songwriter's");
+  assert.equal(styles.some(style => /aggressive synths|heavy EDM/i.test(style)), false, "'no …' and 'avoid …' are not sent as wishes");
+  assert.ok(styles.length <= 20);
+  assert.match(h.stored().songs.find((s: songData.Song) => s.id === body.songId)!.notes.prompt, /Studio Songwriter sound: Arabic pop acoustic ballad/);
 });

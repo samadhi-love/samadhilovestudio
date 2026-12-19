@@ -36,7 +36,7 @@ const out = [];
 for (const c of cases) {
   const started = Date.now();
   try {
-    const profile = resolveLanguage({ language: c.language, dialect: c.dialect, selected: true }, "", c.description);
+    const profile = resolveLanguage({ language: c.language, dialect: c.dialect, selected: true } as Parameters<typeof resolveLanguage>[0], "", c.description);
     const result = await writeStudioLyrics({ description: c.description, singing: singingDirection(profile), duration: c.seconds, voice: c.voice, genres: c.genres }, { falKey: "" });
     out.push({ ...c, ok: true, writer: result.writer, seconds_taken: Math.round((Date.now() - started) / 1000), title: result.title ?? "", musicPrompt: result.musicPrompt ?? "", promptLength: (result.musicPrompt ?? "").length, checks: lineIssues(result.lyrics), lyrics: result.lyrics });
   } catch (error) {

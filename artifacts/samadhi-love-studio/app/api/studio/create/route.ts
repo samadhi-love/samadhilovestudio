@@ -62,6 +62,12 @@ function chunkDurations(weights: number[], duration: number) {
   });
 }
 
+/** The Studio Songwriter's music prompt as engine style hints: positive phrases only ("no …"/"avoid …" never become
+ *  requests), short ones, at most 8, so the member's own choices are never pushed out. */
+export function songwriterSound(musicPrompt?: string) {
+  return (musicPrompt ?? "").split(/[,;.\n]/).map(part => part.trim()).filter(part => part.length >= 3 && part.length <= 80 && !/^(no|avoid|without|not)\b/i.test(part)).slice(0, 8).join(", ");
+}
+
 function lyricChunks(lyrics: string, prompt: string, duration: number, sectionDirections?: SectionDirection[], readStyles = true) {
   // Too many sections for the engine: join neighbours instead of refusing the song.
   const parsed = productionLyricChunks(lyrics,readStyles,!!sectionDirections,sectionDirections?.map(s=>s.name));
@@ -308,7 +314,10 @@ async function createMusic(request: Request) {
     draft.notes.instruments=instruments;
     if(genres)draft.tags=genreTags(genres);
     // The singer comes first: the engine keeps at most 20 style hints, and the voice must never be the one cut off.
-    const direction = [voice && "Vocal direction: " + voice, languageProfile && singingDirection(languageProfile), prompt, instruments&&"Featured instruments: "+describeInstruments(instruments), "Production: "+polishFor([prompt,genres,instruments].join(" "))+".", songOpenings[openingMode].direction, captionReady && clearButRichVocals, "Clean, uplifting original lyrics. Avoid profanity, vulgar or sexually explicit language, graphic violence, hate, and degrading expressions."].filter(Boolean).join("\n");
+    // The member's own choices come first (the engine keeps at most 20 style hints); the Studio Songwriter's sound,
+    // when Claude wrote the words, fills in right after them (19 Dec 2026: "users can use real intelligence").
+    const directionWith = (sound: string) => [voice && "Vocal direction: " + voice, languageProfile && singingDirection(languageProfile), prompt, instruments&&"Featured instruments: "+describeInstruments(instruments), sound, "Production: "+polishFor([prompt,genres,instruments].join(" "))+".", songOpenings[openingMode].direction, captionReady && clearButRichVocals, "Clean, uplifting original lyrics. Avoid profanity, vulgar or sexually explicit language, graphic violence, hate, and degrading expressions."].filter(Boolean).join("\n");
+    const direction = directionWith("");
     const durationMs = duration * 1000;
 
     const bpm = /\b\d{2,3}\s*BPM\b/i.exec(prompt)?.[0] ?? "";
@@ -321,6 +330,7 @@ async function createMusic(request: Request) {
     let plan: object | null = lyricPlan;
     let falWriterProblem="";
     let lyricWriter=suppliedLyrics.trim()?"member":"";
+    let writerSound="";
     if (lyricPlan) {
       const directed = applyDirections(lyricPlan.chunks);
       if (directed.missing.length)
@@ -336,18 +346,19 @@ async function createMusic(request: Request) {
     } else if (!instrumental&&useFal&&await (async()=>{
       // Studio Songwriter (Claude, a few cents) writes the words before ACE-Step sings them; the fal.ai writer is the backup.
       let written="";
-      try{const wrote=await writeStudioLyrics({description:prompt,singing:languageProfile?singingDirection(languageProfile):"",duration,opening:songOpenings[openingMode].direction,arrangement,voice,genres},{falKey:falKey(),model:board?.songwriterModel,guidance:await writerGuidance(genres)});written=wrote.lyrics;lyricWriter=wrote.writer;}
+      try{const wrote=await writeStudioLyrics({description:prompt,singing:languageProfile?singingDirection(languageProfile):"",duration,opening:songOpenings[openingMode].direction,arrangement,voice,genres},{falKey:falKey(),model:board?.songwriterModel,guidance:await writerGuidance(genres)});written=wrote.lyrics;lyricWriter=wrote.writer;writerSound=songwriterSound(wrote.musicPrompt);}
       catch(error){falWriterProblem=error instanceof Error?error.message:"The lyric writer could not finish.";return false;}
       const teamWritten=labelPartSingers(written,singingTeam);if(teamWritten.length<=5000)written=teamWritten;
       const issue=writtenLyricsIssue(written,languageProfile);
       if(issue){falWriterProblem=issue;return false;}
-      const writtenPlan=lyricChunks(written,direction,durationMs,sectionDirections,readLyricStyles);
+      const writtenPlan=lyricChunks(written,writerSound?directionWith(writerSound):direction,durationMs,sectionDirections,readLyricStyles);
       if(writtenPlan){
         const directed=applyDirections(writtenPlan.chunks);
         if(directed.missing.length){falWriterProblem="The lyric writer missed these sections: "+directed.missing.join(", ")+". Try again or add your own lyrics.";return false;}
         plan={chunks:directed.chunks};
       }
       draft.notes.lyrics=written;
+      if(writerSound)draft.notes.prompt=[draft.notes.prompt,"Studio Songwriter sound: "+writerSound].filter(Boolean).join("\n\n");
       return true;
     })()) {
       // Lyrics written by the fal.ai writer; plan is set when the ElevenLabs backup can use it.
