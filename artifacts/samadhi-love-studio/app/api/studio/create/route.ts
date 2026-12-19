@@ -62,10 +62,12 @@ function chunkDurations(weights: number[], duration: number) {
   });
 }
 
-/** The Studio Songwriter's music prompt as engine style hints: positive phrases only ("no …"/"avoid …" never become
- *  requests), short ones, at most 8, so the member's own choices are never pushed out. */
+/** The Studio Songwriter's music prompt as ONE engine style hint: positive phrases only ("no …"/"avoid …" never become
+ *  requests), at most 10, joined with " · " so the hint list keeps the whole sound together and it is never cut in
+ *  the middle (19 Dec 2026), and the member's own choices still come first. */
 export function songwriterSound(musicPrompt?: string) {
-  return (musicPrompt ?? "").split(/[,;.\n]/).map(part => part.trim()).filter(part => part.length >= 3 && part.length <= 80 && !/^(no|avoid|without|not)\b/i.test(part)).slice(0, 8).join(", ");
+  const parts = (musicPrompt ?? "").split(/[,;.\n]/).map(part => part.trim()).filter(part => part.length >= 3 && part.length <= 80 && !/^(no|avoid|without|not)\b/i.test(part)).slice(0, 10);
+  return parts.length ? "Sound: " + parts.join(" · ") : "";
 }
 
 function lyricChunks(lyrics: string, prompt: string, duration: number, sectionDirections?: SectionDirection[], readStyles = true) {
@@ -316,8 +318,11 @@ async function createMusic(request: Request) {
     // The singer comes first: the engine keeps at most 20 style hints, and the voice must never be the one cut off.
     // The member's own choices come first (the engine keeps at most 20 style hints); the Studio Songwriter's sound,
     // when Claude wrote the words, fills in right after them (19 Dec 2026: "users can use real intelligence").
-    const directionWith = (sound: string) => [voice && "Vocal direction: " + voice, languageProfile && singingDirection(languageProfile), prompt, instruments&&"Featured instruments: "+describeInstruments(instruments), sound, "Production: "+polishFor([prompt,genres,instruments].join(" "))+".", songOpenings[openingMode].direction, captionReady && clearButRichVocals, "Clean, uplifting original lyrics. Avoid profanity, vulgar or sexually explicit language, graphic violence, hate, and degrading expressions."].filter(Boolean).join("\n");
+    const directionWith = (sound: string, withLanguage = true) => [voice && "Vocal direction: " + voice, withLanguage && languageProfile && singingDirection(languageProfile), prompt, instruments&&"Featured instruments: "+describeInstruments(instruments), sound, "Production: "+polishFor([prompt,genres,instruments].join(" "))+".", songOpenings[openingMode].direction, captionReady && clearButRichVocals, "Clean, uplifting original lyrics. Avoid profanity, vulgar or sexually explicit language, graphic violence, hate, and degrading expressions."].filter(Boolean).join("\n");
     const direction = directionWith("");
+    // Style hints for the song's parts: the language rule is added to every part as ONE whole hint later
+    // (languageStyles), so its comma-split copy is left out here instead of using up the 20 slots (19 Dec 2026).
+    const styleDirection = (sound = "") => directionWith(sound, !languageProfile);
     const durationMs = duration * 1000;
 
     const bpm = /\b\d{2,3}\s*BPM\b/i.exec(prompt)?.[0] ?? "";
@@ -325,7 +330,7 @@ async function createMusic(request: Request) {
       const coded=applyChunkStyleCues(chunks,readLyricStyles,sectionDirections?.map(s=>s.name));
       return sectionDirections ? directSections(coded, sectionDirections, bpm, voice) : { chunks:coded, missing: [] };
     };
-    const lyricPlan = suppliedLyrics.trim() ? lyricChunks(suppliedLyrics, direction, durationMs, sectionDirections,readLyricStyles) : null;
+    const lyricPlan = suppliedLyrics.trim() ? lyricChunks(suppliedLyrics, styleDirection(), durationMs, sectionDirections,readLyricStyles) : null;
     if (suppliedLyrics.trim() && !lyricPlan) return problem("These lyrics are too long for this song length. Choose a longer song or shorten the lyrics.", 400);
     let plan: object | null = lyricPlan;
     let falWriterProblem="";
@@ -351,14 +356,14 @@ async function createMusic(request: Request) {
       const teamWritten=labelPartSingers(written,singingTeam);if(teamWritten.length<=5000)written=teamWritten;
       const issue=writtenLyricsIssue(written,languageProfile);
       if(issue){falWriterProblem=issue;return false;}
-      const writtenPlan=lyricChunks(written,writerSound?directionWith(writerSound):direction,durationMs,sectionDirections,readLyricStyles);
+      const writtenPlan=lyricChunks(written,styleDirection(writerSound),durationMs,sectionDirections,readLyricStyles);
       if(writtenPlan){
         const directed=applyDirections(writtenPlan.chunks);
         if(directed.missing.length){falWriterProblem="The lyric writer missed these sections: "+directed.missing.join(", ")+". Try again or add your own lyrics.";return false;}
         plan={chunks:directed.chunks};
       }
       draft.notes.lyrics=written;
-      if(writerSound)draft.notes.prompt=[draft.notes.prompt,"Studio Songwriter sound: "+writerSound].filter(Boolean).join("\n\n");
+      if(writerSound)draft.notes.prompt=[draft.notes.prompt,"Studio Songwriter sound: "+writerSound.replace(/^Sound: /,"")].filter(Boolean).join("\n\n");
       return true;
     })()) {
       // Lyrics written by the fal.ai writer; plan is set when the ElevenLabs backup can use it.

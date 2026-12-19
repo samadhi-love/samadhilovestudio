@@ -35,10 +35,11 @@ import { replacementLanguageChoice, sectionGenerationPayload } from "../app/song
 /** Members, ElevenLabs first (19 Dec 2026): the real song route with no network, billing or real keys.
  *  ElevenLabs answers are scripted per test; fal (MiniMax / ACE-Step) calls are recorded, never sent. */
 type ElevenAnswer = "audio" | number | "timeout";
-function memberHarness(opts: { primary?: "elevenlabs" | "ace-step"; eleven?: ElevenAnswer; studioKey?: string } = {}) {
+function memberHarness(opts: { primary?: "elevenlabs" | "ace-step"; eleven?: ElevenAnswer; studioKey?: string; language?: string; dialect?: string; voice?: string } = {}) {
   let stored = structuredClone(songData.emptyCreatorStudio), revision = 0;
   const eleven: { path: string; key: string; payload: any }[] = [], fal: { endpoint: string; input: any }[] = [];
   const order = opts.primary === "ace-step" ? ["ace-step", "minimax"] : ["elevenlabs", "minimax", "ace-step"];
+  const writtenArabic = "[Verse 1]\nكنتي صغيرة وإيدك بإيدي\nبالعتمة بتركضي لعندي\n[Chorus]\nأنا ضوّك يا بنتي، أنا ضوّك\nمهما طوّل الليل، أنا حدّك";
   const written = "[Verse 1]\nYou are my light when the night comes in\nI hold your hand and the stars begin\n[Chorus]\nI will always be your light\nShining through the darkest night";
   const modules: Record<string, unknown> = {
     "../../../server/rate-limit": { rateLimited: () => null },
@@ -62,7 +63,7 @@ function memberHarness(opts: { primary?: "elevenlabs" | "ace-step"; eleven?: Ele
       },
       downloadFalAudio: async () => ({ audio: new Uint8Array([73, 68, 51]).buffer, format: "mp3" }),
     },
-    "../../../server/songwriter": { songwriterKey: () => "claude-fixture", writeStudioLyrics: async () => ({ lyrics: written, writer: "claude",
+    "../../../server/songwriter": { songwriterKey: () => "claude-fixture", writeStudioLyrics: async (input: { singing?: string }) => ({ lyrics: /Arabic/.test(input.singing ?? "") ? writtenArabic : written, writer: "claude",
       musicPrompt: "Arabic pop acoustic ballad, 76 BPM, warm male lead, nylon-string guitar, oud, warm strings, light darbuka, spacious stereo. No aggressive synths, avoid heavy EDM drums." }) },
     "../../../server/minimax-music": { minimaxSongInput: (input: any) => ({ ...input, minimax: true }), minimaxMusicModel: "fal-ai/minimax-music/v2.6", minimaxQueue: "/fal-ai/minimax-music" },
     "../../../server/engine-switchboard": {
@@ -105,7 +106,7 @@ function memberHarness(opts: { primary?: "elevenlabs" | "ace-step"; eleven?: Ele
   });
   const post = () => exports.POST(new Request("https://studio.test/api/studio/create", {
     method: "POST", headers: { Origin: "https://studio.test", "Content-Type": "application/json", "X-Samadhi-Production-Funding": "studio" },
-    body: JSON.stringify({ action: "song", title: "Your Light", prompt: "A warm pop song from a father to his daughter", duration: 60, language: "en" }),
+    body: JSON.stringify({ action: "song", title: "Your Light", prompt: "A warm pop song from a father to his daughter", duration: 60, language: opts.language ?? "en", dialect: opts.dialect ?? "", ...(opts.voice ? { voice: opts.voice } : {}) }),
   })) as Promise<Response>;
   return { post, eleven, fal, stored: () => stored };
 }
@@ -161,4 +162,19 @@ test("member song: Claude's sound reaches ElevenLabs after the member's own word
   assert.equal(styles.some(style => /aggressive synths|heavy EDM/i.test(style)), false, "'no …' and 'avoid …' are not sent as wishes");
   assert.ok(styles.length <= 20);
   assert.match(h.stored().songs.find((s: songData.Song) => s.id === body.songId)!.notes.prompt, /Studio Songwriter sound: Arabic pop acoustic ballad/);
+});
+
+test("Arabic member song with a chosen voice: the language rule goes in once, whole, and all of Claude's sound still reaches ElevenLabs", async () => {
+  const h = memberHarness({ language: "ar", dialect: "ar-LB", voice: "Vocal arrangement: Solo male lead, warm and intimate, close to the microphone." });
+  const r = await h.post(); const body = await r.json() as any;
+  assert.equal(r.status, 200, JSON.stringify(body));
+  for (const chunk of music(h)[0].payload.composition_plan.chunks) {
+    const styles: string[] = chunk.positive_styles;
+    assert.ok(styles.length <= 20);
+    assert.equal(styles.filter(s => /Singing language: Arabic/.test(s)).length, 1, "the language rule appears once, whole");
+    assert.ok(styles.some(s => /Lebanese Arabic dialect target/.test(s)), "the Lebanese dialect rule is kept");
+    assert.equal(styles.filter(s => /^(shu|baddi|hayda|not formal case endings)$/i.test(s.trim())).length, 0, "no chopped pieces of the language rule");
+    for (const hint of ["oud", "76 BPM", "nylon-string guitar", "warm strings", "light darbuka"]) assert.ok(styles.some(s => s.includes(hint)), `Claude's sound "${hint}" reaches ElevenLabs`);
+    assert.ok(styles.some(s => /Solo male lead/.test(s)), "the member's chosen voice is kept");
+  }
 });
