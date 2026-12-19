@@ -162,6 +162,11 @@ async function createMusic(request: Request) {
   if(studioFunded&&!falKey())return problem("Song making on Studio credits is paused for a moment. Your credits were not used.",503);
   // Owner switchboard: member engine order, trial share and model versions (read once per request).
   const board=input?.action==="song"||input?.action==="lyric-plan"?await readSwitchboard():null;
+  // Members' engine order (switchboard). ElevenLabs goes first only when the owner switched it on and made it first
+  // (19 Dec 2026); it uses the Studio's own ElevenLabs plan key from Secrets, never a member's.
+  const memberOrderAll:MemberEngine[]=studioFunded&&board?memberEngineOrder(board):["ace-step"];
+  const studioElevenKey=((env as Cloudflare.Env&{STUDIO_MANAGED_ELEVENLABS_KEY?:string}).STUDIO_MANAGED_ELEVENLABS_KEY??"").trim();
+  const elevenMember=studioFunded&&input?.action==="song"&&memberOrderAll[0]==="elevenlabs"&&!!studioElevenKey;
   let useFal=studioFunded||selectedEngine?.engine==="ace-step";
   if(input?.action==="song"&&input.spark!==undefined&&!useFal)return problem("Spark is available with ACE-Step. Your words have not been sent.",400);
   let engineNotice=selectedEngine?.notice??"";
@@ -399,15 +404,18 @@ async function createMusic(request: Request) {
     if(useFal){
       try{falInput=falSongInput({prompt,lyrics:draft.notes.lyrics,voice,genres,instruments,arrangement,duration,language:languageProfile?.resolved??"en",dialect:languageProfile?.dialect?musicDialects[languageProfile.dialect]:undefined,instrumental,versions:input.versions===2?2:1,negativeStyle,spark:input.spark});}
       catch(error){
-        engineNotice=error instanceof Error?error.message:"ACE-Step cannot use these inputs. Using ElevenLabs.";
-        if(!key)return problem(engineNotice+(studioFunded?" Your credits were returned.":" Connect ElevenLabs for this song."),400);
-        useFal=false;
+        if(elevenMember)falInput=undefined; // ElevenLabs sings this one; the fal backups cannot take these inputs
+        else{
+          engineNotice=error instanceof Error?error.message:"ACE-Step cannot use these inputs. Using ElevenLabs.";
+          if(!key)return problem(engineNotice+(studioFunded?" Your credits were returned.":" Connect ElevenLabs for this song."),400);
+          useFal=false;
+        }
       }
       // Directions too long for ACE-Step: with ElevenLabs connected (owner, own key) nothing is dropped and ElevenLabs sings;
       // with no other engine (members on Studio credits) the directions are fitted and the member is told.
       if(falInput&&falFitNotes.get(falInput)){
         if(key&&!studioFunded){engineNotice="These combined directions exceed ACE-Step's 512-character limit. Using ElevenLabs without dropping your directions.";useFal=false;falInput=undefined;}
-        else engineNotice=[engineNotice,falFitNotes.get(falInput)].filter(Boolean).join(" ");
+        else if(!elevenMember)engineNotice=[engineNotice,falFitNotes.get(falInput)].filter(Boolean).join(" ");
       }
     }
     const outputIds=useFal&&falInput?.num_outputs===2?[draft.id,crypto.randomUUID()]:[draft.id];
@@ -424,9 +432,62 @@ async function createMusic(request: Request) {
       pendingCreationId = draft.id;
     }
     // Members' song engines follow the owner's switchboard (18 Dec 2026): first engine, then the backup.
-    const memberOrder:MemberEngine[]=studioFunded&&board?memberEngineOrder(board):["ace-step"];
+    const memberOrder:MemberEngine[]=memberOrderAll.filter(engine=>engine!=="elevenlabs");
     // Learning loop: what made this song (shape numbers only, never the words) for the owner's scoreboard.
     const learnFacts=()=>({model:draft.generation?.model??"",genre:mainGenre(genres),language:instrumental?"none":languageProfile?.resolved??"en",writer:instrumental?"none":lyricWriter||"elevenlabs",shape:songShape(draft.notes.lyrics??"")});
+    // One finishing path for every ElevenLabs song (owner or member): store, attach, receipt, learning signal.
+    const finishElevenLabs=async(audio:ArrayBuffer)=>{
+      draft.generation = { ...draft.generation!, status:"complete" };
+      draft.creationDraft=false;
+      draft.updatedAt=new Date().toISOString();
+      try{draft=await storePaidAudio(id,draft,audio);}
+      catch{return preservedProblem("ElevenLabs returned your recording, but it could not be stored. Check ElevenLabs history before generating again. Open My Songs and Recover unfinished songs to check for a stored copy.",502);}
+      const saved = await saveCreation(id, starter, studio => {
+        const source = draft.projectId && studio.songs.find(s => s.id === draft.projectId && !s.deletedAt);
+        const completed = studio.songs.find(s => s.id === draft.id);
+        const audioSong = completed ? { ...completed, audioFormat: draft.audioFormat,audioId:draft.audioId, generation: draft.generation,creationDraft:false,updatedAt:draft.updatedAt } : draft;
+        return { ...studio, songs: source ? attachRenderedMix(studio.songs, source, audioSong) : completed ? studio.songs.map(s => s.id === draft.id ? audioSong : s) : [draft, ...studio.songs] };
+      });
+      if (saved) {
+        // Receipt cleanup must never turn a committed, paid song into a failed
+        // creation. Recovery also excludes attached songs without reading receipts.
+        try{
+          if(!await finishPaidAudio(id,draft))console.warn("Paid song saved; recovery receipt changed before completion.");
+        }catch{console.warn("Paid song saved; recovery receipt completion is pending.");}
+        await recordSignal(id,draft.id,"made",learnFacts());
+        return Response.json({ ...saved, songId: draft.id,...(engineNotice?{engineNotice:engineNotice+(input.spark!==undefined?" Spark does not apply to ElevenLabs.":"")}:{}) }, options);
+      }
+      return problem("Your recording is safely stored but could not be attached. Open My Songs and choose Recover unfinished songs. Do not generate it again.", 409);
+    };
+    const elevenBody=()=>instrumental
+      ? { model_id: model, prompt: [songOpenings[openingMode].direction, prompt, "Production: " + qualityTags.join(", ") + "."].join("\n"), music_length_ms: durationMs, force_instrumental: true }
+      : { model_id: model, composition_plan: plan };
+    // Members, ElevenLabs first (19 Dec 2026): one request on the Studio's plan. A clear refusal (4xx: minutes used up,
+    // too long, busy) means nothing was made, so the backup engines take the song. A timeout or server error stops
+    // here without a second paid request.
+    if(elevenMember){
+      if(!plan&&!instrumental||durationMs>300_000){
+        engineNotice=[engineNotice,durationMs>300_000?"ElevenLabs makes songs up to 5 minutes, so the backup engine made this one.":""].filter(Boolean).join(" ");
+      }else{
+        const elevenGeneration=draft.generation;
+        draft.generation={...draft.generation!,provider:"ElevenLabs",model,outputIds:undefined};
+        if(execution)execution.providerStarted=true;
+        let response:Response;
+        try{response=await elevenLabsRequest(studioElevenKey,"music?output_format="+await stemOutputFormat(studioElevenKey),elevenBody(),300_000);}
+        catch{return preservedProblem("ElevenLabs did not answer in time. Check My Songs before trying again; no second engine was started.",502);}
+        if(response.ok){
+          if(!response.headers.get("content-type")?.includes("audio"))return preservedProblem("ElevenLabs did not return an audio file.",502);
+          const audio=await response.arrayBuffer();
+          if(!audio.byteLength||audio.byteLength>20*1024*1024)return preservedProblem("The music service returned an invalid audio file.",502);
+          return await finishElevenLabs(audio);
+        }
+        if(response.status<400||response.status>=500)return preservedProblem(await elevenLabsFailureMessage(response,"music")+" No second engine was started.",502);
+        console.warn(JSON.stringify({level:"warn",event:"member.elevenlabs.refused",status:response.status}));
+        draft.generation=elevenGeneration;
+        engineNotice=[engineNotice,"ElevenLabs was unavailable just now, so the backup engine made your song.",falInput&&falFitNotes.get(falInput)].filter(Boolean).join(" ");
+        if(!falInput||!memberOrder.length)return preservedProblem(await elevenLabsFailureMessage(response,"music")+" No backup engine could take this song.",502);
+      }
+    }
     if(studioFunded&&useFal&&!memberOrder.length)return problem("Song making on Studio credits is paused for a moment. Your credits were not used.",503);
     if(useFal&&falInput){
       try{
@@ -500,9 +561,7 @@ async function createMusic(request: Request) {
         }else return preservedProblem(error instanceof Error?error.message:"ACE-Step could not finish. Check fal.ai history before confirming Try again; no backup was started.",502);
       }
     }
-    const musicBody = instrumental
-      ? { model_id: model, prompt: [songOpenings[openingMode].direction, prompt, "Production: " + qualityTags.join(", ") + "."].join("\n"), music_length_ms: durationMs, force_instrumental: true }
-      : { model_id: model, composition_plan: plan };
+    const musicBody = elevenBody();
     // 192 kbps when this ElevenLabs plan allows it (Creator and above), otherwise the standard 128 kbps. Checked before any music is made.
     const response = await call("music?output_format=" + (key ? await stemOutputFormat(key) : stemFormats.standard), musicBody);
     if (!response.ok) return preservedProblem(await elevenLabsFailureMessage(response, "music"), 502);
@@ -511,29 +570,7 @@ async function createMusic(request: Request) {
     const audio = await response.arrayBuffer();
     if (!audio.byteLength || audio.byteLength > 20 * 1024 * 1024)
       return preservedProblem("The music service returned an invalid audio file.", 502);
-
-    draft.generation = { ...draft.generation!, status:"complete" };
-    draft.creationDraft=false;
-    draft.updatedAt=new Date().toISOString();
-
-    try{draft=await storePaidAudio(id,draft,audio);}
-    catch{return preservedProblem("ElevenLabs returned your recording, but it could not be stored. Check ElevenLabs history before generating again. Open My Songs and Recover unfinished songs to check for a stored copy.",502);}
-    const saved = await saveCreation(id, starter, studio => {
-      const source = draft.projectId && studio.songs.find(s => s.id === draft.projectId && !s.deletedAt);
-      const completed = studio.songs.find(s => s.id === draft.id);
-      const audioSong = completed ? { ...completed, audioFormat: draft.audioFormat,audioId:draft.audioId, generation: draft.generation,creationDraft:false,updatedAt:draft.updatedAt } : draft;
-      return { ...studio, songs: source ? attachRenderedMix(studio.songs, source, audioSong) : completed ? studio.songs.map(s => s.id === draft.id ? audioSong : s) : [draft, ...studio.songs] };
-    });
-    if (saved) {
-      // Receipt cleanup must never turn a committed, paid song into a failed
-      // creation. Recovery also excludes attached songs without reading receipts.
-      try{
-        if(!await finishPaidAudio(id,draft))console.warn("Paid song saved; recovery receipt changed before completion.");
-      }catch{console.warn("Paid song saved; recovery receipt completion is pending.");}
-      await recordSignal(id,draft.id,"made",learnFacts());
-      return Response.json({ ...saved, songId: draft.id,...(engineNotice?{engineNotice:engineNotice+(input.spark!==undefined?" Spark does not apply to the ElevenLabs backup.":"")}:{}) }, options);
-    }
-    return problem("Your recording is safely stored but could not be attached. Open My Songs and choose Recover unfinished songs. Do not generate it again.", 409);
+    return await finishElevenLabs(audio);
   } catch (error) {
     console.warn("Creation did not finish", { errorType: error instanceof Error ? error.name : "Error", detail: error instanceof Error ? error.message.slice(0, 160) : "" });
     return preservedProblem("Creation could not finish. Check your drafts and ElevenLabs account before retrying.", 502);

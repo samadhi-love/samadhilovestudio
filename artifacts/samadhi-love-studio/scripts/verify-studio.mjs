@@ -10,6 +10,7 @@ const checks = [
   ["Video Director: one shot per part, one cast in every scene, camera moves, editable before paying", ["--test", "tests/video-director.test.mjs"]],
   ["Music video: looks, plan, picture-then-clip, singing shots, shots on the beat (forward only)", ["scripts/test-music-video.mjs"]],
   ["Creative Director: one idea to a song + video plan, fills in only, one request, no credits", ["scripts/test-director.mjs"]],
+  ["Members on ElevenLabs first: Claude writes, one request on the Studio plan, clear refusal → MiniMax once, unclear → stop", ["scripts/test-member-elevenlabs.mjs"]],
   ["Helper: fill-in only, safe sizes, daily limit", ["scripts/test-studio-helper.mjs"]],
   ["Song lifecycle, private duplication, voice references and region edits", ["--test", "tests/song-lifecycle.test.mjs"]],
   ["Encrypted pending provider keys, safe check logs and owner-only reachability", ["--test", "tests/elevenlabs-connection-reliability.test.mjs"]],

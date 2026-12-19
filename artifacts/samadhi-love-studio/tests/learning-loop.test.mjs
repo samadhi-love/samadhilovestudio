@@ -90,3 +90,16 @@ test("trial share sends a small share of songs to the other engine first; versio
   assert.equal(api.cleanSwitchboard({songwriterModel:"claude-opus-5-5"}).songwriterModel,"claude-opus-5-5");
   assert.equal(api.cleanSwitchboard({songwriterModel:"gpt-whatever"}).songwriterModel,"claude-sonnet-5-5");
 });
+
+test("ElevenLabs on the switchboard (19 Dec 2026): off by default, only first when chosen, backed by MiniMax then ACE-Step",()=>{
+  assert.equal(api.defaultSwitchboard.elevenlabs,false);
+  assert.equal(api.cleanSwitchboard({}).elevenlabs,false);
+  assert.equal(api.cleanSwitchboard({elevenlabs:"yes"}).elevenlabs,false,"only a real true switches it on");
+  const board=api.cleanSwitchboard({aceStep:true,minimax:true,elevenlabs:true,primary:"elevenlabs",trialShare:30});
+  assert.equal(board.primary,"elevenlabs");
+  for(const roll of [0.01,0.5,0.99])assert.deepEqual(api.memberEngineOrder(board,()=>roll),["elevenlabs","minimax","ace-step"],"no trial share moves ElevenLabs");
+  assert.deepEqual(api.memberEngineOrder({...board,minimax:false},()=>0.5),["elevenlabs","ace-step"]);
+  assert.deepEqual(api.memberEngineOrder({...board,elevenlabs:false},()=>0.5),["minimax","ace-step"],"switched off: the backups carry on");
+  assert.deepEqual(api.memberEngineOrder(api.cleanSwitchboard({elevenlabs:true,primary:"ace-step"}),()=>0.5),["ace-step","minimax"],"never a silent backup");
+  assert.equal(api.cleanSwitchboard({primary:"suno"}).primary,"ace-step");
+});

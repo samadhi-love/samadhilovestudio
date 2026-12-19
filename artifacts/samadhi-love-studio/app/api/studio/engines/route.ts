@@ -17,9 +17,10 @@ async function PUTHandler(request:Request){
   if(request.headers.get("origin")!==new URL(request.url).origin)return json({error:"Open Settings directly."},403);
   try{
     const input=JSON.parse(await readBoundedText(request,1024));
-    if(typeof input?.aceStep!=="boolean"||typeof input?.minimax!=="boolean"||!["ace-step","minimax"].includes(input?.primary))return json({error:"Choose engines and which goes first."},400);
+    if(typeof input?.aceStep!=="boolean"||typeof input?.minimax!=="boolean"||(input?.elevenlabs!==undefined&&typeof input.elevenlabs!=="boolean")||!["ace-step","minimax","elevenlabs"].includes(input?.primary))return json({error:"Choose engines and which goes first."},400);
+    if(input.primary==="elevenlabs"&&input.elevenlabs!==true)return json({error:"Switch ElevenLabs on before making it go first."},400);
     const saved=await saveSwitchboard(cleanSwitchboard(input));
-    ownerAction("engine-switchboard.change",access.id,{aceStep:saved.aceStep,minimax:saved.minimax,primary:saved.primary});
+    ownerAction("engine-switchboard.change",access.id,{aceStep:saved.aceStep,minimax:saved.minimax,elevenlabs:saved.elevenlabs,primary:saved.primary});
     return json(saved);
   }catch{return json({error:"The switchboard was not saved. Try again."},503);}
 }

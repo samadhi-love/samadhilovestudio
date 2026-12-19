@@ -35,7 +35,7 @@ export function MusicEngineSettings({access,advanced}:{access:ReturnType<typeof 
     <MemberEngineSwitchboard/>
   </section>;
 }
-type Board={aceStep:boolean;minimax:boolean;primary:"ace-step"|"minimax";trialShare:number;minimaxModel:string;songwriterModel:string;updatedAt?:string};
+type Board={aceStep:boolean;minimax:boolean;elevenlabs:boolean;primary:"ace-step"|"minimax"|"elevenlabs";trialShare:number;minimaxModel:string;songwriterModel:string;updatedAt?:string};
 type ScoreRow={model:string;genre:string;made:number;kept:number;deleted:number;keptRate:number};
 type Learning={enabled:boolean;byModel:ScoreRow[];byGenre:ScoreRow[];primaryModel:string;suggestion:{engine:"ace-step"|"minimax";message:string}|null};
 /** Owner switchboard for members' songs (18 Dec 2026): on/off per engine (emergency off) and which goes first. */
@@ -47,23 +47,25 @@ export function MemberEngineSwitchboard(){
       const response=await fetch("/api/studio/engines",{method:next?"PUT":"GET",cache:"no-store",...(next?{headers:{"Content-Type":"application/json"},body:JSON.stringify(next)}:{})});
       const result=await response.json() as Board&{error?:string};
       if(!response.ok)throw new Error(result.error??"The switchboard could not be read.");
-      setBoard({aceStep:result.aceStep,minimax:result.minimax,primary:result.primary,trialShare:result.trialShare??0,minimaxModel:result.minimaxModel??"fal-ai/minimax-music/v2.6",songwriterModel:result.songwriterModel??"claude-sonnet-5-5",updatedAt:result.updatedAt});if(next)setNote("Saved. New member songs use this right away.");
+      setBoard({aceStep:result.aceStep,minimax:result.minimax,elevenlabs:result.elevenlabs===true,primary:result.primary,trialShare:result.trialShare??0,minimaxModel:result.minimaxModel??"fal-ai/minimax-music/v2.6",songwriterModel:result.songwriterModel??"claude-sonnet-5-5",updatedAt:result.updatedAt});if(next)setNote("Saved. New member songs use this right away.");
     }catch(error){setNote(error instanceof Error?error.message:"The switchboard could not be read.");}
     finally{setBusy(false);}
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect -- read once when the panel opens
   useEffect(()=>{void send();},[]);
   if(!board)return note?<p role="alert">{note}</p>:null;
-  const off=!board.aceStep&&!board.minimax;
+  const off=!board.aceStep&&!board.minimax&&!board.elevenlabs;
   return <fieldset className="engine-switchboard" data-testid="engine-switchboard" disabled={busy}>
     <legend>Members&apos; song engines</legend>
     <label className="qc-check"><input type="checkbox" data-testid="switch-ace-step" checked={board.aceStep} onChange={e=>void send({...board,aceStep:e.target.checked})}/> ACE-Step 1.5 (fal.ai) · about 4¢ per minute</label>
     <label className="qc-check"><input type="checkbox" data-testid="switch-minimax" checked={board.minimax} onChange={e=>void send({...board,minimax:e.target.checked})}/> MiniMax Music 2.6 (fal.ai) · about 15¢ per song · length follows the lyrics</label>
-    <label className="field">Goes first<select data-testid="select-primary-engine" value={board.primary} onChange={e=>void send({...board,primary:e.target.value as Board["primary"]})}>
-      <option value="ace-step">ACE-Step (MiniMax is the backup)</option><option value="minimax">MiniMax (ACE-Step is the backup)</option>
+    <label className="qc-check"><input type="checkbox" data-testid="switch-elevenlabs" checked={board.elevenlabs}
+      onChange={e=>void send({...board,elevenlabs:e.target.checked,primary:!e.target.checked&&board.primary==="elevenlabs"?(board.minimax?"minimax":"ace-step"):board.primary})}/> ElevenLabs Music (your ElevenLabs plan) · uses your plan&apos;s monthly minutes</label>
+    <label className="field">Goes first<select data-testid="select-primary-engine" value={board.primary} onChange={e=>{const primary=e.target.value as Board["primary"];void send({...board,primary,...(primary==="elevenlabs"?{elevenlabs:true}:{})});}}>
+      <option value="elevenlabs">ElevenLabs (MiniMax, then ACE-Step back it up)</option><option value="ace-step">ACE-Step (MiniMax is the backup)</option><option value="minimax">MiniMax (ACE-Step is the backup)</option>
     </select></label>
-    {off&&<p role="alert" data-testid="text-engines-off">Both engines are off: members cannot make songs until one is switched back on. Their credits are not used.</p>}
-    <p className="muted">The backup is used only when the first engine clearly refuses before accepting a song, or is switched off, so nobody is charged twice. ElevenLabs stays off for members until its licence for app use is confirmed.</p>
+    {off&&<p role="alert" data-testid="text-engines-off">All engines are off: members cannot make songs until one is switched back on. Their credits are not used.</p>}
+    <p className="muted">The backup is used only when the first engine clearly refuses before accepting a song, or is switched off, so nobody is charged twice. When ElevenLabs goes first, Claude writes the words and ElevenLabs sings them on your plan; when its monthly minutes run out, the backup makes the song.</p>
     <label className="field">Trial share<select data-testid="select-trial-share" value={board.trialShare} onChange={e=>void send({...board,trialShare:Number(e.target.value)})}>
       {[0,10,20,30].map(n=><option key={n} value={n}>{n?`${n}% of member songs try the other engine first`:"Off: the first engine always goes first"}</option>)}
     </select></label>

@@ -102,3 +102,8 @@ Stage 1 (record → MP4 → Save to Photos) built 15 Dec 2026. Still to do:
 
 - [x] 4 Dec: plan cards now say "short music video" (they promised too much before).
 - [x] 4 Dec: media audit fixes 1–8 and 10 (face consent, server batches, redo/edit/sample, caching, stuck credits, cleanup).
+
+## ElevenLabs for members (19 Dec 2026)
+- [ ] Samadhi chose to run members on ElevenLabs under his current plan, without waiting for a written licence answer (his decision). Revisit the written confirmation before larger launch volume.
+- [ ] Watch the plan's monthly minutes: when they run out, songs move to MiniMax automatically (members see a short note). Upgrade the plan (Creator or higher) when volume grows, and re-check the credit price per song then.
+
